@@ -8,7 +8,7 @@ function normalizeApiBase(value){
  if(!['http:','https:'].includes(url.protocol))throw Error('API 地址仅支持 HTTP 或 HTTPS');
  if(url.username||url.password)throw Error('API 地址不能包含用户名或密码');
  if(url.search||url.hash)throw Error('API 地址不能包含查询参数或片段');
- url.pathname=url.pathname.replace(/\\/+$/,'');
+ url.pathname=url.pathname.replace(/\/+$/,'');
  return url.origin+url.pathname;
 }
 const APPS=[

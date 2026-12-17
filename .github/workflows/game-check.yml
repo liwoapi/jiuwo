@@ -18,3 +18,5 @@ jobs:
         run: node --check app.js
       - name: Check game catalog and action wiring
         run: node scripts/check-games.mjs
+      - name: Check Persona permissions and isolation
+        run: node scripts/check-persona.mjs

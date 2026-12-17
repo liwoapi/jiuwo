@@ -2,9 +2,9 @@
 const $=id=>document.getElementById(id), KEY='jiuwo_rebuild_v1';
 const APPS=[
 ['phone','微信','✉'],['contacts','通讯录','♙'],['wallet','钱包','▣'],
-['shop','虚拟淘宝','◇'],['music','音乐','♫'],['gallery','相册','▧'],['camera','相机','◉'],
+['shop','虚拟淘宝','◇'],['music','音乐','♫'],['gallery','相册','▧'],
 ['files','文件','▤'],['browser','浏览器','◎'],['calendar','日历','▦'],['clock','时钟','◷'],
-['weather','天气','☼'],['notes','备忘录','✎'],['reminders','提醒事项','✓'],['calculator','计算器','＋'],
+['notes','备忘录','✎'],['reminders','提醒事项','✓'],['calculator','计算器','＋'],
 ['maps','地图','⌖'],['mail','邮件','＠'],['social','朋友圈','♡'],['games','游戏中心','♟'],
 ['characters','角色中心','✧'],['settings','设置','⚙'],['notifications','通知中心','♧']
 ];

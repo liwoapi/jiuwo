@@ -68,3 +68,16 @@ body.embedded-phone .modal-layer{z-index:50}
 .notification-categories{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .notification-categories button{font-size:11px;padding:7px 10px}
 button.system-notice{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+
+/* Game board interaction and 2048 tile progression */
+#gameBoard{touch-action:none;user-select:none;-webkit-user-select:none;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,330px);aspect-ratio:1;gap:6px;padding:7px}
+#gameBoard .game-cell{min-width:0;min-height:0;border-radius:8px;font-size:clamp(16px,5vw,25px);background:#eee8f0;color:#51465a;overflow:hidden}
+#gameBoard .game-cell.filled{background:#d9c9e3}
+#gameBoard .game-cell.v4{background:#ead8e8}
+#gameBoard .game-cell.v8{background:#c9acd8;color:#fff}
+#gameBoard .game-cell.v16{background:#b18fc9;color:#fff}
+#gameBoard .game-cell.v32{background:#9872b8;color:#fff}
+#gameBoard .game-cell.v64{background:#805ca5;color:#fff}
+#gameBoard .game-cell.v128,#gameBoard .game-cell.v256{background:#d49b74;color:#fff;font-size:clamp(14px,4.2vw,22px)}
+#gameBoard .game-cell.v512,#gameBoard .game-cell.v1024,#gameBoard .game-cell.v2048{background:#b87569;color:#fff;font-size:clamp(12px,3.8vw,20px)}
+.game-board [data-gomoku],.game-board [data-ttt],.game-board [data-connect]{touch-action:manipulation}

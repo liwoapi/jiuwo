@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 const app = fs.readFileSync('app.js', 'utf8');
 const start = app.indexOf('async function importMediaBatch(');
-const end = app.indexOf('\nasync function mediaExportAll', start);
+const end = app.indexOf('\nasync function mediaRecords', start);
 assert.ok(start >= 0 && end > start, 'media batch helper must exist');
 const helper = app.slice(start, end);
 

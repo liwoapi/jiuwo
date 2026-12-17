@@ -289,7 +289,7 @@ await page.locator('[data-action="story-task-add"]').first().click();
 await page.locator('#storyTaskTitle').fill('完成初稿');
 await page.locator('[data-action="story-task-save"]').click();
 await page.waitForFunction(() => document.querySelectorAll('[data-action="story-task-toggle"]').length === 1);
-await page.locator('[data-action="story-task-add"]').click();
+await page.locator('[data-action="story-task-add"]').first().click();
 await page.locator('#storyTaskTitle').fill('编辑定稿');
 await page.locator('#storyTaskDeps').selectOption({label:'完成初稿'});
 await page.locator('[data-action="story-task-save"]').click();

@@ -20,3 +20,5 @@ jobs:
         run: node scripts/validate.js
       - name: Test transactional media imports
         run: node scripts/test-media-batch.js
+      - name: Test atomic cloud backups
+        run: node scripts/test-cloud-backup.js

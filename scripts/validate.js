@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v87')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v88')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -114,6 +114,10 @@ const checks = [
   ['Reversi responds after each player move and handles consecutive passes', app.includes("while(reversiMoves(reversiBoard,'W').length&&guard++<60)") && app.includes("if(reversiMoves(reversiBoard,'B').length)break") && app.includes("let blackMoves=reversiMoves(reversiBoard,'B'),whiteMoves=reversiMoves(reversiBoard,'W')")],
   ['Minesweeper locks the board after a successful clear', app.includes("$('mineStatus').textContent='扫雷成功！';document.querySelectorAll('[data-mine]').forEach(x=>x.disabled=true)")],
   ['four-in-a-row checks both diagonal winning lines', app.includes('wins.push([0,5,10,15],[3,6,9,12])')],
+  ['companion game catalog offers diverse multi-role party and cooperative games', app.includes("'狼人杀','角色猜身份','盲盒任务'") && app.includes("'合作生存','阵营投票','故事接龙'") && app.includes("'创意拍卖','角色猜身份','盲盒任务'")],
+  ['companion rooms count only real participants and randomize role speaking order', app.includes('playerCount:roleIndices.length+1') && app.includes('turnOrder:roleIndices.slice().sort')],
+  ['companion games provide distinct rules and private role prompts', app.includes('const GAME_RULES=') && app.includes("room.privateInfo[ p.roleIndex]")===false && app.includes("room.privateInfo[p.roleIndex]=secret") && app.includes('玩法规则：'+"'+rules+'")],
+  ['undercover and werewolf games assign per-player secret information', app.includes("room.game==='谁是卧底'") && app.includes("room.game==='狼人杀'") && app.includes('room.hostPrivateInfo')],
 ];
 let failed = false;
 for (const [name, ok] of checks) {

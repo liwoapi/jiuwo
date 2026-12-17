@@ -375,3 +375,11 @@
 - 私聊/主线/群聊/电话 prompt 均携带可见的关系变化与边界子集；明确要求边界优先，hard_stop 停止、ask_first 先询问、stop_and_correct 立即纠正。
 - 自动化验证：GitHub Actions run #1353（commit 1c50143f）非游戏断言全部通过；剩余 3 项为冻结游戏专项。R063/R064 已通过自动化回归，但真机和线上部署仍未验收。
 - 下一入口：R065 自动候选写入策略，随后核验 R066 操作闭环与 R067 语义冲突检测；游戏继续冻结。
+
+
+## P076 恢复点（2026-12-18）
+- P076 完成 R071–R073：记忆类型、epistemic_status 与 perspective 字段及其上下文可见性过滤。
+- 记忆类型包含事件、事实、关系变化、偏好、承诺、情绪、未解决事项、用户纠正、角色反思、剧情摘要、负面/边界；状态支持 confirmed/inferred/fictional/uncertain/contradicted。
+- 角色上下文只检索 character_knows；用户私密、旁白知识和其他非角色视角不会自动泄露给角色。contradicted 记忆不进入角色可见上下文。
+- GitHub Actions run #1353（commit `1c50143f`）所有非游戏断言通过；仅剩 3 项冻结游戏断言失败。
+- R074 来源链仍需补齐 worldline/branch/message/event 标识；R065–R070 自动写入策略、冲突识别、时间线、定期摘要/检索、消息删除联动仍待逐项验收；R077 忘却/替代/审计恢复仍待完整核验。

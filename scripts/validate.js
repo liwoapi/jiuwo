@@ -74,7 +74,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v178')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v179')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -227,7 +227,7 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'?esc(x.originalText||x.text)") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('value="original_translation"')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v178")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v179")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);

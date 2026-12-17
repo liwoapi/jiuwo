@@ -92,7 +92,7 @@ function testCloudMediaManifestValidation() {
   assert.throws(() => validator({ ...valid, type: 'application/x-executable' }, 'user', new Set(), new Set()), /无效、越权或重复/);
   assert.throws(() => validator({ ...valid, size: 20 * 1024 * 1024 + 1 }, 'user', new Set(), new Set()), /无效、越权或重复/);
   assert.throws(() => validator({ ...valid }, 'user', ids, paths), /无效、越权或重复/);
-  const duplicatePath = new Set();
+  const duplicatePath = new Set([valid.path]);
   assert.throws(() => validator({ ...valid, id: 'photo_gallery_2' }, 'user', new Set(), duplicatePath), /无效、越权或重复/);
 }
 

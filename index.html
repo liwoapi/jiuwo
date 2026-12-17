@@ -203,7 +203,36 @@ main{overflow:hidden;padding:0;background:#fbf9fd}
 .postfoot{display:flex;gap:8px;flex-wrap:wrap}
 .postfoot button{border-radius:10px;padding:6px 9px;border:1px solid #e8e0ef}
 @media(hover:hover){.home-pages{scrollbar-width:none}}
-.api-settings{display:grid;gap:12px}.api-settings .card{padding:16px}.api-field{display:grid;gap:6px;margin:10px 0}.api-field label{font-size:11px;color:#8d8496}.api-actions{display:flex;gap:8px;flex-wrap:wrap}.api-actions .btn{flex:1;min-width:120px}.api-status{padding:10px 12px;border-radius:12px;background:#f7f2fb;color:#756a81;font-size:11px;line-height:1.6}.model-list{display:grid;gap:7px;margin-top:10px}.model-option{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#faf7fc;border:1px solid #e9e2ef;border-radius:12px;font-size:12px}</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
+.api-settings{display:grid;gap:12px}.api-settings .card{padding:16px}.api-field{display:grid;gap:6px;margin:10px 0}.api-field label{font-size:11px;color:#8d8496}.api-actions{display:flex;gap:8px;flex-wrap:wrap}.api-actions .btn{flex:1;min-width:120px}.api-status{padding:10px 12px;border-radius:12px;background:#f7f2fb;color:#756a81;font-size:11px;line-height:1.6}.model-list{display:grid;gap:7px;margin-top:10px}.model-option{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#faf7fc;border:1px solid #e9e2ef;border-radius:12px;font-size:12px}
+/* Phone OS layers and playable game center */
+.phone-dock{display:flex;gap:8px;justify-content:space-around;margin:12px 16px 4px;padding:10px;border:1px solid #e8e0ef;border-radius:20px;background:#ffffffd9}
+.phone-dock button{flex:1;border:0;background:#f7f2fb;border-radius:14px;padding:10px 2px;color:#675777;font-size:10px}
+.phone-dock button b{display:block;font-size:20px;font-weight:500;margin-bottom:4px}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-tile{border:1px solid #e8e0ef;background:#fff;border-radius:17px;padding:14px;text-align:left;color:#493e55;min-height:116px}
+.game-tile .game-emoji{font-size:26px;display:block;margin-bottom:10px}
+.game-tile b{font-size:13px;display:block}.game-tile small{font-size:10px;color:#968ba0;display:block;margin-top:5px}
+.game-board{display:grid;gap:7px;margin:14px 0}
+.ttt-board{grid-template-columns:repeat(3,1fr);max-width:330px;margin:16px auto}
+.ttt-cell{aspect-ratio:1;border:1px solid #e6dcef;border-radius:15px;background:#fff;color:#6f5a89;font-size:34px}
+.ttt-cell:disabled{opacity:1}
+.grid2048{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#e9e0f1;padding:8px;border-radius:16px;max-width:360px;margin:14px auto}
+.tile2048{aspect-ratio:1;border-radius:10px;background:#f8f5fa;display:grid;place-items:center;font-size:20px;font-weight:700;color:#63556f}
+.tile2048.v2{background:#eee6f7}.tile2048.v4{background:#e2d5f2}.tile2048.v8{background:#d6c8ff}.tile2048.v16{background:#c8b3ed}.tile2048.v32,.tile2048.v64{background:#b99bdf;color:#fff}
+.memory-board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.memory-card{aspect-ratio:1;border-radius:13px;border:1px solid #e5dcef;background:#f4eff9;color:#6d5b80;font-size:22px}
+.memory-card.opened{background:#fff;color:#493e55}
+.game-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.game-toolbar .btn{flex:1}
+.game-score{font-size:12px;color:#776987}
+.quick-panel{position:fixed;inset:0;z-index:80;background:#1f1b28f5;backdrop-filter:blur(18px);padding:calc(env(safe-area-inset-top) + 28px) 20px 30px;color:#fff;transform:translateY(-105%);transition:transform .28s ease}
+.quick-panel.open{transform:translateY(0)}
+.quick-panel .quick-head{display:flex;justify-content:space-between;align-items:center;font-size:22px;margin-bottom:20px}
+.quick-toggles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick-toggles button{padding:17px 12px;border-radius:16px;border:1px solid #ffffff25;background:#ffffff12;color:#fff;text-align:left}
+.quick-toggles button.active{background:#d6c8ff;color:#493c59}
+@media(prefers-reduced-motion:reduce){.quick-panel{transition:none}}
+</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
 <section class="screen active" id="home"><div class="home-pages" id="homePages"><div class="home-page home-page-one">
   <div class="home-hero">
     <div class="hero-eyebrow">YOUR PERSONAL SPACE</div>
@@ -230,14 +259,14 @@ main{overflow:hidden;padding:0;background:#fbf9fd}
   </div>
   <div class="section-title recent-title"><b>最近角色</b><button onclick="nav('characters')">管理　›</button></div>
   <div id="homeRoles" class="home-recent"></div>
-<div class="page-dots"><span class="active"></span><span></span></div></div><div class="home-page home-page-two">
+<div class="phone-dock" id="phoneDock"><button onclick="nav('chat')"><b>♡</b>消息</button><button onclick="nav('characters')"><b>♙</b>角色</button><button onclick="nav('games')"><b>🎮</b>游戏</button><button onclick="nav('gallery')"><b>▧</b>相册</button></div><div class="page-dots"><span class="active"></span><span></span></div></div><div class="home-page home-page-two">
   <div class="page-heading"><span>YOUR LITTLE WORLD</span><b>应用与收藏</b><small>向左滑动切换桌面 · 向右滑动返回</small></div>
   <div class="home-app-grid">
     <button class="home-app" onclick="nav('gallery')"><span class="home-app-icon">▧</span><span class="home-app-text"><b>相册</b><small>照片 · 壁纸 · 收藏</small></span></button>
     <button class="home-app" onclick="nav('apps')"><span class="home-app-icon">▦</span><span class="home-app-text"><b>应用抽屉</b><small>全部应用</small></span></button>
     <button class="home-app" onclick="nav('settings')"><span class="home-app-icon">⚙</span><span class="home-app-text"><b>系统设置</b><small>主题 · 桌面 · 隐私</small></span></button>
     <button class="home-app" onclick="nav('api')"><span class="home-app-icon">⌘</span><span class="home-app-text"><b>模型中心</b><small>API · 模型配置</small></span></button>
-  </div>
+  </div><div class="home-app-grid" style="margin-top:10px"><button class="home-app" onclick="nav('games')"><span class="home-app-icon">🎮</span><span class="home-app-text"><b>游戏中心</b><small>棋盘 · 益智 · 派对</small></span></button></div>
   <div class="section-title"><b>桌面照片</b><button onclick="nav('gallery')">打开相册　›</button></div>
   <div id="homePhotoPreview" class="home-photo-preview"><div class="empty">添加照片后，可以将喜欢的照片设为桌面壁纸。</div></div>
   <div class="page-dots" aria-label="桌面页码"><span class="active"></span><span></span></div>
@@ -261,9 +290,9 @@ main{overflow:hidden;padding:0;background:#fbf9fd}
 <div class="card"><b>模型列表</b><p class="desc">从中转站读取模型，或手动添加模型 ID。</p><div id="apiModels" class="model-list"><div class="empty">尚未读取模型</div></div><div class="api-field"><label>手动添加模型 ID</label><input class="field" id="apiCustomModel" placeholder="准确模型 ID"></div><button class="btn" onclick="addApiModel()">添加模型</button></div>
 <div class="card"><b>任务模型分配</b><div class="api-field"><label>私人聊天</label><select class="field" id="modelPrivate"></select></div><div class="api-field"><label>主线剧情</label><select class="field" id="modelStory"></select></div><div class="api-field"><label>记忆整理</label><select class="field" id="modelMemory"></select></div><div class="api-field"><label>翻译</label><select class="field" id="modelTranslate"></select></div><button class="btn primary" onclick="saveModelRouting()">保存模型分工</button></div>
 <div class="notice">当前为本机配置。浏览器直连需要中转站允许 CORS，Key 保存在本机浏览器；正式云端版本应使用服务端加密代理，不把 Key 暴露给其他用户。</div></div></section>
-<section class="screen" id="apps"><div class="kicker">APPLICATIONS</div><h1 class="h1">应用抽屉</h1><div class="grid" id="appGrid"></div></section>
+<section class="screen" id="apps"><div class="kicker">APPLICATIONS</div><h1 class="h1">应用抽屉</h1><div class="grid" id="appGrid"></div></section><section class="screen" id="games"><div class="kicker">PLAY ROOM</div><h1 class="h1">游戏中心</h1><p class="desc">可直接玩的本地小游戏。对局状态保存在当前设备。</p><div id="gameLobby" class="game-grid"></div><div id="gameStage"></div></section>
 <section class="screen" id="gallery"><div class="page-heading"><span>YOUR PHOTOS</span><b>相册</b><small>添加照片、整理收藏，也可以设为桌面壁纸。</small></div><div class="card"><label class="btn primary" for="photoFiles">＋ 添加照片</label><input id="photoFiles" type="file" accept="image/*" multiple hidden onchange="addPhotos(event)"><p class="desc">照片仅保存在当前设备的本地空间；建议单张不超过 8MB。</p></div><div id="galleryGrid" class="gallery-grid"></div></section><section class="screen" id="settings"><div class="kicker">SYSTEM SETTINGS</div><h1 class="h1">系统设置</h1><div class="card"><b>数据与备份</b><p class="desc">导出本机数据 JSON，或从备份恢复。</p><div class="btnrow"><button class="btn" onclick="exportData()">导出数据</button><button class="btn" onclick="document.getElementById('backupFile').click()">导入备份</button><input id="backupFile" class="hide" type="file" accept=".json" onchange="restoreData(event)"></div></div><div class="card"><b>外观</b><div class="switchrow">深色系统界面 <input class="switch" type="checkbox" checked disabled></div><div class="switchrow">减少动画 <input class="switch" type="checkbox" onchange="document.body.classList.toggle('reduce',this.checked)"></div></div><div class="card"><b>系统状态</b><p class="desc">当前为本机预览版。云同步、真实 API、推送、语音通话和多人实时联机尚未接通。</p></div></section>
-</main><nav class="sys-nav" id="sysNav">
+<div class="quick-panel" id="quickPanel"><div class="quick-head"><span id="quickDate">控制中心</span><button class="btn" onclick="toggleQuickPanel(false)">关闭</button></div><div class="quick-toggles"><button class="active" onclick="this.classList.toggle('active')">◉　勿扰模式</button><button class="active" onclick="this.classList.toggle('active')">☾　夜间模式</button><button onclick="nav('gallery');toggleQuickPanel(false)">▧　相册</button><button onclick="nav('settings');toggleQuickPanel(false)">⚙　系统设置</button></div><div class="notice" style="margin-top:18px;background:#ffffff12;color:#fff;border-color:#ffffff20">模拟控制中心：仅控制本应用内部状态，不修改 Android 系统设置。</div></div></main><nav class="sys-nav" id="sysNav">
  <button data-nav="home" class="active" onclick="nav('home')"><b>⌂</b><small>桌面</small></button>
  <button data-nav="characters" onclick="nav('characters')"><b>♙</b><small>角色</small></button>
  <button data-nav="chat" onclick="nav('chat')"><b>♡</b><small>消息</small></button>
@@ -289,18 +318,18 @@ function toast(s){alert(s)}
 let screenHistory=[],screenScroll={};
 function goBack(){if(screenHistory.length)nav(screenHistory.pop(),true);else nav('home')}
 function nav(id,fromHistory=false){
- const names={home:'',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'API 中心',apps:'应用抽屉',settings:'设置',gallery:'相册'};
+ const names={home:'',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'API 中心',apps:'应用抽屉',settings:'设置',gallery:'相册',games:'游戏中心'};
  const currentId=document.querySelector('.screen.active')?.id||'home';
  const main=document.getElementById('main');if(currentId!=='home')screenScroll[currentId]=main.scrollTop;
  if(!fromHistory&&id!==currentId)screenHistory.push(currentId);
  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
  main.scrollTop=id==='home'?0:(screenScroll[id]||0);
  document.getElementById('appbar').classList.toggle('visible',id!=='home');
- document.getElementById('appHeader').textContent=names[id]||'';if(id==='api')renderApiSettings();
+ document.getElementById('appHeader').textContent=names[id]||'';if(id==='api')renderApiSettings();if(id==='games')renderGames();
  const tab=id==='roleDetail'?'characters':id==='world'||id==='lore'||id==='memory'||id==='story'||id==='api'||id==='apps'||id==='socialSettings'?'home':id;
  document.querySelectorAll('#sysNav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===tab));
  if(id==='roleDetail')renderRoleDetail();
- renderAll();if(id==='gallery')renderGallery();
+ renderAll();if(id==='gallery')renderGallery();if(id==='games')renderGames();
 }
 function openSheet(id){document.getElementById(id).classList.add('open')}function closeSheet(id){document.getElementById(id).classList.remove('open')}
 function current(){return state.roles.find(x=>x.id===activeRole)}
@@ -371,7 +400,7 @@ function createCircle(){let name=prompt('圈子名称');if(!name)return;let chos
 function renderSocialSettings(){let el=document.getElementById('socialSettingsBody');if(!el)return;el.innerHTML='<div class="card"><b>全局社交关系模式</b>'+[['isolated','完全隔离（默认）'],['shared','共同社交空间'],['feed_only','只共享朋友圈'],['custom','自定义圈子']].map(([v,l])=>'<label class="switchrow">'+l+'<input type="radio" name="socialMode" '+(state.social.mode===v?'checked':'')+' onchange="state.social.mode=\''+v+'\';save()"></label>').join('')+'<div class="switchrow">暂停全部 AI 社交行为<input class="switch" type="checkbox" '+(state.social.paused?'checked':'')+' onchange="state.social.paused=this.checked;save()"></div></div><div class="card"><b>自动互动总权限</b><div class="switchrow">允许角色主动点赞<input class="switch" type="checkbox" '+(state.social.likes?'checked':'')+' onchange="state.social.likes=this.checked;save()"></div><div class="switchrow">允许角色主动评论<input class="switch" type="checkbox" '+(state.social.comments?'checked':'')+' onchange="state.social.comments=this.checked;save()"></div><label class="label">自动行为审批</label><select class="field" onchange="state.social.auto=this.value;save()"><option value="manual" '+(state.social.auto==='manual'?'selected':'')+'>仅手动</option><option value="approve" '+(state.social.auto==='approve'?'selected':'')+'>每次先审核</option><option value="auto" '+(state.social.auto==='auto'?'selected':'')+'>授权后自动执行</option></select></div>'+state.roles.map(r=>'<div class="card"><b>'+esc(r.name)+' · 独立权限</b>'+[['enabled','加入共同社交空间'],['view','查看授权朋友圈'],['like','主动点赞'],['comment','主动评论'],['post','主动发动态']].map(([k,l])=>'<div class="switchrow">'+l+'<input class="switch" type="checkbox" '+(r.social[k]?'checked':'')+' onchange="setRoleSocial(\''+r.id+'\',\''+k+'\',this.checked)"></div>').join('')+'</div>').join('')+'<div class="notice">全局关闭或角色关闭只停止未来互动，不自动删除已产生的动态、评论和关系历史。</div>'}
 function setRoleSocial(id,k,v){let r=state.roles.find(x=>x.id===id);r.social[k]=v;save()}
 function renderStory(){document.getElementById('storyBody').innerHTML=state.roles.map(r=>'<div class="card"><b>'+esc(r.name)+'</b><div class="desc">剧情分支与章节存档尚未接入模型引擎。</div><button class="btn" onclick="activeRole=\''+r.id+'\';openRoleChat(\'story\')">新建主线会话</button></div>').join('')||'<div class="empty">先创建角色</div>'}
-function renderApps(){let apps=[['♙','角色中心','characters'],['⌘','世界树','world'],['▤','世界书','lore'],['◉','记忆中心','memory'],['♡','聊天','chat'],['⌁','剧情工坊','story'],['◎','社交空间','social'],['⌘','API 中心','api'],['▧','相册','gallery'],['⚙','系统设置','settings']];document.getElementById('appGrid').innerHTML=apps.map(a=>'<button class="app" onclick="nav(\''+a[2]+'\')"><i>'+a[0]+'</i><b>'+a[1]+'</b></button>').join('')}
+function renderApps(){let apps=[['♙','角色中心','characters'],['⌘','世界树','world'],['▤','世界书','lore'],['◉','记忆中心','memory'],['♡','聊天','chat'],['⌁','剧情工坊','story'],['◎','社交空间','social'],['⌘','API 中心','api'],['▧','相册','gallery'],['🎮','游戏中心','games'],['⚙','系统设置','settings']];document.getElementById('appGrid').innerHTML=apps.map(a=>'<button class="app" onclick="nav(\''+a[2]+'\')"><i>'+a[0]+'</i><b>'+a[1]+'</b></button>').join('')}
 function deleteRole(){let r=current();if(!confirm('删除角色 '+r.name+' 及本机预览中的独立数据？'))return;state.roles=state.roles.filter(x=>x.id!==r.id);state.chats=state.chats.filter(c=>!c.roleIds.includes(r.id));activeRole=state.roles[0]?.id||null;save();nav('characters')}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jiuwo-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function restoreData(e){let f=e.target.files?.[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!d.roles||!d.social)throw Error('备份格式不正确');if(!confirm('恢复备份将替换当前本机预览数据，是否继续？'))return;state=d;activeRole=state.roles[0]?.id||null;save();toast('恢复完成')}catch(err){toast(err.message)} };rd.readAsText(f)}
@@ -381,6 +410,26 @@ function renderRolePickerAll(){}
 function renderAll(){renderHome();renderRoles();renderRoleDetail();renderWorld();renderLore();renderMemories();renderChats();renderSocial();renderSocialSettings();renderStory();renderApps();renderGroupChoices()}
 function bindHomeSwipe(){const pages=document.getElementById('homePages');if(!pages||pages.dataset.bound)return;pages.dataset.bound='1';pages.addEventListener('scroll',()=>{const page=pages.scrollLeft>pages.clientWidth*.45?1:0;document.querySelectorAll('.page-dots').forEach(d=>d.querySelectorAll('span').forEach((x,i)=>x.classList.toggle('active',i===page)))});}
 function updateClock(){const d=new Date();const t=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('clock').textContent=t;const b=document.getElementById('bigClock');if(b)b.textContent=t;const dt=document.getElementById('homeDate');if(dt)dt.textContent=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});}updateClock();setInterval(updateClock,30000);
-renderAll();nav('home');bindHomeSwipe();if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('offline shell unavailable',e)));}
+renderAll();nav('home');bindHomeSwipe();document.addEventListener('keydown',e=>{if(gameState.type==='2048'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move2048(({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'})[e.key])}});if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('offline shell unavailable',e)));}
 window.addEventListener('error',e=>{console.error('JIUWO UI error:',e.message);});
+
+const GAME_KEY='jiuwo_games_v1';
+let gameState={type:'',board:[],turn:'X',over:false,score:0,tiles:[],memory:[],moves:0,guess:0,attempts:0};
+function renderGames(){const lobby=document.getElementById('gameLobby'),stage=document.getElementById('gameStage');if(!lobby||!stage)return;lobby.innerHTML=[['⭕','井字棋','与简单 AI 对弈','ttt'],['2048','数字合成','滑动合并数字','2048'],['🧠','记忆翻牌','找出所有相同配对','memory'],['🔢','猜数字','在提示中找出答案','guess']].map(g=>'<button class="game-tile" onclick="startGame(\''+g[3]+'\')"><span class="game-emoji">'+g[0]+'</span><b>'+g[1]+'</b><small>'+g[2]+'</small></button>').join('');if(gameState.type)renderGameStage()}
+function startGame(type){gameState={type,board:Array(9).fill(''),turn:'X',over:false,score:0,tiles:Array(16).fill(0),memory:[],moves:0,guess:Math.floor(Math.random()*100)+1,attempts:0};if(type==='2048'){spawn2048();spawn2048()}if(type==='memory'){const a=['✿','☾','♡','♢','☀','♬','❀','✦'];gameState.memory=[...a,...a].sort(()=>Math.random()-.5).map((v,i)=>({v,open:false,done:false,i}));}renderGameStage()}
+function gameBack(){gameState.type='';renderGames()}
+function renderGameStage(){const el=document.getElementById('gameStage');if(!el||!gameState.type)return;let h='<div class="card" style="margin-top:14px"><div class="game-toolbar"><b>'+({ttt:'井字棋',2048:'2048',memory:'记忆翻牌',guess:'猜数字'}[gameState.type])+'</b><button class="btn" onclick="gameBack()">返回游戏列表</button></div>';
+if(gameState.type==='ttt'){h+='<div class="game-score">'+(gameState.over?'本局结束':gameState.turn==='X'?'你的回合':'AI 思考中')+'</div><div class="game-board ttt-board">'+gameState.board.map((v,i)=>'<button class="ttt-cell" '+(v||gameState.over?'disabled':'')+' onclick="tttMove('+i+')">'+v+'</button>').join('')+'</div><button class="btn primary" onclick="startGame(\'ttt\')">重新开始</button>'}
+if(gameState.type==='2048'){h+='<div class="game-score">分数：'+gameState.score+' · 方向键或滑动棋盘操作</div><div class="grid2048" id="board2048" ontouchstart="gameTouchStart(event)" ontouchend="gameTouchEnd(event)">'+gameState.tiles.map(v=>'<div class="tile2048 '+(v?'v'+Math.min(v,64):'')+'">'+(v||'')+'</div>').join('')+'</div><div class="game-toolbar"><button class="btn" onclick="move2048(\'left\')">←</button><button class="btn" onclick="move2048(\'up\')">↑</button><button class="btn" onclick="move2048(\'down\')">↓</button><button class="btn" onclick="move2048(\'right\')">→</button></div><button class="btn primary" onclick="startGame(\'2048\')">重新开始</button>'}
+if(gameState.type==='memory'){h+='<div class="game-score">步数：'+gameState.moves+' · 已配对：'+gameState.memory.filter(x=>x.done).length/2+'/8</div><div class="memory-board">'+gameState.memory.map(c=>'<button class="memory-card '+(c.open||c.done?'opened':'')+'" onclick="flipMemory('+c.i+')">'+(c.open||c.done?c.v:'?')+'</button>').join('')+'</div><button class="btn primary" onclick="startGame(\'memory\')">重新开始</button>'}
+if(gameState.type==='guess'){h+='<div class="game-score">我想好了 1–100 之间的数字。尝试次数：'+gameState.attempts+'</div><div class="api-field"><input class="field" id="guessInput" type="number" min="1" max="100" placeholder="输入数字"><button class="btn primary" onclick="submitGuess()">提交答案</button></div><div id="guessHint" class="notice">等你猜测。</div><button class="btn" onclick="startGame(\'guess\')">重新开始</button>'}
+h+='</div>';el.innerHTML=h}
+function tttWinner(b){for(const [a,c,d] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[a]&&b[a]===b[c]&&b[c]===b[d])return b[a];return b.every(Boolean)?'draw':null}
+function tttMove(i){if(gameState.over||gameState.board[i])return;gameState.board[i]='X';let w=tttWinner(gameState.board);if(w){gameState.over=true;renderGameStage();return}const empty=gameState.board.map((v,j)=>v?null:j).filter(x=>x!==null);let move=empty.find(j=>{let b=[...gameState.board];b[j]='O';return tttWinner(b)==='O'});if(move===undefined)move=empty.find(j=>{let b=[...gameState.board];b[j]='X';return tttWinner(b)==='X'});if(move===undefined)move=empty.includes(4)?4:empty[Math.floor(Math.random()*empty.length)];if(move!==undefined)gameState.board[move]='O';if(tttWinner(gameState.board))gameState.over=true;renderGameStage()}
+function spawn2048(){let a=gameState.tiles.map((v,i)=>v?null:i).filter(x=>x!==null);if(a.length)gameState.tiles[a[Math.floor(Math.random()*a.length)]]=Math.random()<.9?2:4}
+function move2048(dir){let old=gameState.tiles.join(','),b=[...gameState.tiles];for(let n=0;n<4;n++){let ids=dir==='left'?[n*4,n*4+1,n*4+2,n*4+3]:dir==='right'?[n*4+3,n*4+2,n*4+1,n*4]:dir==='up'?[n,n+4,n+8,n+12]:[n+12,n+8,n+4,n];let a=ids.map(i=>b[i]).filter(Boolean),out=[];for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){out.push(a[i]*2);gameState.score+=a[i]*2;i++}else out.push(a[i])}while(out.length<4)out.push(0);ids.forEach((id,i)=>b[id]=out[i])}gameState.tiles=b;if(old!==b.join(',')){spawn2048();renderGameStage()}}
+let gameTouch=null;function gameTouchStart(e){gameTouch={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY}}function gameTouchEnd(e){if(!gameTouch)return;let dx=e.changedTouches[0].clientX-gameTouch.x,dy=e.changedTouches[0].clientY-gameTouch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>25)move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));gameTouch=null}
+function flipMemory(i){let c=gameState.memory[i];if(!c||c.open||c.done||gameState.memory.filter(x=>x.open&&!x.done).length>=2)return;c.open=true;let a=gameState.memory.filter(x=>x.open&&!x.done);if(a.length===2){gameState.moves++;if(a[0].v===a[1].v){a.forEach(x=>x.done=true)}else setTimeout(()=>{a.forEach(x=>x.open=false);renderGameStage()},650)}renderGameStage()}
+function submitGuess(){let v=Number(document.getElementById('guessInput').value);if(!Number.isInteger(v)||v<1||v>100)return toast('请输入 1 到 100 的整数');gameState.attempts++;let t=v===gameState.guess?'猜中了！':v<gameState.guess?'太小了，再大一点。':'太大了，再小一点。';document.getElementById('guessHint').textContent=t}
+function toggleQuickPanel(open){document.getElementById('quickPanel')?.classList.toggle('open',open)}
 </script></body></html>

@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v112')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v113')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -119,6 +119,7 @@ const checks = [
   ['individual game pages also support inviting multiple roles', app.includes('邀请角色（可多选）') && !app.includes('id="gameAI"') && app.includes('data-game-role value=')],
   ['multi-role pickers show per-character API readiness and accurate selection guidance', app.includes('API已配置') && app.includes('未配置API') && !app.includes('按住选择多位角色')],
   ['deleting a character remaps private game identities, speaking order, votes, and abstentions safely', app.includes('function remapGameRoomRoleReferences(room,deletedIndex)') && app.includes('room.privateInfo=privateInfo') && app.includes('room.turnOrder=room.turnOrder.filter(n=>n!==deletedIndex).map(remap)') && app.includes('room.votes=(room.votes||[]).filter') && app.includes('room.abstentions=(room.abstentions||[]).filter') && app.includes('delete room.voteResult')],
+  ['game room snapshot normalization repairs turn order, private role references, ballots, and counts', app.includes('x.turnOrder=Array.isArray(x.turnOrder)?') && app.includes('x.privateInfo=Object.fromEntries') && app.includes('x.votes=Array.isArray(x.votes)?') && app.includes('x.playerCount=x.roleIndices.length+1')],
   ['companion room prevents overlapping turns without persisting stale locks', app.includes('activeGameRequests=new Set()') && app.includes('if(activeGameRequests.has(id))return toast') && app.includes('activeGameRequests.add(id);save();render()') && app.includes('activeGameRequests.delete(id);save();render()') && app.includes('activeGameRequests.has(room.id)')],
   ['multi-role speaking order rotates its first speaker between rounds', app.includes('if(turnOrder.length>1){let first=turnOrder.shift();turnOrder.push(first);room.turnOrder=turnOrder.slice();save()}')],
   ['companion game messages persist round numbers for users and AI speakers', app.includes('room.round=(Number(room.round)||0)+1') && app.includes('round:room.round') && app.includes("(m.round?'第 '+m.round+' 轮 · ':'')")],

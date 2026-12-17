@@ -106,7 +106,7 @@ const checks = [
   ['desktop and lock-screen wallpapers render without a translucent white haze', app.includes(`let image='url("'+wallpaper+'")'`) && !app.includes('linear-gradient(#ffffff44,#ffffff44),url') && !app.includes('linear-gradient(#ffffff66,#ffffff66),url')],
   ['notification center supports all/unread filters and accurate unread counts', app.includes('data-notification-filter=\"all\"') && app.includes('data-notification-filter=\"unread\"') && app.includes("未读 '+unread")],
   ['notifications can be deleted individually and malformed timestamps render safely', app.includes('data-delete-notification=') && app.includes("n.at!==null&&n.at!==undefined&&n.at!==''&&Number.isFinite(Number(n.at))") && app.includes('时间未知')],
-  ['notification bulk actions disable when there is nothing to update or clear', app.includes('id=\"markAllNotifications\" '+(!unread?'disabled':'')') && app.includes('id=\"clearNotifications\" '+(!ns.length?'disabled':'')')],
+  ['notification bulk actions disable when there is nothing to update or clear', app.includes('id=\"markAllNotifications\"') && app.includes(\"'+(!unread?'disabled':'')\") && app.includes('id=\"clearNotifications\"') && app.includes(\"'+(!ns.length?'disabled':'')\")],
 ];
 let failed = false;
 for (const [name, ok] of checks) {

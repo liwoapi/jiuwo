@@ -52,9 +52,12 @@ const checks = [
   ['story branches support declarative variable conditions', app.includes('p.variables=Array.isArray(p.variables)?p.variables:[]') && app.includes("act==='addVariable'") && app.includes("act==='editVariable'") && app.includes("act==='selectBranch'") && app.includes('storyConditionOperator')],
   ['story branch conditions are evaluated without dynamic code execution', app.includes("c.operator==='eq'") && app.includes("c.operator==='neq'") && app.includes("c.operator==='gt'") && !app.includes('eval(')],
   ['story variables and timeline enter mainline context', app.includes('variables:storyProject.variables||[]') && app.includes('timeline:storyProject.timeline||[]')],
+  ['memory approval detects likely duplicates and requires explicit confirmation', app.includes('possible_duplicate') && app.includes('确认才会写入') && app.includes('confirmed_duplicate')],
+  ['memory duplicate comparison normalizes punctuation and avoids empty matches', app.includes('replace(/[\\s\\p{P}\\p{S}]+/gu') && app.includes('content.length>20')],
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v30')]
+
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v31')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

@@ -64,7 +64,9 @@ const checks = [
   ['IndexedDB writes and deletes handle aborted transactions', app.includes('tx.onabort=()=>reject(tx.error||Error(\'媒体写入事务已中止\'))') && app.includes('媒体删除事务已中止')],
   ['user media cleanup reports asynchronous deletion failures', app.includes('function cleanupMedia(id)') && app.includes('媒体清理失败')],
   ['service worker only caches same-origin resources', sw.includes('url.origin!==self.location.origin')],
-  ['offline fallback only returns the app shell for navigation', sw.includes("e.request.mode==='navigate'?caches.match('/')")]
+  ['offline fallback only returns the app shell for navigation', sw.includes("e.request.mode==='navigate'?caches.match('/')")],
+  ['local and cloud restore operations are serialized', app.includes('restoreBusy=false') && app.includes('if(restoreBusy||cloudBackupBusy)') && app.includes('finally{restoreBusy=false}')],
+  ['failed restore attempts re-render the restored previous state', app.includes('try{render()}catch(renderError){}toast(\'导入失败：\'') && app.includes('try{render()}catch(renderError){}setCloudStatus(\'云端恢复失败：\'')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

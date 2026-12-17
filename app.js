@@ -87,8 +87,13 @@ async function leaveOnlineGameRoom(){if(gameRoomChannel){let sb=await getSupabas
 
 function storyEnsure(story){
  story.chapters||=[];story.scenes||=story.chapters.map((c,i)=>({id:uid(),title:c.title||'场景 '+(i+1),body:c.text||'',chapterId:c.id||'',kind:'scene',participants:[],x:30+(i%3)*235,y:30+Math.floor(i/3)*180,createdAt:c.at||Date.now()}));
- story.links||=[];story.variables||={};story.tasks||=[];story.events||=[];return story;
+ story.links||=[];story.variables||={};story.tasks||=[];story.events||=[];story.sessions||=[];story.canon||=[];story.proposals||=[];story.checkpoints||=[];story.foreshadowing||=[];story.characterArcs||=[];story.continuity||={age:'',date:'',location:'',injuries:'',items:''};story.director||={viewpoint:'',notes:'',preview:''};story.worldlines||=[];if(!story.worldlines.length)story.worldlines.push({id:uid(),name:'主线世界',type:'main',variables:clone(story.variables),canon:clone(story.canon),continuity:clone(story.continuity),createdAt:Date.now()});story.currentWorldlineId||=story.worldlines[0].id;story.activeSessionId||='';return story;
 }
+
+function storySnapshot(story){return {scenes:clone(story.scenes||[]),links:clone(story.links||[]),variables:clone(story.variables||{}),tasks:clone(story.tasks||[]),events:clone(story.events||[]),worldlines:clone(story.worldlines||[]),canon:clone(story.canon||[]),proposals:clone(story.proposals||[]),foreshadowing:clone(story.foreshadowing||[]),characterArcs:clone(story.characterArcs||[]),continuity:clone(story.continuity||{}),director:clone(story.director||{})}}
+function storySessionMessages(session){return session?.messages||[]}
+function storySessionCompare(a,b){let am=storySessionMessages(a),bm=storySessionMessages(b),i=0;while(i<Math.min(am.length,bm.length)&&am[i].text===bm[i].text&&am[i].from===bm[i].from)i++;return {same:i,firstDifference:i<Math.max(am.length,bm.length)?{left:am[i]?.text||'（无）',right:bm[i]?.text||'（无）'}:null,leftCount:am.length,rightCount:bm.length}}
+
 function storyParseValue(raw){let v=String(raw??'').trim();if(v==='true')return true;if(v==='false')return false;if(v!==''&&Number.isFinite(Number(v)))return Number(v);return v}
 function storyEvalCondition(expression,vars={}){
  let expr=String(expression||'').trim();if(!expr)return true;

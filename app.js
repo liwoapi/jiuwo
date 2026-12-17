@@ -740,8 +740,8 @@ if(e.target.id==='timerStop'){timerEnd=0;if($('timerDisplay'))$('timerDisplay').
 if(e.target.id==='stopwatchStart'&&!stopwatchStart)stopwatchStart=Date.now()-stopwatchElapsed
 if(e.target.id==='stopwatchStop'&&stopwatchStart){stopwatchElapsed=Date.now()-stopwatchStart;stopwatchStart=0}
 if(e.target.id==='stopwatchReset'){stopwatchStart=0;stopwatchElapsed=0;if($('stopwatchDisplay'))$('stopwatchDisplay').textContent='00:00'}
-let nf=e.target.closest('[data-notification-filter]');if(nf){notificationsFilter=nf.dataset.notificationFilter==='unread'?'unread':'all';render();return}
-if(e.target.dataset.deleteNotification!==undefined){let i=Number(e.target.dataset.deleteNotification);if(Number.isInteger(i)&&i>=0&&i<(state.notifications||[]).length){state.notifications.splice(i,1);save();render()}return}
+let nf=e.target.closest('[data-notification-filter]');if(nf){notificationsFilter=nf.dataset.notificationFilter==='unread'?'unread':'all';render();return}let nc=e.target.closest('[data-notification-category]');if(nc){notificationsCategory=nc.dataset.notificationCategory||'all';render();return}
+let no=e.target.closest('[data-open-notification]');if(no){let i=Number(no.dataset.openNotification),n=state.notifications?.[i];if(!n)return;if(!n.read)n.read=true;save();if($('lockScreen')?.classList.contains('open'))unlockPhone();if(n.app){closeModal();open(n.app,n.sub||'main')}else render();return}if(e.target.dataset.deleteNotification!==undefined){let i=Number(e.target.dataset.deleteNotification);if(Number.isInteger(i)&&i>=0&&i<(state.notifications||[]).length){state.notifications.splice(i,1);save();render()}return}
 if(e.target.dataset.readNotification!==undefined){let n=state.notifications[+e.target.dataset.readNotification];if(n)n.read=true;save();render()}
 if(e.target.id==='markAllNotifications'){(state.notifications||[]).forEach(n=>n.read=true);save();render()}
 if(e.target.id==='clearNotifications'){state.notifications=[];save();render()}

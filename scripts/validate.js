@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v98')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v99')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -122,6 +122,7 @@ const checks = [
   ['multi-role speaking order rotates its first speaker between rounds', app.includes('if(turnOrder.length>1){let first=turnOrder.shift();turnOrder.push(first);room.turnOrder=turnOrder.slice();save()}')],
   ['companion game messages persist round numbers for users and AI speakers', app.includes('room.round=(Number(room.round)||0)+1') && app.includes('round:room.round') && app.includes("(m.round?'第 '+m.round+' 轮 · ':'')")],
   ['companion AI history distinguishes own assistant turns from other public speakers', app.includes("m.from==='ai'&&m.roleIndex===ri?'assistant':'user'") && app.includes('【公开发言｜') && app.includes('【主持人公告】')],
+  ['companion room displays the upcoming role speaking order', app.includes('下一轮发言顺序：') && app.includes("join(' → ')")],
   ['companion games provide distinct rules and private role prompts', app.includes('const GAME_RULES=') && app.includes("room.privateInfo[ p.roleIndex]")===false && app.includes("room.privateInfo[p.roleIndex]=secret") && app.includes('玩法规则：'+"'+rules+'")],
   ['new party formats have dedicated rules instead of generic fallback prompts', app.includes("'团队答题':'以团队积分赛形式进行") && app.includes("'间谍任务':'每位玩家获得不同任务目标") && app.includes("'法庭辩论':'分配法官、控方、辩方") && app.includes("'即兴配音':'主持人给出场景") && app.includes("'共同编剧':'全员共同创作")],
   ['undercover and werewolf games assign per-player secret information', app.includes("room.game==='谁是卧底'") && app.includes("room.game==='狼人杀'") && app.includes('room.hostPrivateInfo')],

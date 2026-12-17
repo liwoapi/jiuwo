@@ -367,3 +367,11 @@
 - 私聊/主线/群聊 prompt 分别注入 relationshipMemories 与 boundaryMemories；明确边界优先，关系变化按时间顺序理解。run #1335 通过。
 - R063、R064 已标记测试通过。当前 R 状态：82 项部分实现、19 项测试通过、252 项待核验、14 项游戏冻结、13 项全局约束。P001–P075 已通过自动化回归。
 - 下一入口：R065–R077 记忆候选策略、冲突检测、时间线、删除联动、权限和恢复；游戏保持冻结。Render live SHA 与真机部署仍未验收。
+
+
+## P076 关系与边界记忆结构化验收点（2026-12-18）
+- 关系变化/承诺字段：relationshipTarget、relationshipAxis、relationshipChange、relationshipLevel、relationshipContext；对象必填，程度 0–100。
+- 边界字段：boundaryKind、boundarySeverity、boundaryAction、boundaryScope、boundaryActive；边界适用范围按 private/mainline/group/call 判定，停用边界不进入 prompt。
+- 私聊/主线/群聊/电话 prompt 均携带可见的关系变化与边界子集；明确要求边界优先，hard_stop 停止、ask_first 先询问、stop_and_correct 立即纠正。
+- 自动化验证：GitHub Actions run #1353（commit 1c50143f）非游戏断言全部通过；剩余 3 项为冻结游戏专项。R063/R064 已通过自动化回归，但真机和线上部署仍未验收。
+- 下一入口：R065 自动候选写入策略，随后核验 R066 操作闭环与 R067 语义冲突检测；游戏继续冻结。

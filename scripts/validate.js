@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v108')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v109')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -123,7 +123,7 @@ const checks = [
   ['companion game messages persist round numbers for users and AI speakers', app.includes('room.round=(Number(room.round)||0)+1') && app.includes('round:room.round') && app.includes("(m.round?'第 '+m.round+' 轮 · ':'')")],
   ['companion AI history distinguishes own assistant turns from other public speakers', app.includes("m.from==='ai'&&m.roleIndex===ri?'assistant':'user'") && app.includes('【公开发言｜') && app.includes('【主持人公告】')],
   ['companion room displays the upcoming role speaking order', app.includes('下一轮发言顺序：') && app.includes("join(' → ')")],
-  ['multi-role voting requests one user ballot and validates AI ballots against listed candidates', app.includes('async function submitMiniGameVote(id)') && app.includes("room.votes.some(v=>v.voter==='user')") && app.includes('match=candidates.find(c=>c.id===answer)') && app.includes("id==='submitMiniGameVote'") && app.includes('本轮投票')],
+  ['multi-role voting requests one user ballot and validates AI ballots against listed candidates', app.includes('async function submitMiniGameVote(id)') && app.includes("room.votes.some(v=>v.voter==='user')") && app.includes('eligibleCandidates.find(c=>c.id===answer)') && app.includes("id==='submitMiniGameVote'") && app.includes('本轮投票')],
   ['voting requires an active round and reports ties without inventing a winner', app.includes("if(!(Number(room.round)>0))return toast('请先进行一轮游戏行动，再开启投票')") && app.includes('tied:winners.length>1') && app.includes('winnerIds:winners.map(c=>c.id)') && app.includes('本轮平票')],
   ['companion voting rejects self-votes and excludes each AI voter from its eligible targets', app.includes("if(target==='user')return toast('不能给自己投票')") && app.includes("candidates.filter(c=>c.id!=='role:'+ri)") && app.includes('eligibleCandidates.find(c=>c.id===answer)') && app.includes(".filter(c=>c.id!=='user').map(c=>'<option")],
   ['companion voting records AI abstentions with round and reason', app.includes('room.abstentions=[]') && app.includes('room.abstentions.push({roleIndex:ri,round:room.round,reason,at:Date.now()})') && app.includes('弃权 \'+(room.abstentions||[]).filter(v=>v.round===room.round).length')],

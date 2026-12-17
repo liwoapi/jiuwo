@@ -422,7 +422,7 @@ mapAction=e.target.closest('[data-use-destination]');if(mapAction){$('mapDestina
 mapAction=e.target.closest('[data-map-place]');if(mapAction){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapAction.dataset.mapPlace),'_blank','noopener');return}
 if(e.target.id==='browserGo'){openBrowserTarget($('browserAddress').value)}
 if(e.target.id==='browserBookmark'){let v=$('browserAddress').value.trim();if(!v)return toast('请先输入网址或搜索词');let url=/^https?:\/\//i.test(v)?v:'https://www.google.com/search?q='+encodeURIComponent(v);state.browserBookmarks=state.browserBookmarks||[];if(!state.browserBookmarks.some(x=>x.url===url))state.browserBookmarks.unshift({url,title:v,at:Date.now()});state.settings.browserLastUrl=v;save();render();toast('已收藏网址')}
-if(e.target.dataset.browserUrl){openBrowserTarget(e.target.dataset.browserUrl)}
+t=e.target.closest('[data-browser-url]');if(t){openBrowserTarget(t.dataset.browserUrl);return}
 if(e.target.dataset.browserDeleteBookmark!==undefined){state.browserBookmarks.splice(+e.target.dataset.browserDeleteBookmark,1);save();render();return}
 if(e.target.id==='weatherSearch'){let v=$('weatherCity').value.trim();if(v)window.open('https://www.google.com/search?q='+encodeURIComponent(v+' weather'),'_blank','noopener')}
 if(e.target.id==='new2048'){start2048()}

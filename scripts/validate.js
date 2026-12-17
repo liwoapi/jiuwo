@@ -60,7 +60,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v153')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v154')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -213,7 +213,7 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'?esc(x.originalText||x.text)") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('value="original_translation"')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v153")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v154")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
@@ -269,6 +269,7 @@ checks.push(['reminders support category and priority metadata, legacy defaults,
 checks.push(['file manager supports persistent folders, folder filters and moving files without losing media IDs', app.includes("fileFolders:['未分类']") && app.includes("folder:'未分类'" ) && app.includes('data-file-folder=') && app.includes('data-file-move=') && app.includes("if(e.target.id==='addFileFolder')") && app.includes('moveFileFolder') && app.includes('s.fileFolders=[...new Set(')]);
 checks.push(['notes support categories, pinned ordering, direct-index editing and legacy migration', app.includes("category:['其他','灵感','剧情','人物','待办','资料'].includes(n.category)?n.category:'其他'") && app.includes('data-note-pin=') && app.includes('data-note-category=') && app.includes('noteCategoryFilter') && app.includes("state.notes.splice(Number(t.dataset.deleteNote),1)") && app.includes("pinned:n.pinned===true")]);
 checks.push(['weather uses explicit city search or opt-in geolocation and displays current conditions plus seven-day forecast', app.includes("https://geocoding-api.open-meteo.com/v1/search") && app.includes("https://api.open-meteo.com/v1/forecast") && app.includes("navigator.geolocation.getCurrentPosition") && app.includes('function renderWeatherData(data,place)')]);
+checks.push(['browser bookmarks support search, rename, delete and history clearing without changing external-browser boundary', app.includes('data-browser-edit-bookmark=') && app.includes('id="browserSearch"') && app.includes("if(e.target.id==='clearBrowserHistory')") && app.includes("if(e.target.id==='browserSearch')") && app.includes('id="browserBookmark"') && app.includes('系统浏览器打开网页'))]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

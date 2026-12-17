@@ -376,6 +376,8 @@ roleVersionGraphBindingWorks=version.profile.worldGraphId==='graph-au'&&version.
 }catch{}
 checks.push(['character version snapshots preserve and select an independently bound world graph without cross-version leakage',roleVersionGraphBindingWorks]);
 }
+let worldTreeCrossRoleIsolationWorks=false;try{const a=app.indexOf('function worldTreeGraphForContext('),b=app.indexOf('function roleWorldTreeHome(',a),c=app.indexOf('function worldTreePromptGraph('),d=app.indexOf('function worldTreeNetworkMarkup(',c),api=new Function(app.slice(a,b)+app.slice(c,d)+';return {worldTreeGraphForContext,worldTreePromptGraph}')(),roleA={worldGraphs:[{id:'role-a-main',branchId:'default',enabled:true,world:[{id:'a-person',title:'同名人物',canonStatus:'confirmed',enabled:true}],worldLinks:[]}]},roleB={worldGraphs:[{id:'role-b-main',branchId:'default',enabled:true,world:[{id:'b-person',title:'同名人物',canonStatus:'confirmed',enabled:true}],worldLinks:[]}]},aGraph=api.worldTreePromptGraph(roleA,new Date('2026-12-18T12:00:00Z'),'default'),bGraph=api.worldTreePromptGraph(roleB,new Date('2026-12-18T12:00:00Z'),'default');worldTreeCrossRoleIsolationWorks=aGraph.nodes.length===1&&bGraph.nodes.length===1&&aGraph.nodes[0].id==='a-person'&&bGraph.nodes[0].id==='b-person'&&aGraph.nodes[0]!==bGraph.nodes[0]}catch{}
+checks.push(['world tree retrieval isolates same-named entities by character and worldline without cross-role auto-merging',worldTreeCrossRoleIsolationWorks&&app.includes('worldTreeGraphForContext(role,worldlineId)')&&app.includes("role.worldGraphId&&role.worldGraphs.find(g=>g.id===role.worldGraphId)")]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

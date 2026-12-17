@@ -60,7 +60,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v156')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v157')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -213,7 +213,7 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'?esc(x.originalText||x.text)") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('value="original_translation"')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v156")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v157")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
@@ -272,6 +272,7 @@ checks.push(['weather uses explicit city search or opt-in geolocation and displa
 checks.push(['browser bookmarks support search, rename, delete and history clearing without changing external-browser boundary', app.includes('data-browser-edit-bookmark=') && app.includes('id="browserSearch"') && app.includes("if(e.target.id==='clearBrowserHistory')") && app.includes("if(e.target.id==='browserSearch')") && app.includes('data-browser-bookmark-row') && app.includes('data-browser-history-row') && app.includes('id="browserBookmark"') && app.includes('系统浏览器打开网页')]);
 checks.push(['gallery supports persistent albums, album filtering and moving photos without changing media keys', app.includes("galleryAlbums:['未分类']") && app.includes("album:'未分类'") && app.includes('data-gallery-album=') && app.includes('dataset.galleryMove=current.key') && app.includes("if(e.target.id==='createGalleryAlbum')") && app.includes("galleryAlbumFilter==='all'") && app.includes('s.galleryAlbums=[...new Set(')]);
 checks.push(['music queue supports manual reordering, repeat-one/repeat-all/off and shuffle playback', app.includes('data-music-queue-up=') && app.includes('data-music-queue-down=') && app.includes('data-music-repeat=') && app.includes('data-music-shuffle=') && app.includes("repeat==='one'") && app.includes("repeat==='all'") && app.includes("state.settings.musicShuffle===true")]);
+checks.push(['local mail drafts support To, CC, BCC, search, editing and EML export without claiming real sending', app.includes('id="mailCc"') && app.includes('id="mailBcc"') && app.includes('id="mailSearch"') && app.includes('data-export-mail=') && app.includes("if(e.target.dataset.exportMail!==undefined)") && app.includes("type:'message/rfc822;charset=utf-8'") && app.includes('真实邮箱尚未连接'))]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

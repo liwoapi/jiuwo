@@ -479,7 +479,7 @@ for (const [type,title] of [['private','私聊会话'],['group','群聊会话'],
   await page.locator('[data-action="story-session-add"]').click();
   await page.locator('#storySessionTitle').fill(title);
   await page.locator('#storySessionType').selectOption(type);
-  if (type === 'private') await page.locator('#storySessionRole').selectOption({label:'测试角色'});
+  if (type === 'private') { await page.locator('#storySessionRole').selectOption({label:'测试角色'}); await page.locator('#storySessionPersona').selectOption(defaultPersonaId); }
   await page.locator('[data-action="story-session-save"]').click();
   await page.waitForFunction(count => document.querySelectorAll('[data-action="story-session-open"]').length === count + 1, before);
 }
@@ -559,7 +559,7 @@ const backup = JSON.parse(backupText);
 if (backup.state.settings.api.key !== '') throw new Error('Portable backup leaked the API key');
 if (!backup.media || !Array.isArray(backup.media.photos) || !Array.isArray(backup.media.music) || !Array.isArray(backup.media.files)) throw new Error('Backup omitted media collections');
 const savedStory = (backup.state.stories || []).find(story => story.title === '剧情工坊验收');
-if (!savedStory || savedStory.scenes.length !== 2 || savedStory.links.length !== 2 || savedStory.tasks.length !== 2 || savedStory.events.length !== 1 || savedStory.sessions.length !== 5 || !savedStory.sessions.every(session => session.personaId === travelPersonaId && session.personaName === '旅行身份') || savedStory.worldlines.length !== 2 || savedStory.canon.length !== 1 || savedStory.checkpoints.length !== 1 || savedStory.foreshadowing.length !== 1 || savedStory.characterArcs.length !== 1) throw new Error('Story graph/session/worldline data was omitted from portable backup');
+if (!savedStory || savedStory.scenes.length !== 2 || savedStory.links.length !== 2 || savedStory.tasks.length !== 2 || savedStory.events.length !== 1 || savedStory.sessions.length !== 5 || savedStory.sessions.find(session => session.title === '主线会话')?.personaId !== travelPersonaId || savedStory.sessions.find(session => session.title === '私聊会话')?.personaId !== defaultPersonaId || savedStory.worldlines.length !== 2 || savedStory.canon.length !== 1 || savedStory.checkpoints.length !== 1 || savedStory.foreshadowing.length !== 1 || savedStory.characterArcs.length !== 1) throw new Error('Story graph/session/worldline data was omitted from portable backup');
 const savedPersonaRole = backup.state.roles.find(role => role.name === '测试角色');
 if (!Array.isArray(backup.state.personas) || backup.state.personas.length !== 2 || (backup.state.personaAccessLogs || []).length < 2 || !savedPersonaRole?.personaAccess?.enabled || savedPersonaRole.personaAccess.fields.join(',') !== 'nickname' || savedPersonaRole.personaBindings.main !== travelPersonaId || savedPersonaRole.personaBindings.private !== defaultPersonaId) throw new Error('Persona profiles, access permissions or bindings were omitted from backup');
 

@@ -306,6 +306,38 @@ function prepareCompanionGame(room){
   let roles=players.map(()=>'忠臣'),order=shuffle(players.map((_,i)=>i)),evilCount=Math.ceil(players.length/3);
   order.slice(0,evilCount).forEach((i,n)=>roles[i]=n===0?'刺客':'莫德雷德阵营');
   players.forEach((p,i)=>{let secret='你的秘密阵营身份：'+roles[i]+'。忠臣需要完成任务，邪恶阵营需要暗中破坏任务。隐藏身份，不得公开泄露队友或阵营信息。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
+
+ }else if(room.game==='间谍任务'&&players.length>=2){
+  const spyIndex=Math.floor(Math.random()*players.length),missions=[
+   '在本轮讨论中提出一个具体问题，帮助团队确认关键事实。',
+   '让至少一位玩家补充一个可验证的细节。',
+   '提出一个合理但容易被忽略的风险，并说明依据。',
+   '推动团队把当前线索整理成清晰的行动顺序。',
+   '发现并指出一处前后不一致的信息。'
+  ];
+  const sharedGoal='团队目标：在不公开隐藏身份的前提下，找出间谍并完成本轮任务。';
+  players.forEach((p,i)=>{
+   const secret=i===spyIndex
+    ?'你的隐藏身份：间谍。你的秘密任务：自然融入团队讨论，避免暴露身份，并尝试误导一次判断，但不得编造已经确认的事实。'
+    :'你的隐藏身份：情报员。你的秘密任务：'+missions[(i+(spyIndex+1))%missions.length];
+   const info=secret+' '+sharedGoal+' 以上内容仅你可见，不得在公开发言中直接展示这段提示。';
+   if(p.roleIndex===null)room.hostPrivateInfo=info;else room.privateInfo[p.roleIndex]=info;
+  });
+ }else if(room.game==='盲盒任务'&&players.length>=1){
+  const tasks=shuffle([
+   '用一句话提出一个出乎意料但合理的剧情转折。',
+   '向另一位玩家提出一个能推动讨论的问题。',
+   '用不超过两句话总结当前局势中的关键矛盾。',
+   '提出一个低成本、可执行的团队行动。',
+   '找出当前讨论中一个尚未验证的假设。',
+   '用角色自身口吻表达一次明确但克制的反对意见。',
+   '补充一个能与现有线索衔接的细节。',
+   '提出一个兼顾风险与收益的备选方案。'
+  ]);
+  players.forEach((p,i)=>{
+   const info='你的专属盲盒任务：'+tasks[i%tasks.length]+' 仅在本轮完成，不得直接向其他玩家透露任务文本。任务必须在文字游戏内完成，不要求现实行动。';
+   if(p.roleIndex===null)room.hostPrivateInfo=info;else room.privateInfo[p.roleIndex]=info;
+  });
  }
  room.messages=room.messages||[];
  room.messages.push({from:'system',text:'玩法说明：'+(GAME_RULES[room.game]||'按照游戏主题轮流行动。每位角色都要有独立贡献，回应前面玩家的具体内容，保持规则、局面和角色性格一致。')+' 本局参与者：你、'+(ids.map(i=>state.roles[i]?.name||'角色').join('、')||'暂无受邀角色')+'。',at:Date.now()});

@@ -447,12 +447,12 @@ await page.locator('#storyDirectorPreview').fill('下一幕：主角前往旧码
 await page.locator('[data-action="story-director-save"]').click();
 await page.waitForFunction(() => document.querySelector('#appContent')?.innerText.includes('旧码头'));
 
-const storyNode = page.locator('.story-node').first();
-const storyNodeBox = await storyNode.boundingBox();
-await page.mouse.move(storyNodeBox.x + 40, storyNodeBox.y + 16);
-await page.mouse.down();
-await page.mouse.move(storyNodeBox.x + 95, storyNodeBox.y + 70, {steps:5});
-await page.mouse.up();
+await page.locator('.story-node-head').first().evaluate(handle => {
+  const rect = handle.getBoundingClientRect();
+  handle.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true,clientX:rect.left+40,clientY:rect.top+16,pointerId:1}));
+  document.dispatchEvent(new PointerEvent('pointermove', {bubbles:true,clientX:rect.left+95,clientY:rect.top+70,pointerId:1}));
+  document.dispatchEvent(new PointerEvent('pointerup', {bubbles:true,pointerId:1}));
+});
 await page.waitForFunction(() => document.querySelector('.story-node')?.getAttribute('style').includes('left:85px'));
 if (!(await page.locator('.story-node').first().getAttribute('style')).includes('left:85px')) throw new Error('Story graph node drag did not update its position');
 

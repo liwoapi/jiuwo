@@ -13,3 +13,25 @@
 @media(min-width:430px){.xiangqi-board{gap:3px;padding:12px}}
 
 .ddz-opponents{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0}.ddz-opponent{background:#eef1ee;border-radius:13px;padding:10px;text-align:center;font-size:11px}.ddz-opponent span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.ddz-table{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border-radius:15px;background:#e7efea;margin:10px 0}.ddz-table small{font-size:10px;color:var(--muted)}.ddz-table b{font-size:17px}.ddz-table span{font-size:10px;color:#6e7d82}.ddz-hand{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.ddz-card{height:67px;min-width:38px;padding:5px 3px;border-radius:8px;border:1px solid #d8dedb;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.ddz-card b{font-size:13px}.ddz-card small{font-size:12px}.ddz-card.selected{transform:translateY(-9px);background:#e3efeb;border-color:#809b91;box-shadow:0 4px 9px #5e7b6b22}
+
+/* JIUWO dark, muted system palette. Wallpaper stays unobscured; blur is limited to translucent surfaces. */
+:root{color-scheme:dark;--ink:#e5e7e4;--muted:#929b9b;--accent:#9aaba9;--paper:#171b1c;--line:#303839;--card:#222829e8;--shadow:0 12px 30px #0005}
+html,body{background:#101415;color:var(--ink)}.phone{background:var(--paper);box-shadow:0 0 70px #0008}
+.statusbar{color:#dce1de}.system-nav{background:#171c1de8;border-top-color:#303839;color:#d9dfdc}.system-nav button{color:#b4bfbb}
+.home-top small,.eyebrow{color:#a1aaa6}.home-sub{color:#a1aaa6}.profile-dot{background:#222a2bbd;border-color:#485251;color:#e3e8e4}
+.widget{background:linear-gradient(140deg,#293132e8,#1d2425e8);border-color:#485252;box-shadow:0 9px 24px #0004;backdrop-filter:blur(16px)}.widget small{color:#a0aeaa}.widget b{color:#e6ebe7}.widget span{color:#a4aeaa}.widget-actions button{background:#1b2223e8;color:#e4e9e5}
+.app-icon{color:#e1e6e2}.app-icon .glyph{background:linear-gradient(145deg,#394343,#242c2d);color:#c3d0ca;border-color:#465150;box-shadow:0 4px 13px #0005}
+.home-footer{background:linear-gradient(transparent,#14191ad9)}.dots button{color:#aeb8b3}.dock{background:#242c2dd9;border-color:#485251;box-shadow:0 5px 20px #0005;backdrop-filter:blur(18px)}
+.card,.panel{background:#22292a;border-color:#343d3e;box-shadow:var(--shadow)}.primary{background:#718b84;color:#f5f7f4}.secondary,.small-btn{background:#303a3b;color:#d2dbd6}.text-btn{color:#a6b5b0}
+.field-label{color:#aab5b0}.field,input,textarea,select{background:#1b2223;border-color:#394445;color:#e5e9e5}.field::placeholder,input::placeholder,textarea::placeholder{color:#75817d}.field:focus,input:focus,textarea:focus,select:focus{border-color:#809a91}
+.item{background:#222a2b;border-color:#354041}.avatar{background:#34413e;color:#c2d0c8}.bubble{background:#252e2f;border-color:#3a4545;color:#e2e8e3}.bubble.me{background:#34443f;border-color:#455a52}
+.photo-tile{background:#252e2e}.settings-list{background:#22292a;border-color:#354041}.settings-list button{background:#22292a;color:#e3e8e4}.settings-list button:last-child{border-color:#354041}.pill{background:#34413e;color:#c4d2cb}
+.game-cell{background:#303b39;color:#e8ede8}.game-cell.filled{background:#50645b}.quick-grid button{background:#303b3b;color:#e2e8e4}.quick-grid button.active{background:#718b84;color:#fff}
+.shade,.recent{background:#171e1ff2;border:1px solid #354041;backdrop-filter:blur(22px)}.shade-handle{background:#697674}.shade-head button,.sheet-head button{color:#a8b8b2}
+.media-card,.shade-card,.recent-card{background:#242d2e;color:#e3e9e4;border:1px solid #394545}.media-controls button{background:#354241;color:#e2e8e4}
+.lockscreen{background:linear-gradient(160deg,#1d2929,#171d1e 55%,#202a29);color:#e7ece7}.lock-date,.lock-hint{color:#a4b0ab}.lockscreen button{background:#273332d9;border-color:#50605a;color:#e2e9e3}
+.dialog-layer{background:#0009}.dialog{background:#202829;color:#e5e9e5;border:1px solid #394445}.toast{background:#dce5df;color:#1c2422}.split{background:#171e1f}.split-pane{background:#202829;border:1px solid #354041;color:#e3e9e4}.split-pane iframe{background:#171b1c}
+.home-edit{background:#202828d9;color:#dbe3de;border:1px solid #46514e}.photo-widget-empty{color:#a4b1ac}.drop-target{outline-color:#91aaa0}.table td,.table th{border-color:#394343}.link{color:#a1c0b3}
+.calc{background:#101718}.calc-keys button{background:#354241}.calc-keys button.op{background:#718b84}.uno-table,.mahjong-discard,.ddz-table{background:#293735;color:#e5e9e4}.mahjong-rival,.ddz-opponent{background:#2b3535;color:#e5e9e4}.mahjong-tile,.ddz-card{background:#e8ece7;color:#27312e}
+.xiangqi-board{background:#b9a783}.xiang-square{background:linear-gradient(135deg,#e1d2b5,#cbb995)}
+@media(prefers-reduced-transparency:reduce){.widget,.dock,.shade,.recent{backdrop-filter:none}}

@@ -1,15 +1,907 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#e8dff5"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest"><title>酒窝 · JIUWO</title><link rel="stylesheet" href="/app.css"></head><body><div class="phone"><div class="statusbar" id="statusbar"><span id="statusTime">09:41</span><span>● ◖ ▰</span></div><header class="appbar" id="appbar"><button id="backBtn">‹</button><b id="appTitle">酒窝</b><button id="moreBtn">···</button></header><main id="viewport">
-<section class="screen active" id="home"><div class="wallpaper" id="wallpaper"></div><div class="home-top"><div><small id="homeDate">私人数字空间</small><div class="clock" id="homeClock">09:41</div><p>把喜欢的世界，放进掌心。</p></div><button id="profileBtn" class="avatar">我</button></div><div class="home-pages" id="homePages"><div class="home-page"><button class="widget" data-app="weather"><small>TODAY</small><b id="weatherTemp">天气</b><span id="weatherText">轻触查看天气</span></button><button class="widget" data-app="characters"><small>MY WORLDS</small><b id="roleSummary">角色空间</b><span id="roleSummarySub">创建你的第一个角色</span></button><div class="icon-grid" id="pageOneIcons"></div></div><div class="home-page"><button class="widget photo-widget" id="photoWidget"><small>MEMORIES</small><b id="photoWidgetText">＋ 放一张喜欢的照片</b></button><div class="icon-grid" id="pageTwoIcons"></div></div><div class="home-page"><div class="widget"><small>YOUR SPACE</small><b>慢一点，也没关系。</b><span id="calendarDate"></span></div><div class="icon-grid" id="pageThreeIcons"></div></div></div><div class="home-footer"><div id="pageDots" class="dots">● ○ ○</div><div id="dock" class="dock"></div></div></section>
-<section class="screen" id="appscreen"><h1>应用抽屉</h1><input id="appSearch" placeholder="搜索应用"><div id="appDrawer" class="app-drawer"></div></section>
-<section class="screen" id="characters"><h1>角色空间</h1><p class="muted">每个角色，都有独立的世界与记忆。</p><button class="primary wide" id="newRoleBtn">＋ 创建角色</button><div id="roleList" class="stack"></div></section><section class="screen" id="role"><div id="roleContent"></div></section><section class="screen" id="chat"><div id="chatContent"></div></section><section class="screen" id="world"><div id="worldContent"></div></section><section class="screen" id="lore"><div id="loreContent"></div></section><section class="screen" id="memory"><div id="memoryContent"></div></section>
-<section class="screen" id="social"><h1>社交空间</h1><textarea id="postInput" placeholder="记录一点此刻的想法…"></textarea><button class="primary" id="postBtn">发布</button><div id="postList" class="stack"></div></section>
-<section class="screen" id="gallery"><h1>相册</h1><label class="primary wide upload">＋ 添加照片<input id="photoInput" type="file" accept="image/*" multiple hidden></label><div id="photoGrid" class="photo-grid"></div></section>
-<section class="screen" id="music"><h1>音乐</h1><label class="primary wide upload">＋ 导入音乐<input id="musicInput" type="file" accept="audio/*" multiple hidden></label><audio id="audioPlayer" controls></audio><div id="musicList" class="stack"></div></section>
-<section class="screen" id="notes"><h1>备忘录</h1><textarea id="noteEditor" class="note-editor" placeholder="写点什么…"></textarea><small id="noteStatus">已保存</small></section>
-<section class="screen" id="settings"><h1>设置</h1><div class="settings-list"><button data-setting="api">⌘　模型与 API　›</button><button data-setting="appearance">✧　外观与壁纸　›</button><button data-setting="data">▤　数据管理　›</button><button data-setting="about">♡　关于酒窝　›</button></div><div id="settingsDetail"></div></section>
-<section class="screen" id="calculator"><h1>计算器</h1><div class="calc"><div id="calcDisplay">0</div><div id="calcKeys"></div></div></section>
-<section class="screen" id="weather"><h1>天气</h1><div class="weather-card"><b id="weatherBig">—°</b><p id="weatherDescription">需要授权定位</p><button class="primary" id="weatherRefresh">获取本地天气</button></div></section>
-<section class="screen" id="games"><h1>游戏中心 · 2048</h1><div id="gameScore">0</div><div id="gameBoard" class="game-board"></div><button id="newGame" class="primary wide">重新开始</button></section>
-<section class="screen" id="browser"><h1>浏览器</h1><div class="browser-row"><input id="browserUrl" placeholder="输入网址或搜索"><button class="primary" id="browserGo">前往</button></div><p class="muted">外部网页将在新标签页打开。</p></section></main>
-<nav class="system-nav"><button id="navHome">━</button><button id="navRecent">○</button></nav>
-<div class="shade" id="shade"><div class="shade-handle"></div><div class="shade-head"><b>控制中心</b><button id="shadeClose">完成</button></div><div class="toggle-grid"><button data-toggle="wifi" class="active">⌁<small>Wi-Fi</small></button><button data-toggle="bluetooth">ᛒ<small>蓝牙</small></button><button data-toggle="dnd">☾<small>勿扰</small></button><button data-toggle="airplane">✈<small>飞行模式</small></button></div><div class="shade-card"><b>通知</b><p id="notifications">暂无新通知</p></div><button id="clearNotifications">清除通知</button></div><div class="overlay" id="overlay"><div class="dialog" id="dialog"></div></div><div id="toast" class="toast"></div></div><script src="/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d6c8ff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="/manifest.webmanifest"><title>JIUWO 酒窝</title>
+<style>
+:root{color-scheme:light;--bg:#f6f1f8;--panel:#fff;--panel2:#f1eaf5;--line:#e6dce9;--ink:#493f52;--muted:#95899e;--accent:#b9a2d0;--accent2:#dfbfd1;--danger:#c77d8d;--radius:20px}*{box-sizing:border-box}body{margin:0;background:#0c0f11;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.device{width:min(100%,480px);height:100dvh;min-height:620px;margin:auto;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}.status{height:34px;flex:none;padding:9px 20px 0;display:flex;justify-content:space-between;color:#cbd1cc;font-size:11px}.top{height:52px;flex:none;padding:6px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff0b}.brand{font-weight:750;letter-spacing:2px}.brand small{display:block;font-size:8px;color:var(--muted);letter-spacing:3px;font-weight:500}.iconbtn{width:37px;height:37px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink)}main{flex:1;overflow:auto;padding:17px 17px 96px;scrollbar-width:thin}.screen{display:none}.screen.active{display:block}.kicker{font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:700}.h1{font-size:26px;line-height:1.2;margin:8px 0 5px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:12px;line-height:1.6}.hero{border:1px solid #414b46;border-radius:24px;padding:20px;background:radial-gradient(circle at 85% 15%,#39473f 0,#252e2b 34%,#202629 80%);min-height:160px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff18;border-radius:50%;right:-65px;bottom:-90px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05}.hero .sub{max-width:230px}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:15px 0}.quick button{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:12px 4px;color:var(--ink);font-size:10px}.quick b{display:block;font-size:19px;margin-bottom:5px;color:var(--accent)}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.sectionhead b{font-size:14px}.sectionhead button,.textbtn{border:0;background:none;color:var(--accent);font-size:11px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:9px 0}.row{display:flex;align-items:center;gap:11px}.grow{flex:1;min-width:0}.avatar{width:43px;height:43px;flex:none;border-radius:15px;background:#344139;color:#d4e1d1;display:grid;place-items:center;font-weight:700}.avatar.alt{background:#3b3532;color:#e0c9b9}.avatar.blue{background:#303c43;color:#c7d9e0}.muted{color:var(--muted);font-size:11px}.name{font-weight:650;font-size:13px}.desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45}.pill{font-size:9px;border:1px solid #48544c;color:#c5d4c1;border-radius:20px;padding:4px 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.app{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px 10px;color:var(--ink);text-align:left;min-height:88px}.app i{font-style:normal;font-size:20px;color:var(--accent);display:block;margin-bottom:10px}.app b{font-size:12px;display:block}.app small{color:var(--muted);font-size:9px}.dock{position:absolute;bottom:0;left:0;right:0;height:73px;background:#1b2024f2;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px max(8px,env(safe-area-inset-bottom));z-index:5}.dock button{border:0;background:none;color:#89928e;font-size:9px;display:grid;align-content:center;justify-items:center;gap:5px}.dock b{font-size:19px;font-weight:400}.dock button.active{color:var(--accent)}.field{width:100%;border:1px solid var(--line);border-radius:12px;background:#171c1f;color:var(--ink);padding:11px 12px;outline:none;margin:5px 0 10px;font-size:12px}.field:focus{border-color:#829985}.label{font-size:10px;color:var(--muted);display:block;margin-top:8px}.btn{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:var(--panel2);color:var(--ink);font-size:11px}.btn.primary{background:#899d89;color:#121714;border-color:#899d89;font-weight:700}.btn.danger{color:var(--danger)}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 11px;border-radius:20px;font-size:10px}.tab.active{background:#354139;color:#e1ecde;border-color:#627263}.switchrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #ffffff0b;font-size:12px}.switch{appearance:none;width:38px;height:22px;border-radius:20px;background:#4a5153;position:relative;outline:none;cursor:pointer}.switch:checked{background:#80947f}.switch:after{content:"";position:absolute;width:16px;height:16px;top:3px;left:3px;border-radius:50%;background:white;transition:.15s}.switch:checked:after{left:19px}.empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #48504d;border-radius:16px;line-height:1.7}.node{border-left:1px solid #657b68;margin:8px 0 8px 12px;padding:7px 0 7px 14px}.node:before{content:"";width:7px;height:7px;border-radius:50%;background:#a6bba4;display:inline-block;margin-right:8px}.notice{background:#292e2e;border-radius:12px;padding:11px;color:#b5beb8;font-size:10px;line-height:1.6;margin:10px 0}.post{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:13px;margin:10px 0}.post p{font-size:12px;line-height:1.6}.postfoot{display:flex;gap:7px}.postfoot button{background:#2b3233;border:0;color:#b8c5b6;border-radius:20px;padding:7px 10px;font-size:10px}.modal{position:absolute;inset:0;background:#0009;z-index:10;display:none;align-items:flex-end}.modal.open{display:flex}.sheet{width:100%;max-height:86%;overflow:auto;background:#202629;border:1px solid #46504c;border-radius:24px 24px 0 0;padding:19px 18px 30px}.sheet h2{font-size:17px;margin:4px 0 12px}.close{float:right}.small{font-size:9px;color:var(--muted)}.hide{display:none!important}
+
+/* JIUWO OS redesign */
+:root{color-scheme:dark;--bg:#101513;--panel:#1c2421;--panel2:#26302b;--line:#35423b;--ink:#f0f2ed;--muted:#a4afa7;--accent:#c2d0bd;--accent2:#91a48f;--danger:#d59b91;--radius:20px}
+html,body{height:100%;overscroll-behavior:none}
+body{background:#080c0a;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.device{width:min(100%,480px);height:100dvh;min-height:560px;margin:auto;background:#121916;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 70px #0009}
+.status{height:34px;flex:none;padding:9px 22px 0;display:flex;justify-content:space-between;color:#edf1ec;font-size:11px;background:#141b17}
+.top{height:48px;flex:none;padding:5px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff0c;background:#141b17}
+.brand{font-size:12px;font-weight:750;letter-spacing:2px}.brand small{display:block;font-size:8px;color:#89968d;letter-spacing:2px;font-weight:500}
+.iconbtn{width:34px;height:34px;border:1px solid #ffffff14;border-radius:12px;background:#202923;color:var(--ink)}
+main{flex:1;overflow:auto;padding:0 17px 26px;scrollbar-width:none;overscroll-behavior:contain}
+main::-webkit-scrollbar{display:none}
+.screen{display:none;min-height:100%;padding:18px 0 30px;animation:appIn .18s ease}
+.screen.active{display:block}
+@keyframes appIn{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
+#home{padding:0 0 18px;min-height:100%;display:none;background:linear-gradient(180deg,#18231e 0%,#18211d 56%,#111815 100%)}
+#home.active{display:flex;flex-direction:column}
+.wallpaper{height:235px;flex:none;margin:0 -17px;padding:20px 23px 15px;background:radial-gradient(ellipse at 78% 30%,#627a68 0%,#344b3c 28%,#22362b 57%,#18231e 100%);position:relative;overflow:hidden}
+.wallpaper:before,.wallpaper:after{content:"";position:absolute;border:1px solid #ffffff16;border-radius:50%;width:280px;height:280px;right:-100px;top:30px}
+.wallpaper:after{width:350px;height:350px;right:-135px;top:-5px}
+.wallpaper-meta{position:relative;z-index:1;display:flex;justify-content:space-between;color:#d1ddd1;font-size:9px;letter-spacing:2px}
+.welcome-time{position:relative;z-index:1;font-size:55px;letter-spacing:-3px;font-weight:250;margin-top:37px;color:#f3f5ef}
+.welcome-line{position:relative;z-index:1;font-size:14px;letter-spacing:2px;color:#e0e9df;margin-top:0}
+.wallpaper-caption{position:absolute;z-index:1;bottom:17px;left:23px;color:#a9bbaa;font-size:8px;letter-spacing:2.4px}
+.desktop-icons{display:grid;grid-template-columns:repeat(4,1fr);row-gap:21px;padding:23px 7px 18px}
+.desktop-app{border:0;background:transparent;color:#edf1eb;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:10px;min-width:0}
+.app-icon{width:49px;height:49px;border-radius:16px;display:grid;place-items:center;font-size:23px;color:#e6eee4;box-shadow:0 5px 14px #0003;border:1px solid #ffffff18}
+.icon-chat{background:linear-gradient(145deg,#597568,#304a3e)}.icon-people{background:linear-gradient(145deg,#778477,#48594a)}.icon-social{background:linear-gradient(145deg,#667c78,#344e4a)}.icon-world{background:linear-gradient(145deg,#7a7664,#4d4b3d)}.icon-lore{background:linear-gradient(145deg,#687b87,#3c4f59)}.icon-memory{background:linear-gradient(145deg,#88786a,#56483e)}.icon-story{background:linear-gradient(145deg,#7c6d7d,#4d4050)}.icon-apps{background:linear-gradient(145deg,#6f8172,#435447)}
+.desktop-widget{margin:2px 9px 18px;padding:15px 15px;border:1px solid #ffffff14;border-radius:18px;background:#ffffff0b;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.desktop-widget div{display:flex;flex-direction:column;gap:5px}.widget-eyebrow{font-size:8px;color:#9eafa0;letter-spacing:1.7px}.desktop-widget b{font-size:12px;font-weight:550}.desktop-widget small{font-size:9px;color:#9ba89e}
+.desktop-widget button{border:0;background:transparent;color:#c9d8c7;font-size:10px;white-space:nowrap}
+.desktop-dock{margin:auto 8px 4px;padding:10px 8px;background:#ffffff13;border:1px solid #ffffff12;border-radius:23px;display:grid;grid-template-columns:repeat(4,1fr);backdrop-filter:blur(18px)}
+.desktop-dock button{border:0;background:transparent;color:#edf1eb;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px}
+.dock-icon{width:39px;height:39px;border-radius:13px;background:#ffffff14;display:grid;place-items:center;font-size:19px}.desktop-dock small{font-size:9px;color:#c3cec3}
+#home~.dock{display:none}
+.dock{display:none}
+#main:has(.screen:not(#home).active){background:#121916}
+.screen:not(#home) .h1{font-size:25px;line-height:1.2;margin:8px 0 6px}
+.kicker{font-size:9px;letter-spacing:2px;color:#91a198;font-weight:700}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:17px 0 12px}
+.sectionhead button,.textbtn{border:0;background:none;color:#c0d0bf;font-size:11px}
+.card{background:#1c2521;border:1px solid #334139;border-radius:18px;padding:14px;margin:9px 0}
+.row{display:flex;align-items:center;gap:11px}.grow{flex:1;min-width:0}
+.avatar{width:43px;height:43px;flex:none;border-radius:15px;background:#34483b;color:#dce9da;display:grid;place-items:center;font-weight:700}
+.name{font-weight:650;font-size:13px}.desc,.sub{font-size:11px;color:#a6b1a8;line-height:1.6}
+.btn{border:1px solid #3c4a41;border-radius:12px;padding:10px 13px;background:#26332c;color:#e9eee7;font-size:11px}
+.btn.primary{background:#b8c9b5;color:#18221b;border-color:#b8c9b5;font-weight:700}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.field{width:100%;border:1px solid #39473e;border-radius:12px;background:#151d18;color:#edf1eb;padding:11px 12px;outline:none;margin:5px 0 10px;font-size:12px}
+.field:focus{border-color:#91a992}.label{font-size:10px;color:#a5b0a7;display:block;margin-top:8px}
+.pill{font-size:9px;border:1px solid #526653;color:#c9d9c5;border-radius:20px;padding:4px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.app{background:#1c2521;border:1px solid #354239;border-radius:17px;padding:14px 10px;color:var(--ink);text-align:left;min-height:88px}
+.app i{font-style:normal;font-size:20px;color:#c2d0bd;display:block;margin-bottom:10px}.app b{font-size:12px;display:block}.app small{color:#a6b1a8;font-size:9px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}.tab{white-space:nowrap;border:1px solid #37443c;background:#1b241f;color:#a9b4aa;padding:8px 11px;border-radius:20px;font-size:10px}.tab.active{background:#35483a;color:#e4eee1;border-color:#718a72}
+.empty{padding:24px 12px;text-align:center;color:#a4afa6;font-size:11px;border:1px dashed #46544a;border-radius:16px;line-height:1.7}
+.notice{background:#252f29;border-radius:12px;padding:11px;color:#b7c2b8;font-size:10px;line-height:1.6;margin:10px 0}
+.node{border-left:1px solid #657b68;margin:8px 0 8px 12px;padding:7px 0 7px 14px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #ffffff0b;font-size:12px}
+.switch{appearance:none;width:38px;height:22px;border-radius:20px;background:#4a5153;position:relative;outline:none;cursor:pointer}.switch:checked{background:#80947f}.switch:after{content:"";position:absolute;width:16px;height:16px;top:3px;left:3px;border-radius:50%;background:white;transition:.15s}.switch:checked:after{left:19px}
+.modal{position:absolute;inset:0;background:#0009;z-index:10;display:none;align-items:flex-end}.modal.open{display:flex}.sheet{width:100%;max-height:86%;overflow:auto;background:#202a24;border:1px solid #46564a;border-radius:24px 24px 0 0;padding:19px 18px 30px}
+.post{background:#1c2521;border:1px solid #344139;border-radius:17px;padding:13px;margin:10px 0}.post p{font-size:12px;line-height:1.6}.postfoot{display:flex;gap:7px}.postfoot button{background:#2b3830;border:0;color:#c7d5c5;border-radius:20px;padding:7px 10px;font-size:10px}
+.small{font-size:9px;color:#9eaaa1}.hide{display:none!important}
+:root{--bg:#111a16;--panel:#1b2822;--panel2:#25342c;--line:#34443a;--ink:#eef1e9;--muted:#a5b1a7;--accent:#c3d2c2}
+html,body{height:100%;overscroll-behavior:none}body{background:#111a16}
+.device{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;background:#111a16}
+.status{height:28px;padding:5px 22px 0;background:#111a16;color:#e4e9e2;font-size:12px}
+.appbar{height:48px;flex:none;display:none;align-items:center;gap:12px;padding:0 16px;background:#111a16;border-bottom:1px solid #ffffff0b}
+.appbar.visible{display:flex}.appbar #appHeader{flex:1;text-align:center;font-size:14px;font-weight:650}
+.back,.app-search{width:36px;height:36px;border:1px solid #34443a;border-radius:13px;background:#1c2922;color:#edf2eb;font-size:22px}
+main{padding:0 0 22px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.screen{min-height:100%;padding:0 18px 28px}
+#home{padding:0 0 24px;display:none;flex-direction:column;background:linear-gradient(180deg,#13251c,#111a16)}
+#home.active{display:flex}
+.wallpaper{height:34vh;min-height:225px;max-height:310px;border:0;border-radius:0;padding:36px 24px 24px;background:radial-gradient(ellipse at 85% 5%,#52765e,#254b37 35%,#173325 72%,#13251c);position:relative}
+.wallpaper:after{content:"";position:absolute;right:-95px;top:-65px;width:350px;height:350px;border:1px solid #ffffff19;border-radius:50%;box-shadow:0 0 0 28px #ffffff05,0 0 0 58px #ffffff04;pointer-events:none}
+.wallpaper-meta{font-size:10px;letter-spacing:2px;color:#d2dfd2}
+.welcome-time{font-size:clamp(64px,16vw,92px);font-weight:300;letter-spacing:-4px;line-height:1.05;margin-top:20px}
+.welcome-line{font-size:17px;letter-spacing:3px;margin-top:14px}.wallpaper-caption{font-size:9px;letter-spacing:3px;color:#b8c9b9;margin-top:28px}
+.desktop-icons{margin:0;padding:24px 18px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;background:#15231c}
+.desktop-app{border:0;background:transparent;color:#edf1e9;display:flex;align-items:center;flex-direction:column;gap:8px;font-size:12px}
+.app-icon{width:62px;height:62px;border:1px solid #ffffff20;border-radius:20px;display:grid;place-items:center;font-size:29px;color:#e6eee4;box-shadow:inset 0 1px #ffffff18,0 7px 16px #0002}
+.icon-chat{background:linear-gradient(145deg,#497d68,#244c3c)}.icon-people{background:linear-gradient(145deg,#748e7b,#405d4a)}.icon-social{background:linear-gradient(145deg,#527c7a,#2b5351)}.icon-world{background:linear-gradient(145deg,#807b5d,#4c4935)}.icon-lore{background:linear-gradient(145deg,#5e7888,#354c5b)}.icon-memory{background:linear-gradient(145deg,#8c7565,#59493e)}.icon-story{background:linear-gradient(145deg,#80617e,#4d3c53)}.icon-apps{background:linear-gradient(145deg,#62816d,#344f3c)}
+.desktop-widget{margin:14px 18px 18px;padding:17px 18px;background:#1b2a22;border:1px solid #3b4c40;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:94px}
+.desktop-widget div{display:flex;flex-direction:column;gap:8px}.widget-eyebrow{font-size:9px;letter-spacing:2px;color:#aab9ac}.desktop-widget b{font-size:15px;font-weight:550}.desktop-widget small{font-size:10px;color:#a5b1a7}
+.desktop-widget button{border:0;background:none;color:#d4e0d3;white-space:nowrap;font-size:11px}
+.desktop-dock{margin:0 18px;padding:12px 10px;background:#27352e;border:1px solid #425147;border-radius:25px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.desktop-dock button{border:0;background:transparent;color:#dce5dc;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:10px}
+.dock-icon{width:48px;height:48px;border-radius:16px;background:#34443b;display:grid;place-items:center;font-size:23px}
+.gesture-area{height:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#111a16}.gesture-area span{width:108px;height:4px;border-radius:10px;background:#d6ded5;opacity:.75}
+.modal{z-index:20}button,.desktop-app,.app,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(28px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(20px + env(safe-area-inset-bottom))}}:root{color-scheme:dark;--bg:#111317;--panel:#1b1e23;--panel2:#23272d;--line:#343941;--ink:#eef0f2;--muted:#a1a7b0;--accent:#d3d8de;--accent2:#929aa5;--radius:18px}
+html,body{height:100%;overscroll-behavior:none}body{margin:0;background:#0b0d10;color:var(--ink)}
+.device{width:min(100%,520px);height:100dvh;min-height:0;margin:0 auto;background:#111317;display:flex;flex-direction:column;overflow:hidden}
+.status{height:30px;flex:none;padding:6px 20px 0;background:#111317;color:#d9dde2;font-size:12px;letter-spacing:.15px}
+.appbar{height:50px;flex:none;display:none;align-items:center;gap:12px;padding:0 16px;background:#14171b;border-bottom:1px solid #ffffff0c}
+.appbar.visible{display:flex}.appbar #appHeader{flex:1;text-align:center;font-size:14px;font-weight:620;letter-spacing:.2px}
+.back,.app-search{width:36px;height:36px;border:1px solid #383d45;border-radius:12px;background:#20242a;color:#eef0f2;font-size:22px}
+main{flex:1;min-height:0;overflow:auto;padding:0 0 10px;scrollbar-width:none;background:#111317}main::-webkit-scrollbar{display:none}
+.screen{min-height:100%;padding:16px 18px 24px;background:#111317}
+.screen#home{display:none;flex-direction:column;gap:0;padding:0 0 18px;background:#111317}.screen#home.active{display:flex}
+.home-hero{margin:12px 16px 16px;padding:20px 18px 17px;min-height:174px;border:1px solid #343940;border-radius:20px;background:linear-gradient(145deg,#242930 0%,#1b1f24 54%,#20252b 100%);position:relative;overflow:hidden}
+.home-hero:after{content:"";position:absolute;width:210px;height:210px;right:-112px;top:-72px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 22px #ffffff04,0 0 0 46px #ffffff03;pointer-events:none}
+.hero-eyebrow{font-size:9px;letter-spacing:2.2px;color:#aab0b9;font-weight:650}.hero-title{font-size:25px;letter-spacing:.2px;font-weight:620;margin-top:28px;line-height:1.25}
+.hero-copy{font-size:11px;line-height:1.7;color:#aeb4bd;margin-top:8px;max-width:260px}.hero-foot{font-size:8px;color:#818994;letter-spacing:1.9px;margin-top:18px}
+.home-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 16px 17px}
+.shortcut{min-width:0;border:1px solid #30353d;border-radius:14px;background:#1a1e23;color:#e2e5e9;padding:11px 4px 10px;display:flex;align-items:center;flex-direction:column;gap:7px;font-size:10px}
+.shortcut-icon{width:28px;height:28px;display:grid;place-items:center;font-size:21px;color:#c6ccd4}
+.section-title{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 10px;color:#edf0f3;font-size:14px}.section-title button{border:0;background:none;color:#aab1bb;font-size:10px}
+.home-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 16px}
+.home-app{min-height:100px;border:1px solid #30353d;border-radius:17px;background:#1b1f24;color:#edf0f3;text-align:left;padding:13px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.home-app:active,.shortcut:active,.sys-nav button:active{background:#292e35;transform:scale(.985)}
+.home-app-icon{font-size:19px;color:#c4cbd3}.home-app-text{display:flex;flex-direction:column;gap:5px}.home-app-text b{font-size:12px;font-weight:620}.home-app-text small{font-size:9px;color:#9da5af}
+.recent-title{margin-top:18px}.home-recent{padding:0 16px}.home-recent .card{background:#1b1f24;border-color:#30353d}
+.card{background:#1b1f24;border:1px solid #30353d;border-radius:17px;padding:14px;margin:9px 0}
+.grid{gap:9px}.app{background:#1b1f24;border-color:#30353d;color:#edf0f3}.app i{color:#c4cbd3}
+.avatar{background:#313740;color:#e1e5ea}.avatar.alt{background:#38343a;color:#e1dce3}.avatar.blue{background:#313a44;color:#d8e1ea}
+.pill{border-color:#454b54;color:#c5ccd4}.notice{background:#1e2228;color:#aeb5be;border:1px solid #30353d}.empty{border-color:#3b414a;color:#a2aab3}
+.field{background:#15191e;border-color:#363c45;color:#eceff2}.field:focus{border-color:#87909b}
+.btn{background:#262b32;border-color:#3b424c;color:#eceff2}.btn.primary{background:#d3d8de;color:#171a1e;border-color:#d3d8de}
+.tab{background:#1b1f24;border-color:#363c45;color:#aab1bb}.tab.active{background:#30363e;color:#f0f2f4;border-color:#555d68}
+.switch{background:#454b54}.switch:checked{background:#9ca5af}.node{border-left-color:#59616c}.node:before{background:#adb5bf}
+.post{background:#1b1f24;border-color:#323840}.postfoot button{background:#282d34;color:#c6cdd5}
+.sys-nav{height:60px;flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px 3px;background:#171a1f;border-top:1px solid #30353d;z-index:6}
+.sys-nav button{border:0;background:transparent;color:#858d98;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+.sys-nav button b{font-size:19px;font-weight:400}.sys-nav button small{font-size:9px}.sys-nav button.active{color:#e3e7eb}
+.gesture-area{height:17px;flex:none;display:flex;align-items:center;justify-content:center;background:#171a1f}.gesture-area span{width:104px;height:3px;border-radius:8px;background:#e2e5e9;opacity:.72}
+.modal{z-index:20}.sheet{background:#1b1f24;border-color:#424953}
+button,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+@media(min-width:700px){.device{max-width:430px;height:min(920px,100dvh);border-left:1px solid #2a2f36;border-right:1px solid #2a2f36;box-shadow:0 0 70px #0008}}
+@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(30px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(17px + env(safe-area-inset-bottom))}}
+/* JIUWO palette: 浅香芋紫 #d6c8ff → 淡雾粉 #fef0ff */
+:root{color-scheme:light;--bg:#fbf9fd;--panel:#ffffff;--panel2:#f7f3fb;--line:#e8e0ef;--ink:#302b38;--muted:#8d8496;--accent:#d6c8ff;--accent2:#fef0ff}
+body{background:#f7f4fa;color:#302b38}
+.device{background:#fbf9fd}
+.status{background:#fbf9fd;color:#51495c}
+.appbar{background:#fbf9fd;border-bottom:1px solid #eee8f3;color:#383140}
+.appbar #appHeader{color:#383140}
+.back,.app-search{background:#fff;border:1px solid #e8e0ef;color:#51465f}
+main,.screen{background:#fbf9fd;color:#302b38}
+.screen#home{background:#fbf9fd}
+.home-hero{background:linear-gradient(112deg,#d6c8ff 0%,#e9dcff 48%,#fef0ff 100%);border:1px solid #e9def4;color:#463b55}
+.home-hero:after{border-color:#ffffff70;box-shadow:0 0 0 22px #ffffff26,0 0 0 46px #ffffff18}
+.hero-eyebrow,.hero-foot{color:#75678d}
+.hero-title{color:#453852}.hero-copy{color:#685d77}
+.shortcut{background:#fff;border-color:#e9e2ef;color:#51465f}
+.shortcut-icon,.home-app-icon{color:#8f78bf}
+.section-title{color:#393142}.section-title button{color:#907da7}
+.home-app{background:#fff;border-color:#e9e2ef;color:#3e3548;box-shadow:0 3px 12px #51405b08}
+.home-app-text small{color:#92899b}
+.home-recent .card,.card{background:#fff;border-color:#e9e2ef;color:#3d3547}
+.sys-nav{background:#fff;border-top:1px solid #ece5f1}
+.sys-nav button{color:#a49aaf}.sys-nav button.active{color:#866db2}
+.gesture-area{background:#fff}.gesture-area span{background:#7d7487}
+.avatar{background:linear-gradient(135deg,#d6c8ff,#fef0ff);color:#66547e}
+.avatar.alt,.avatar.blue{background:#f1eafb;color:#76618f}
+.pill{border-color:#e4d9f0;color:#79688e}
+.notice{background:#f7f2fb;color:#756a81;border:1px solid #e9e0f1}
+.empty{border-color:#e6ddeb;color:#968b9f}
+.field{background:#fff;border-color:#e5dbea;color:#383140}
+.field:focus{border-color:#c2aceb;box-shadow:0 0 0 3px #d6c8ff38}
+.btn{background:#f4effa;border-color:#e4d9ef;color:#5b4b70}
+.btn.primary{background:linear-gradient(105deg,#d6c8ff,#fef0ff);border-color:#d8c9f1;color:#4b3d5c}
+.tab{background:#fff;border-color:#e8e0ef;color:#877a92}
+.tab.active{background:linear-gradient(105deg,#d6c8ff,#fef0ff);border-color:#d8c9f1;color:#4d3e60}
+.switch:checked{background:#b9a5e8}
+.node{border-left-color:#c4b1e8}.node:before{background:#b69cde}
+.post{background:#fff;border-color:#e9e2ef}
+.postfoot button{background:#f5f0fa;color:#796a8d}
+.app{background:#fff;border-color:#e9e2ef;color:#453b50}
+.app i{color:#947ab9}
+.sheet{background:#fff;border-color:#e6ddeb}
+.modal{color:#302b38}
+@media(display-mode:standalone){.status{background:#fbf9fd}.gesture-area{background:#fff}}
+
+/* Two-page phone desktop with independent vertical scroll and horizontal swipe */
+main{overflow:hidden;padding:0;background:#fbf9fd}
+.screen.active:not(#home){height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
+#home.active{height:100%;min-height:0;overflow:hidden}
+.home-pages{display:flex;flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none}
+.home-pages::-webkit-scrollbar{display:none}
+.home-page{flex:0 0 100%;width:100%;height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scrollbar-width:none;overscroll-behavior:contain;padding-bottom:14px}
+.home-page::-webkit-scrollbar{display:none}
+.page-heading{padding:24px 18px 20px;display:flex;flex-direction:column;gap:9px}
+.page-heading span{font-size:9px;letter-spacing:2px;color:#9b8caf}
+.page-heading b{font-size:25px;color:#493c59}
+.page-heading small{font-size:11px;color:#8e8498}
+.page-dots{display:flex;justify-content:center;gap:7px;padding:14px 0 5px}
+.page-dots span{width:6px;height:6px;border-radius:50%;background:#d9cfe7}
+.page-dots span.active{width:19px;border-radius:8px;background:#b9a3e4}
+.home-photo-preview{padding:0 16px 18px}
+.home-photo{width:100%;height:150px;object-fit:cover;border-radius:16px;border:1px solid #e8dff0}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px 30px}
+.gallery-item{overflow:hidden;border-radius:15px;border:1px solid #e8e0ef;background:#fff}
+.gallery-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.gallery-item div{padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gallery-item b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 0 100%}
+.gallery-item .textbtn{font-size:10px;color:#826a9d}
+.postfoot{display:flex;gap:8px;flex-wrap:wrap}
+.postfoot button{border-radius:10px;padding:6px 9px;border:1px solid #e8e0ef}
+@media(hover:hover){.home-pages{scrollbar-width:none}}
+.api-settings{display:grid;gap:12px}.api-settings .card{padding:16px}.api-field{display:grid;gap:6px;margin:10px 0}.api-field label{font-size:11px;color:#8d8496}.api-actions{display:flex;gap:8px;flex-wrap:wrap}.api-actions .btn{flex:1;min-width:120px}.api-status{padding:10px 12px;border-radius:12px;background:#f7f2fb;color:#756a81;font-size:11px;line-height:1.6}.model-list{display:grid;gap:7px;margin-top:10px}.model-option{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#faf7fc;border:1px solid #e9e2ef;border-radius:12px;font-size:12px}
+/* Phone OS layers and playable game center */
+.phone-dock{display:flex;gap:8px;justify-content:space-around;margin:12px 16px 4px;padding:10px;border:1px solid #e8e0ef;border-radius:20px;background:#ffffffd9}
+.phone-dock button{flex:1;border:0;background:#f7f2fb;border-radius:14px;padding:10px 2px;color:#675777;font-size:10px}
+.phone-dock button b{display:block;font-size:20px;font-weight:500;margin-bottom:4px}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-tile{border:1px solid #e8e0ef;background:#fff;border-radius:17px;padding:14px;text-align:left;color:#493e55;min-height:116px}
+.game-tile .game-emoji{font-size:26px;display:block;margin-bottom:10px}
+.game-tile b{font-size:13px;display:block}.game-tile small{font-size:10px;color:#968ba0;display:block;margin-top:5px}
+.game-board{display:grid;gap:7px;margin:14px 0}
+.ttt-board{grid-template-columns:repeat(3,1fr);max-width:330px;margin:16px auto}
+.ttt-cell{aspect-ratio:1;border:1px solid #e6dcef;border-radius:15px;background:#fff;color:#6f5a89;font-size:34px}
+.ttt-cell:disabled{opacity:1}
+.grid2048{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#e9e0f1;padding:8px;border-radius:16px;max-width:360px;margin:14px auto}
+.tile2048{aspect-ratio:1;border-radius:10px;background:#f8f5fa;display:grid;place-items:center;font-size:20px;font-weight:700;color:#63556f}
+.tile2048.v2{background:#eee6f7}.tile2048.v4{background:#e2d5f2}.tile2048.v8{background:#d6c8ff}.tile2048.v16{background:#c8b3ed}.tile2048.v32,.tile2048.v64{background:#b99bdf;color:#fff}
+.memory-board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.memory-card{aspect-ratio:1;border-radius:13px;border:1px solid #e5dcef;background:#f4eff9;color:#6d5b80;font-size:22px}
+.memory-card.opened{background:#fff;color:#493e55}
+.game-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.game-toolbar .btn{flex:1}
+.game-score{font-size:12px;color:#776987}
+.quick-panel{position:fixed;inset:0;z-index:80;background:#1f1b28f5;backdrop-filter:blur(18px);padding:calc(env(safe-area-inset-top) + 28px) 20px 30px;color:#fff;transform:translateY(-105%);transition:transform .28s ease}
+.quick-panel.open{transform:translateY(0)}
+.quick-panel .quick-head{display:flex;justify-content:space-between;align-items:center;font-size:22px;margin-bottom:20px}
+.quick-toggles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick-toggles button{padding:17px 12px;border-radius:16px;border:1px solid #ffffff25;background:#ffffff12;color:#fff;text-align:left}
+.quick-toggles button.active{background:#d6c8ff;color:#493c59}
+@media(prefers-reduced-motion:reduce){.quick-panel{transition:none}}
+.lock-screen{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#d6c8ff,#fef0ff);color:#493c59}.lock-screen.open{display:flex}.lock-status{position:absolute;top:calc(env(safe-area-inset-top) + 28px);font-size:10px;letter-spacing:2px}.lock-clock{font-size:76px;font-weight:300;letter-spacing:-3px}.lock-date{font-size:13px;margin-top:4px}.lock-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 36px);font-size:11px;color:#79698d}.status{cursor:pointer;user-select:none}
+/* JIUWO phone interaction layer */
+.home-app[draggable=true]{touch-action:pan-y;user-select:none}.home-app.dragging,.desktop-icon.dragging{opacity:.38;outline:2px dashed #b99be4}
+.home-app.drop-target,.desktop-icon.drop-target{outline:2px solid #a98ad7;transform:scale(1.025)}
+.home-edit-hint{margin:0 16px 12px;padding:9px 12px;border-radius:12px;background:#f2ebfa;color:#78658e;font-size:10px}
+.phone-overlay{position:fixed;inset:0;z-index:90;background:#f8f4fcf5;backdrop-filter:blur(20px);padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(-110%);transition:transform .24s ease;overflow:auto;color:#40364b}
+.phone-overlay.open{transform:translateY(0)}
+.phone-overlay.bottom{transform:translateY(110%);top:0}.phone-overlay.bottom.open{transform:translateY(0)}
+.overlay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.notification-item{padding:13px;border:1px solid #e8e0ef;background:#fff;border-radius:15px;margin:8px 0}
+.recent-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.recent-app{min-height:120px;background:#fff;border:1px solid #e8e0ef;border-radius:17px;padding:14px;text-align:left;color:#4c4057}
+.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-tile:active,.home-app:active{transform:scale(.98)}
+.game-note{font-size:10px;line-height:1.6;color:#8c8197;margin-top:8px}
+/* Phone launcher layout */.phone-home{min-height:100%;display:flex;flex-direction:column;padding:12px 14px;gap:10px}.home-pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:0}.home-pages::-webkit-scrollbar{display:none}.home-page{flex:0 0 100%;width:100%;scroll-snap-align:start;display:flex;flex-direction:column;padding:8px 2px 16px}.home-topline{display:flex;justify-content:space-between;color:#fff;text-shadow:0 1px 5px #555;font-size:12px}.weather-chip{border:0;background:#ffffff55;color:#fff;border-radius:18px;padding:7px 12px}.home-clock{padding:18px 7px 20px;color:#fff;text-shadow:0 2px 12px #555;display:flex;flex-direction:column}.home-clock span{font-size:clamp(54px,16vw,76px);font-weight:250;letter-spacing:-3px}.home-clock small{font-size:12px}.widget-row{display:grid;grid-template-columns:1.55fr .85fr;gap:10px;margin:0 2px 22px;min-height:135px}.photo-widget,.mini-widget{border:1px solid #ffffff70;border-radius:22px;background:#ffffff45;backdrop-filter:blur(16px);overflow:hidden;color:#fff;text-align:left;position:relative;min-height:135px;padding:10px}.widget-caption{position:absolute;z-index:2;top:10px;left:12px;font-size:11px}.photo-widget #homePhotoPreview{height:100%;min-height:115px;border-radius:14px;overflow:hidden}.photo-widget #homePhotoPreview img{width:100%;height:100%;object-fit:cover}.photo-empty{display:grid;place-items:center;height:100%;min-height:115px;color:#fff;font-size:12px}.mini-widget{display:flex;flex-direction:column;justify-content:center;align-items:center;text-shadow:0 1px 5px #555}.mini-widget strong{font-size:45px;font-weight:300}.home-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 8px;padding:12px 4px 22px}.desktop-icon{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;color:#fff;font-size:11px;text-shadow:0 1px 5px #514b54}.wallet-card{margin:16px;padding:24px;border-radius:24px;background:linear-gradient(135deg,#d9e8dc,#f4eadb)}.wallet-balance{font-size:36px;font-weight:750;margin:18px 0}.store-banner{margin:14px;padding:20px;border-radius:20px;background:#e4edf4}.store-grid{display:grid;gap:8px;padding:14px}.store-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:white}.store-item b{flex:1}.app-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:25px;font-style:normal;color:#51475b;background:#fff;box-shadow:0 5px 15px #30233b20;text-shadow:none}.app-chat{background:#cce9c9}.app-gallery{background:#fff0c7}.app-market{background:#ffcfca;color:#a63f33}.app-social{background:#f6d7e9}.app-browser{background:#d8e8fb}.app-files{background:#f4dfb4}.app-roles{background:#e5d9fb}.app-games{background:#d5e8dc}.app-world{background:#d7e7ef}.app-lore{background:#eee2ce}.app-memory{background:#f5d9df}.app-story{background:#e2d8f5}.app-contacts{background:#d5e9e5}.app-notes{background:#fff0bd}.app-settings{background:#e2e2e7}.app-drawer{background:#ffffffb8}.app-store{background:#d8e9f7}.home-page-title{color:#fff;font-size:24px;font-weight:650;padding:18px 8px 12px;text-shadow:0 1px 8px #555}.home-page-title small{display:block;font-size:11px;font-weight:400}.home-dots{display:flex;justify-content:center;gap:7px;margin-top:auto;padding:8px}.home-dots b{width:5px;height:5px;border-radius:9px;background:#ffffff70}.home-dots b.active{width:18px;background:#fff}.phone-dock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 12px;margin:4px 0;background:#ffffff45;backdrop-filter:blur(18px);border:1px solid #ffffff75;border-radius:24px}.phone-dock button{border:0;background:none;display:flex;align-items:center;flex-direction:column;gap:3px;color:#fff;font-size:10px}.phone-dock .app-icon{width:47px;height:47px;border-radius:15px}.settings-list{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;margin:14px 0}.settings-row{display:flex;align-items:center;gap:13px;padding:15px;border:0;border-bottom:1px solid #eeeaf1;background:#fff;text-align:left;color:#423b49}.settings-row>i{width:38px;height:38px;border-radius:13px;background:#f1ebf8;display:grid;place-items:center;font-style:normal;font-size:20px}.settings-row span{display:flex;flex:1;flex-direction:column;gap:3px}.settings-row small{color:#938a9b;font-size:11px}.settings-row em{font-style:normal;color:#aaa}.settings-subpage{margin-top:14px}.app-page-head{display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px}.app-page-head button{border:0;background:transparent;color:inherit;font-size:15px}.app-page-head b{font-size:19px}.market-banner{border-radius:22px;background:linear-gradient(125deg,#f7dce4,#e9dff6);padding:22px;color:#55465b;margin:12px 0}.market-banner h2{font-size:25px;margin:9px 0}.market-cats{display:flex;gap:9px;overflow:auto;padding:8px 0}.market-cats button{border:0;border-radius:18px;padding:8px 14px;background:#f0ebf4;white-space:nowrap}.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.market-product{background:#fff;border-radius:17px;overflow:hidden}.product-art{height:116px;display:grid;place-items:center;background:linear-gradient(140deg,#f3e8ef,#e6e8f4);font-size:40px}.product-meta{padding:10px}.product-meta small{color:#999}.product-meta strong{display:block;margin-top:6px;color:#a26b80}.browser-bar{display:flex;gap:8px}.browser-bar .field{flex:1;min-width:0}.browser-body{min-height:60vh;background:#fff;border-radius:18px;margin-top:14px;padding:14px}.browser-home{text-align:center;padding:55px 10px}.browser-shortcuts{display:flex;justify-content:center;gap:12px}.browser-shortcuts button{border:0;border-radius:15px;padding:10px;background:#f2edf7}.file-row{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid #eee}.file-row span{flex:1;overflow-wrap:anywhere}/* Explicit launcher paging: one viewport per home page */
+#home.active{height:100%;min-height:0;overflow:hidden}
+#home .phone-home{height:100%;min-height:0;width:100%;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column}
+#home .home-pages{display:flex;flex:1 1 0%;width:100%;height:0;min-height:0;overflow-x:scroll;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#home .home-page{display:flex;flex:0 0 100%;width:100%;max-width:100%;height:100%;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start}
+#home .home-icons{width:100%;box-sizing:border-box;touch-action:pan-y}
+#settingsSubpage.active{height:100%;overflow-y:auto;padding-bottom:28px}
+.desktop-icon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.desktop-icon.dragging{opacity:.55;transform:scale(1.06);z-index:20;}
+.desktop-icon.drop-target{outline:2px solid rgba(220,230,220,.8);outline-offset:4px;border-radius:14px;}
+
+.wallet-actions{display:flex;gap:9px;margin:12px 0 18px}.wallet-actions .btn{flex:1}.wallet-ledger{display:flex;flex-direction:column;gap:8px;padding-bottom:18px}.ledger-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #30353d;border-radius:14px;background:#1b1f24}.ledger-row .grow{min-width:0;flex:1}.ledger-row small{display:block;color:#9da5af;font-size:11px;margin-top:4px}.ledger-amount{font-weight:700;font-variant-numeric:tabular-nums}.ledger-amount.out{color:#e5b5aa}.ledger-amount.in{color:#a9d0b1}.product-actions{display:flex;gap:7px;margin-top:9px}.product-actions button{flex:1;min-width:0}.cart-panel{margin:14px 0;padding:14px;border:1px solid #3b424c;border-radius:17px;background:#1b1f24}.cart-line{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #30353d}.cart-line .grow{flex:1;min-width:0}.cart-line small{display:block;color:#9da5af}.cart-qty{display:flex;align-items:center;gap:8px}.cart-qty button{border:1px solid #424a55;border-radius:9px;background:#262b32;color:#fff;padding:4px 9px}.cart-total{display:flex;justify-content:space-between;padding:14px 0;font-size:16px}
+#jiuwoToastHost{position:fixed;z-index:99999;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(90vw,420px);display:grid;justify-items:center;gap:8px;pointer-events:none}.jiuwo-toast{max-width:100%;padding:11px 16px;border:1px solid #59615d;border-radius:14px;background:#252c2a;color:#f4f6f3;box-shadow:0 8px 28px #0005;font-size:12px;line-height:1.45;white-space:pre-line;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}.jiuwo-toast.show{opacity:1;transform:translateY(0)}body.jiuwo-night-mode .device{filter:brightness(.82) saturate(.82)}
+/* JIUWO visual system: lavender / mist pink */
+:root{color-scheme:light;--bg:#fbf9fd;--panel:#fff;--panel2:#f6f1fa;--line:#e8dfef;--ink:#393044;--muted:#93889e;--accent:#bda8e8;--accent2:#f5e8f7}
+body,.device,main,.screen{background:#fbf9fd;color:#393044}
+.status,.appbar{background:#fbf9fd;color:#51465f;border-color:#eee6f3}
+.back,.app-search{background:#fff;border-color:#e8dfef;color:#6e5b83}
+#home{background:#f5effa}
+.home-page{background-color:#f5effa}
+.home-page.has-wallpaper{background-size:cover;background-position:center;background-repeat:no-repeat}
+.home-topline,.home-clock,.home-page-title,.desktop-icon{color:#51445f;text-shadow:none}
+.home-page.has-wallpaper .home-topline,.home-page.has-wallpaper .home-clock,.home-page.has-wallpaper .home-page-title,.home-page.has-wallpaper .desktop-icon{color:#fff;text-shadow:0 1px 9px #30233f99}
+.home-page.has-wallpaper .home-dots b{background:#ffffff80}
+.home-page.has-wallpaper .home-dots b.active{background:#fff}
+.weather-chip{background:#ffffffb8;color:#705d87;border:1px solid #ffffffa8}
+.photo-widget,.mini-widget{background:#ffffffb8;border:1px solid #ffffffd9;color:#665575;box-shadow:0 5px 20px #5a456b12}
+.photo-widget #homePhotoPreview{position:relative}
+.photo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:115px;color:#806c98;background:linear-gradient(135deg,#f4eafa,#fceef5)}
+.photo-empty span{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:#e8dcf7;font-size:23px}
+.photo-empty b{font-size:11px;font-weight:600}.photo-empty small{font-size:9px;color:#9b8da7}
+.home-clock{color:#51445f}.home-page.has-wallpaper .home-clock{color:#fff}
+.home-icons{gap:20px 8px}
+.desktop-icon{color:#574a65;font-weight:550;gap:7px}
+.app-icon{width:54px;height:54px;border-radius:18px;border:1px solid #ffffffd9;box-shadow:0 5px 14px #59476b18,inset 0 1px #fff9;color:#6d5a82;font-size:22px;font-weight:600;text-shadow:none}
+.app-chat,.app-gallery,.app-market,.app-social,.app-browser,.app-files,.app-roles,.app-games,.app-world,.app-lore,.app-memory,.app-story,.app-contacts,.app-notes,.app-settings,.app-drawer,.app-store{background:linear-gradient(145deg,#f1e8fb,#e6d9f5);color:#745f91}
+.app-gallery,.app-social,.app-memory{background:linear-gradient(145deg,#fcecf5,#f3ddeb);color:#956b91}
+.app-market,.app-notes{background:linear-gradient(145deg,#fff1f0,#f7dfeb);color:#9b6d83}
+.app-browser,.app-world,.app-files{background:linear-gradient(145deg,#edf0fc,#dfe4f8);color:#68749b}
+.app-games,.app-contacts,.app-chat{background:linear-gradient(145deg,#eeeafb,#e0e4f7);color:#6d6c9a}
+.phone-dock{background:#ffffffd9;border:1px solid #e8def0;box-shadow:0 8px 25px #5a456b12;backdrop-filter:blur(18px)}
+.phone-dock button{color:#78678d}.phone-dock .app-icon{width:46px;height:46px}
+.home-page-title{color:#51445f}
+.home-dots b{background:#d9cde7}.home-dots b.active{background:#a88dcc}
+.screen:not(#home){background:#fbf9fd}
+.card,.app,.post,.ledger-row,.cart-panel{background:#fff;border-color:#e9e1ef;color:#393044}
+.field{background:#fff;border-color:#e6ddec;color:#393044}
+.btn{background:#f5f0fa;border-color:#e5daef;color:#655477}
+.btn.primary{background:linear-gradient(110deg,#d8c8f2,#f4e3f1);border-color:#dac9ee;color:#51415f}
+.tab{background:#fff;border-color:#e8e0ef;color:#877b92}.tab.active{background:#eee5f7;border-color:#cdb9e9;color:#604d78}
+.pill{border-color:#dfd2ed;color:#79668f}
+.avatar{background:linear-gradient(135deg,#dfd2f4,#f7e7f2);color:#705b87}
+.notice{background:#f7f1fa;border-color:#e9dff1;color:#796d86}
+.empty{border-color:#e5d9ed;color:#978ba2}
+.sys-nav{background:#fff;border-color:#ece4f1}.sys-nav button.active{color:#8066a5}
+.settings-list,.settings-row{background:#fff;color:#51465f}.settings-row{border-color:#f0eaf4}
+.settings-row>i{background:#f0e8f8;color:#80699f}
+.sheet{background:#fff;border-color:#e8deef;color:#393044}
+.phone-overlay{background:#faf6fcf5;color:#51465f}
+.quick-panel{background:#faf6fcf5;color:#51465f}
+.quick-toggles button{background:#fff;color:#665477;border-color:#e7ddef}
+.quick-toggles button.active{background:#e5d8f5;color:#58456e}
+.lock-screen{background:linear-gradient(145deg,#d6c8ff,#fef0ff);color:#493c59}
+.game-tile,.recent-app,.notification-item{background:#fff;border-color:#e8e0ef;color:#51465f}
+.market-banner{background:linear-gradient(120deg,#f2e4fb,#fcecf4);color:#5d4c6d}
+.browser-body{background:#fff}
+#jiuwoToastHost .jiuwo-toast{background:#554765;border-color:#75628a;color:#fff}
+@media(max-width:380px){.app-icon{width:49px;height:49px;border-radius:16px}.home-icons{gap:17px 5px}}
+ .desktop-reordering,.desktop-reordering *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;cursor:grabbing!important}.desktop-icon.dragging{opacity:.55;transform:scale(.94)}.desktop-icon.drop-target{outline:2px solid var(--accent);outline-offset:4px;border-radius:18px}/* Final visual tokens: muted lilac and mist pink */
+:root{--bg:#17151c;--panel:#24212b;--panel2:#302b38;--line:#494150;--ink:#f3eff5;--muted:#b5aebb;--accent:#d8c8e2;--accent2:#b8a4c7;--danger:#d99cae}
+body,.device{background:#17151c;color:var(--ink)}
+.status,.top,.appbar,.gesture-area{background:#1b1821;color:#eee8f1}
+main,.screen:not(#home){background:#191720}
+.card,.app,.post,.sheet{background:#26222d;border-color:#494050}
+.field{background:#1d1a24;border-color:#4b4252;color:#f3eff5}
+.field:focus{border-color:#c8afd8}
+.btn{background:#302a37;border-color:#51465a;color:#f1eaf4}
+.btn.primary{background:#cbb8d8;border-color:#cbb8d8;color:#241d2a}
+.pill,.tab.active{background:#45384d;border-color:#806a8d;color:#f2e8f5}
+.kicker,.muted,.desc,.sub,.small,.label{color:#b9afbd}
+#home{background:linear-gradient(180deg,#2a2230 0%,#211d28 58%,#191720 100%)}
+.home-page{background-color:#211c29}
+.home-page-one{background:radial-gradient(ellipse at 82% 12%,#66536f 0%,#3d3048 35%,#282230 76%)}
+.home-page-two,.home-page-three{background:linear-gradient(160deg,#302737,#211d28 72%)}
+.home-clock,.home-page-title{color:#f5edf7}
+.home-clock small,.home-topline,.home-page-title small{color:#d1c2d8}
+.desktop-icon{color:#f4edf5}
+.desktop-icon .app-icon{box-shadow:0 6px 18px #09070d66;border-color:#ffffff24}
+.photo-widget,.mini-widget,.desktop-widget{background:#ffffff12;border-color:#ffffff20;color:#f5edf7}
+.phone-dock{background:#302a37e8;border-color:#ffffff20}
+.app-icon.app-chat,.icon-chat{background:linear-gradient(145deg,#bd9ec8,#785b88)}
+.app-icon.app-gallery,.icon-people{background:linear-gradient(145deg,#d5aebf,#986d8a)}
+.app-icon.app-market,.icon-apps{background:linear-gradient(145deg,#d8bd9f,#9a7862)}
+.app-icon.app-social,.icon-social{background:linear-gradient(145deg,#a7b7c9,#647c98)}
+.app-icon.app-browser,.icon-world{background:linear-gradient(145deg,#b9a8cf,#76628f)}
+.app-icon.app-files,.icon-lore{background:linear-gradient(145deg,#a9b8b0,#627e70)}
+.app-icon.app-roles,.icon-memory{background:linear-gradient(145deg,#d5aab3,#986b79)}
+.app-icon.app-games,.icon-story{background:linear-gradient(145deg,#b8a5d0,#76618e)}
+.desktop-icon.dragging{opacity:.5}
+.desktop-icon.drop-target{outline:2px solid #e3c9ed;outline-offset:4px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.calc-grid .btn{min-height:48px}.music-track{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 4px;border-bottom:1px solid var(--line)}.music-play,.music-remove{border:0;background:transparent;color:inherit;padding:8px}.music-play{flex:1;text-align:left}.music-remove{opacity:.65;font-size:12px}.weather-temp{font-size:56px;font-weight:300;text-align:center;padding:14px 0}.desktop-icon{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.desktop-photo-slot{margin:4px 4px 12px;min-height:112px}.desktop-photo-slot>img{display:block;width:100%;height:112px;object-fit:cover;border-radius:18px}.desktop-photo-slot .photo-empty{height:112px;min-height:112px;border:1px dashed #ffffff55;border-radius:18px;background:#ffffff10}.desktop-photo-label{display:block;margin:5px 3px;color:#f4edf5;font-size:10px}.photo-placement{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.gallery-item img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+/* JIUWO light lavender / mist-pink mobile theme */
+body{background:radial-gradient(ellipse at 18% 0%,#f7e9f2 0,transparent 42%),linear-gradient(135deg,#e8e0f2 0%,#f6edf3 56%,#e6deef 100%);color:var(--ink)}
+.device{background:linear-gradient(160deg,#fbf7fc 0%,#f5eef7 54%,#eee7f4 100%);box-shadow:0 18px 70px #6e5b7a24}
+.status{color:#756982}.top{border-bottom-color:#e9dfed;background:#ffffff72}.iconbtn{background:#ffffffc9;color:#665a73;border-color:#e5d9ea}
+main{background:transparent}.home-page{background:linear-gradient(180deg,#eee6f4 0%,#f5edf4 58%,#ece5f2 100%)}
+.home-page.has-wallpaper{background-color:#eee6f4}.hero{background:linear-gradient(140deg,#d8c8e9 0%,#eedce9 54%,#e7d8ee 100%);border-color:#e4d7ed;color:#51445f}
+.card,.node,.app,.game-tile,.store-item,.settings-subpage,.post,.gallery-item,.music-track{background:#ffffffd9;border-color:#e7ddea;color:#51465f;box-shadow:0 7px 22px #79648c0c}
+.field,input,textarea,select{background:#fff;color:#51465f;border-color:#e5dbe9}input::placeholder,textarea::placeholder{color:#b0a5b8}
+.btn{background:#f3edf6;color:#655575;border-color:#e5d9eb}.btn.primary,.primary{background:linear-gradient(135deg,#b8a2d0,#dfbfd1);color:#fff;border:0}.btn.danger{background:#f9e9ed;color:#a95e70}
+.app-icon,.desktop-icon .app-icon{background:linear-gradient(145deg,#d9c9eb,#f0dce9);color:#665477;border:1px solid #ffffffc9;box-shadow:0 5px 14px #806b9020}
+.avatar{background:linear-gradient(145deg,#e6d9f0,#f6e5ed);color:#705c80;border-color:#fff}.pill,.badge{background:#f0e8f4;color:#806c8d;border-color:#e7dbea}
+.appbar{background:#faf6fbe8;border-bottom:1px solid #e8dfed;color:#51465f}.appbar button,.textbtn{color:#756284}
+.home-clock,.home-clock span{color:#51465f}.home-topline,.home-page-title,.small,.desc,.muted{color:#93879c}
+.photo-empty,.empty{background:#ffffff80;border-color:#dfd3e6;color:#9a8da4}
+input:focus,textarea:focus,select:focus{outline:2px solid #c9b5dc;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><div class="device"><div class="status" id="systemStatus" onclick="toggleQuickPanel(true)" title="打开控制中心"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
+<section class="screen active" id="home"><div class="phone-home"><div class="home-pages" id="homePages">
+<div class="home-page home-page-one"><div class="home-topline"><span id="homeDate">星期四 · 12月17日</span><button class="weather-chip" onclick="openPhoneOverlay('notificationPanel')">☼　通知</button></div><div class="home-clock"><span id="bigClock">14:47</span><small>把喜欢的生活，放在桌面上。</small></div><div class="widget-row"><button class="photo-widget photo-widget-large" onclick="nav('gallery')"><span class="widget-caption">照片回忆</span><div id="homePhotoPreview"><div class="photo-empty">＋ 添加照片</div></div></button><button class="mini-widget" onclick="nav('notes')"><b>12月</b><strong>17</strong><small>星期四</small><span>日历</span></button></div><div class="home-icons desktop-page-icons" id="desktopPageOne">
+<button class="desktop-icon" onclick="nav('chat')"><i class="app-icon app-chat">♡</i><span>消息</span></button><button class="desktop-icon" onclick="nav('gallery')"><i class="app-icon app-gallery">▧</i><span>相册</span></button><button class="desktop-icon" onclick="nav('market')"><i class="app-icon app-market">购</i><span>购物</span></button><button class="desktop-icon" onclick="nav('social')"><i class="app-icon app-social">◎</i><span>朋友圈</span></button><button class="desktop-icon" onclick="nav('browser')"><i class="app-icon app-browser">◉</i><span>浏览器</span></button><button class="desktop-icon" onclick="nav('files')"><i class="app-icon app-files">▰</i><span>文件</span></button><button class="desktop-icon" onclick="nav('characters')"><i class="app-icon app-roles">♙</i><span>角色</span></button><button class="desktop-icon" onclick="nav('games')"><i class="app-icon app-games">♟</i><span>游戏</span></button></div><div class="home-dots"><b class="active"></b><b></b><b></b></div></div>
+<div class="home-page home-page-two"><div class="home-page-title">我的应用 <small>向左滑动查看更多</small></div><div class="desktop-photo-slot" id="desktopPhotoTwo"></div><div class="home-icons desktop-page-icons" id="desktopPageTwo">
+<button class="desktop-icon" onclick="nav('world')"><i class="app-icon app-world">⌘</i><span>世界树</span></button><button class="desktop-icon" onclick="nav('lore')"><i class="app-icon app-lore">▤</i><span>世界书</span></button><button class="desktop-icon" onclick="nav('memory')"><i class="app-icon app-memory">◉</i><span>记忆</span></button><button class="desktop-icon" onclick="nav('story')"><i class="app-icon app-story">⌁</i><span>剧情</span></button><button class="desktop-icon" onclick="nav('contacts')"><i class="app-icon app-contacts">♧</i><span>联系人</span></button><button class="desktop-icon" onclick="nav('notes')"><i class="app-icon app-notes">▧</i><span>备忘录</span></button><button class="desktop-icon" onclick="nav('settings')"><i class="app-icon app-settings">⚙</i><span>设置</span></button><button class="desktop-icon" onclick="nav('apps')"><i class="app-icon app-drawer">▦</i><span>全部应用</span></button></div><div class="home-dots"><b></b><b class="active"></b><b></b></div></div>
+<div class="home-page home-page-three"><div class="home-page-title">常用工具 <small>第三屏</small></div><div class="desktop-photo-slot" id="desktopPhotoThree"></div><div class="home-icons desktop-page-icons" id="desktopPageThree"><button class="desktop-icon" onclick="nav('apps')"><i class="app-icon app-store">▣</i><span>应用商店</span></button><button class="desktop-icon" onclick="nav('games')"><i class="app-icon app-games">♟</i><span>游戏中心</span></button><button class="desktop-icon" onclick="nav('settings')"><i class="app-icon app-settings">⚙</i><span>系统设置</span></button></div><div class="home-dots"><b></b><b></b><b class="active"></b></div></div></div>
+<div class="phone-dock"><button onclick="nav('chat')"><i class="app-icon app-chat">♡</i><span>消息</span></button><button onclick="nav('gallery')"><i class="app-icon app-gallery">▧</i><span>相册</span></button><button onclick="nav('market')"><i class="app-icon app-market">购</i><span>购物</span></button><button onclick="nav('apps')"><i class="app-icon app-drawer">▦</i><span>应用</span></button></div></div></section>
+<section class="screen" id="characters"><div class="kicker">CHARACTER LIBRARY</div><div class="sectionhead"><b class="h1">角色中心</b><button onclick="openSheet('importSheet')">＋ 导入</button></div><div class="sub">每个人设都有独立世界树、世界书绑定、记忆池和社交身份。</div><div class="btnrow"><button class="btn primary" onclick="openSheet('newRoleSheet')">＋ 新建角色</button><button class="btn" onclick="document.getElementById('roleFile').click()">导入角色卡</button><input class="hide" type="file" id="roleFile" accept=".json,.png,.webp,.charx,.zip,image/png,image/webp" onchange="importRole(event)"></div><div id="roleList"></div></section>
+<section class="screen" id="roleDetail"><button class="textbtn" onclick="nav('characters')">‹ 返回角色中心</button><div id="roleDetailBody"></div></section>
+<section class="screen" id="world"><div class="kicker">CHARACTER KNOWLEDGE GRAPH</div><div class="sectionhead"><b class="h1">世界树</b><button onclick="openSheet('nodeSheet')">＋ 节点</button></div><div id="worldRolePicker"></div><div class="notice">世界树是角色自己的知识关系图，不等同于世界书。不同角色的图谱严格隔离；同名人物也不会自动合并。</div><div id="worldTree"></div></section>
+<section class="screen" id="lore"><div class="kicker">LOREBOOK MANAGER</div><div class="sectionhead"><b class="h1">世界书</b><button onclick="openSheet('loreSheet')">＋ 条目</button></div><div id="loreRolePicker"></div><div id="loreList"></div></section>
+<section class="screen" id="memory"><div class="kicker">MEMORY VAULT</div><div class="sectionhead"><b class="h1">记忆中心</b><button onclick="openSheet('memorySheet')">＋ 记忆</button></div><div id="memoryRolePicker"></div><div class="tabs" id="memoryTabs"><button class="tab active" onclick="memoryFilter='all';renderMemories()">全部</button><button class="tab" onclick="memoryFilter='event';renderMemories()">事件</button><button class="tab" onclick="memoryFilter='preference';renderMemories()">偏好</button><button class="tab" onclick="memoryFilter='relationship';renderMemories()">关系</button></div><div id="memoryList"></div></section>
+<section class="screen" id="chat"><div class="kicker">MESSAGES</div><div class="sectionhead"><b class="h1">聊天</b><button onclick="openSheet('groupSheet')">＋ 建群</button></div><div class="tabs"><button class="tab active" onclick="chatMode='private';renderChats()">私人</button><button class="tab" onclick="chatMode='story';renderChats()">主线</button><button class="tab" onclick="chatMode='group';renderChats()">群聊</button></div><div id="chatList"></div><div id="chatRoom" class="hide"></div></section>
+<section class="screen" id="social"><div class="kicker">SOCIAL SPACE</div><div class="sectionhead"><b class="h1">社交空间</b><button onclick="nav('socialSettings')">授权设置　›</button></div><div class="tabs"><button class="tab active" onclick="socialTab='feed';renderSocial()">朋友圈</button><button class="tab" onclick="socialTab='contacts';renderSocial()">联系人</button><button class="tab" onclick="socialTab='circles';renderSocial()">角色圈子</button><button class="tab" onclick="socialTab='activity';renderSocial()">活动记录</button></div><div id="socialBody"></div></section>
+<section class="screen" id="socialSettings"><button class="textbtn" onclick="nav('social')">‹ 返回社交空间</button><div class="kicker">SOCIAL PERMISSIONS</div><h1 class="h1">社交关系中心</h1><div class="notice">通讯录不等于好友；同群不等于互相认识；共同社交空间也不代表共享角色记忆。</div><div id="socialSettingsBody"></div></section>
+<section class="screen" id="story"><div class="kicker">STORY WORKSHOP</div><h1 class="h1">剧情工坊</h1><div class="notice">主线剧情、私人聊天分开保存。这里先建立章节与剧情事件管理入口。</div><div id="storyBody"></div></section>
+
+<section class="screen" id="apps"><div class="kicker">APPLICATIONS</div><h1 class="h1">应用抽屉</h1><div class="grid" id="appGrid"></div></section><section class="screen" id="wallet"><div class="app-page-head"><button onclick="goBack()">‹</button><b>钱包</b><button onclick="editWallet()">模拟充值</button></div><div class="wallet-card"><small>JIUWO WALLET · 模拟账户</small><div class="wallet-balance" id="walletBalance">¥0.00</div><p>仅用于站内模拟消费，不关联真实银行卡或支付。</p></div><div class="wallet-actions"><button class="btn" onclick="editWallet()">＋ 模拟充值</button></div><div class="sectionhead"><b>交易明细</b><small id="walletLedgerCount">0 笔</small></div><div id="walletLedger" class="wallet-ledger"></div></section><section class="screen" id="appstore"><div class="app-page-head"><button onclick="goBack()">‹</button><b>应用商店</b></div><div class="store-banner"><h2>发现新应用</h2><p>下载、卸载，按自己的习惯整理手机。</p></div><div id="storeGrid" class="store-grid"></div></section><section class="screen" id="games"><div class="kicker">PLAY ROOM</div><h1 class="h1">游戏中心</h1><p class="desc">可直接玩的本地小游戏。对局状态保存在当前设备。</p><div id="gameLobby" class="game-grid"></div><div id="gameStage"></div></section>
+<section class="screen" id="market"><div class="app-page-head"><button onclick="goBack()">‹</button><b>购物</b><button onclick="toggleCart()">购物车 <span id="cartCount">0</span></button></div><div class="market-search"><input class="field" id="marketSearch" placeholder="搜索商品名称" oninput="renderMarket()"></div><div class="market-banner"><small>JIUWO MARKET</small><h2>发现喜欢的东西</h2><p>模拟商品 · 站内余额结算</p></div><div class="market-cats"><button onclick="marketCategory='全部';renderMarket()">全部</button><button onclick="marketCategory='数码';renderMarket()">数码</button><button onclick="marketCategory='家居';renderMarket()">家居</button><button onclick="marketCategory='服饰';renderMarket()">服饰</button><button onclick="marketCategory='收藏';renderMarket()">收藏</button></div><div id="marketGrid" class="market-grid"></div><section id="marketCartPanel" class="cart-panel hide"><div class="sectionhead"><b>购物车</b><button class="textbtn" onclick="toggleCart(false)">收起</button></div><div id="marketCartItems"></div><div class="cart-total"><b>合计</b><strong id="cartTotal">¥0.00</strong></div><button class="btn primary" style="width:100%" onclick="checkoutCart()">确认结算</button><small class="desc">结算将从模拟钱包余额扣款，并生成订单与交易记录。</small></section><div class="notice">本商城为虚拟演示商品，不提供真实发货或真实支付。</div></section>
+<section class="screen" id="browser"><div class="app-page-head"><button onclick="goBack()">‹</button><b>浏览器</b><button onclick="toast('书签功能')">☆</button></div><div class="browser-bar"><input class="field" id="browserUrl" placeholder="输入网址或搜索内容"><button class="btn primary" onclick="openBrowserPage()">前往</button></div><div id="browserBody" class="browser-body"><div class="browser-home"><div class="browser-logo">◉</div><h2>浏览器</h2><p>输入网址，打开网页。</p></div></div></section>
+<section class="screen" id="files"><div class="app-page-head"><button onclick="goBack()">‹</button><b>文件管理</b><button onclick="document.getElementById('fileUpload').click()">＋</button></div><input type="file" id="fileUpload" hidden multiple onchange="listLocalFiles(event)"><div id="fileList"><div class="empty">选择文件后，在本机文件列表中查看。</div></div></section>
+<section class="screen" id="contacts"><div class="app-page-head"><button onclick="goBack()">‹</button><b>联系人</b><button onclick="nav('social')">社交</button></div><div id="contactsAppBody"></div></section>
+<section class="screen" id="notes"><div class="app-page-head"><button onclick="goBack()">‹</button><b>备忘录</b><button onclick="saveNote()">保存</button></div><textarea id="notesText" class="field" rows="12" placeholder="写点什么…"></textarea><div class="desc" id="notesSaveStatus">备忘录保存在当前设备，输入后自动保存。</div></section><section class="screen" id="gallery"><div class="page-heading"><span>YOUR PHOTOS</span><b>相册</b><small>添加照片、整理收藏，也可以设为桌面壁纸。</small></div><div class="card"><label class="btn primary" for="photoFiles">＋ 添加照片</label><input id="photoFiles" type="file" accept="image/*" multiple hidden onchange="addPhotos(event)"><p class="desc">照片仅保存在当前设备的本地空间；建议单张不超过 8MB。</p></div><div id="galleryGrid" class="gallery-grid"></div></section><section class="screen" id="calculator"><div class="kicker">UTILITY</div><h1 class="h1">计算器</h1><div class="card"><input class="field" id="calcDisplay" value="0" readonly><div class="calc-grid" id="calcKeys"></div></div></section><section class="screen" id="camera"><div class="kicker">CAMERA</div><h1 class="h1">相机</h1><p class="sub">使用设备相机拍摄或导入照片，保存至酒窝相册。</p><div class="card"><input class="field" id="cameraInput" type="file" accept="image/*" capture="environment" onchange="captureToGallery(event)"><div id="cameraPreview" class="empty">点击上方按钮拍照或选择照片。</div></div></section><section class="screen" id="music"><div class="kicker">MUSIC PLAYER</div><h1 class="h1">音乐</h1><p class="sub">添加设备音频，支持播放、暂停、进度与音量。</p><div class="card"><input class="field" type="file" accept="audio/*" multiple onchange="loadMusicFiles(event)"><div id="musicList" class="empty">还没有添加歌曲。</div><audio id="musicAudio" controls style="width:100%;margin-top:12px"></audio></div></section><section class="screen" id="weather"><div class="kicker">WEATHER</div><h1 class="h1">天气</h1><div class="card"><div class="row"><div class="grow"><b>当前位置天气</b><div class="desc" id="weatherUpdated">需要定位和网络权限。</div></div><button class="btn primary" onclick="loadWeather()">刷新</button></div><div id="weatherResult" class="empty">点击刷新获取天气。</div></div></section><section class="screen" id="settings"><div class="kicker">SYSTEM</div><h1 class="h1">设置</h1><div class="settings-list">
+<button class="settings-row" onclick="settingsPage('network')"><i>⌁</i><span><b>网络与连接</b><small>连接状态与模型服务</small></span><em>›</em></button>
+<button class="settings-row" onclick="settingsPage('api')"><i>⌘</i><span><b>模型与 API</b><small>服务商、密钥、模型分工</small></span><em>›</em></button>
+<button class="settings-row" onclick="settingsPage('appearance')"><i>◐</i><span><b>桌面与显示</b><small>壁纸、图标、布局、动画</small></span><em>›</em></button>
+<button class="settings-row" onclick="settingsPage('notifications')"><i>♧</i><span><b>通知与勿扰</b><small>通知中心、安静时段</small></span><em>›</em></button>
+<button class="settings-row" onclick="settingsPage('privacy')"><i>▣</i><span><b>隐私与安全</b><small>角色隔离、权限与数据</small></span><em>›</em></button>
+<button class="settings-row" onclick="settingsPage('backup')"><i>▤</i><span><b>数据与备份</b><small>导入、导出、恢复</small></span><em>›</em></button>
+<button class="settings-row" onclick="settingsPage('about')"><i>ⓘ</i><span><b>关于酒窝</b><small>版本与功能状态</small></span><em>›</em></button></div><div id="apiTemplate" hidden><div class="kicker">CONNECTION & MODELS</div><h1 class="h1">模型与 API</h1><p class="desc">中转站连接、模型检查与任务分配。</p><div class="api-settings"><div class="card"><b>中转站连接</b><div class="api-field"><label>接口协议</label><select class="field" id="apiProtocol"><option value="openai">OpenAI 兼容中转站</option><option value="anthropic">Anthropic 兼容</option><option value="gemini">Gemini 兼容</option></select></div><div class="api-field"><label>Base URL</label><input class="field" id="apiBase" placeholder="https://你的中转站/v1"></div><div class="api-field"><label>API Key</label><input class="field" id="apiKey" type="password" placeholder="粘贴中转站 Key" autocomplete="off"></div><div class="api-actions"><button class="btn" onclick="saveApiConfig()">保存连接</button><button class="btn primary" onclick="testApiConnection()">测试连接 / 获取模型</button></div><div class="api-status" id="apiStatus">尚未测试连接。</div></div><div class="card"><b>模型列表</b><p class="desc">从中转站读取模型，或手动添加模型 ID。</p><div id="apiModels" class="model-list"><div class="empty">尚未读取模型</div></div><div class="api-field"><label>手动添加模型 ID</label><input class="field" id="apiCustomModel" placeholder="准确模型 ID"></div><button class="btn" onclick="addApiModel()">添加模型</button></div><div class="card"><b>任务模型分配</b><div class="api-field"><label>私人聊天</label><select class="field" id="modelPrivate"></select></div><div class="api-field"><label>主线剧情</label><select class="field" id="modelStory"></select></div><div class="api-field"><label>记忆整理</label><select class="field" id="modelMemory"></select></div><div class="api-field"><label>翻译</label><select class="field" id="modelTranslate"></select></div><button class="btn primary" onclick="saveModelRouting()">保存模型分工</button></div><div class="notice">当前为本机配置。浏览器直连需要中转站允许 CORS，Key 保存在本机浏览器。</div></div></div><div id="settingsDetail"><div class="notice">模型供应商和 API Key 都收纳在设置内。</div></div></section><section class="screen" id="settingsSubpage"><div class="app-page-head"><button onclick="goBack()">‹</button><b id="settingsSubpageTitle">设置</b><span></span></div><div id="settingsSubpageBody"></div></section>
+
+
+<div class="phone-overlay" id="notificationPanel"><div class="overlay-head"><div><div class="kicker">NOTIFICATION CENTER</div><h2 style="margin:5px 0">通知</h2></div><button class="btn" onclick="closePhoneOverlay('notificationPanel')">完成</button></div><div id="notificationList"></div><button class="btn" onclick="clearPhoneNotifications()">清除已读通知</button></div>
+<div class="phone-overlay bottom" id="recentPanel"><div class="overlay-head"><div><div class="kicker">RECENT APPS</div><h2 style="margin:5px 0">最近使用</h2></div><button class="btn" onclick="closePhoneOverlay('recentPanel')">完成</button></div><div class="recent-apps" id="recentApps"></div></div><div class="lock-screen" id="lockScreen" onclick="hideLockScreen()"><div class="lock-status">JIUWO　·　锁屏预览</div><div class="lock-clock" id="lockClock">09:41</div><div class="lock-date" id="lockDate"></div><div class="lock-hint">点击任意位置解锁</div></div><div class="quick-panel" id="quickPanel"><div class="quick-head"><span id="quickDate">控制中心</span><button class="btn" onclick="toggleQuickPanel(false)">关闭</button></div><div class="quick-toggles"><button data-system-toggle="dnd" onclick="systemToggle('dnd')">◉　勿扰模式</button><button data-system-toggle="night" onclick="systemToggle('night')">☾　夜间模式</button><button onclick="nav('gallery');toggleQuickPanel(false)">▧　相册</button><button onclick="nav('settings');toggleQuickPanel(false)">⚙　系统设置</button><button onclick="showLockScreen()">▣　锁屏预览</button><button onclick="openPhoneOverlay('notificationPanel');toggleQuickPanel(false)">♧　通知中心</button></div><div class="notice" style="margin-top:18px;background:#ffffff12;color:#fff;border-color:#ffffff20">模拟控制中心：仅控制本应用内部状态，不修改 Android 系统设置。</div></div></main><nav class="sys-nav" id="sysNav">
+ <button data-nav="home" class="active" onclick="nav('home')"><b>⌂</b><small>桌面</small></button>
+ <button data-nav="characters" onclick="nav('characters')"><b>♙</b><small>角色</small></button>
+ <button data-nav="chat" onclick="nav('chat')"><b>♡</b><small>消息</small></button>
+ <button data-nav="social" onclick="nav('social')"><b>◎</b><small>社交</small></button>
+ <button data-nav="settings" onclick="nav('settings')"><b>⚙</b><small>设置</small></button>
+ </nav><div class="gesture-area"><span></span></div>
+<div class="modal" id="newRoleSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('newRoleSheet')">×</button><h2>创建角色</h2><label class="label">角色名称</label><input id="newRoleName" class="field" placeholder="输入角色名称"><label class="label">人设简介</label><textarea id="newRoleDesc" class="field" rows="4" placeholder="身份、性格、背景、说话方式…"></textarea><button class="btn primary" onclick="createRole()">创建独立角色空间</button></div></div>
+<div class="modal" id="importSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('importSheet')">×</button><h2>导入角色卡</h2><p class="sub">支持 JSON 角色卡；PNG 会尝试读取常见 Tavern metadata。其他格式会提示兼容情况，不会静默丢弃原文件。</p><button class="btn primary" onclick="document.getElementById('roleFile').click();closeSheet('importSheet')">选择文件</button><div class="notice">CharX/ZIP、复杂脚本和部分专有字段需要后续解析器适配。未知字段应保留在原始数据中。</div></div></div>
+<div class="modal" id="nodeSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('nodeSheet')">×</button><h2>添加世界树节点</h2><label class="label">节点类型</label><select class="field" id="nodeType"><option value="person">人物</option><option value="place">地点</option><option value="organization">组织</option><option value="event">事件</option><option value="item">物品</option><option value="secret">秘密</option><option value="rule">规则</option></select><input class="field" id="nodeName" placeholder="名称"><textarea class="field" id="nodeDesc" rows="3" placeholder="描述与事实…"></textarea><label class="label">事实状态</label><select class="field" id="nodeCanon"><option value="confirmed">用户确认</option><option value="proposed">待确认</option><option value="inferred">模型推断</option></select><button class="btn primary" onclick="addNode()">保存到当前角色世界树</button></div></div>
+<div class="modal" id="loreSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('loreSheet')">×</button><h2>添加世界书条目</h2><input class="field" id="loreTitle" placeholder="条目名称"><input class="field" id="loreKeys" placeholder="触发关键词，用逗号分隔"><textarea class="field" id="loreContent" rows="4" placeholder="设定内容…"></textarea><button class="btn primary" onclick="addLore()">保存到当前角色世界书</button></div></div>
+<div class="modal" id="memorySheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('memorySheet')">×</button><h2>添加角色记忆</h2><label class="label">记忆类型</label><select class="field" id="memoryType"><option value="event">共同事件</option><option value="preference">偏好与习惯</option><option value="relationship">关系变化</option><option value="promise">承诺</option><option value="boundary">边界与雷区</option></select><textarea class="field" id="memoryContent" rows="3" placeholder="记录角色确实经历或被告知的内容…"></textarea><label class="label">认知状态</label><select class="field" id="memoryStatus"><option value="confirmed">已确认</option><option value="uncertain">待确认</option><option value="inferred">推断</option><option value="fictional">剧情虚构</option></select><button class="btn primary" onclick="addMemory()">保存到当前角色记忆池</button></div></div>
+<div class="modal" id="groupSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('groupSheet')">×</button><h2>创建群聊</h2><input id="groupName" class="field" placeholder="群聊名称"><p class="small">选择明确加入的角色。加入群聊不会自动成为好友。</p><div id="groupRoleChoices"></div><button class="btn primary" onclick="createGroup()">创建群聊</button></div></div>
+<div class="modal" id="searchSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('searchSheet')">×</button><h2>全局搜索</h2><input id="searchInput" class="field" placeholder="搜索角色、记忆、世界树…" oninput="doSearch(this.value)"><div id="searchResults"></div></div></div>
+<div class="modal" id="quickSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('quickSheet')">×</button><h2>快捷控制</h2><div class="grid"><button class="app" onclick="nav('socialSettings');closeSheet('quickSheet')"><i>◎</i><b>社交权限</b></button><button class="app" onclick="nav('api');closeSheet('quickSheet')"><i>⌘</i><b>API 中心</b></button><button class="app" onclick="nav('settings');closeSheet('quickSheet')"><i>▤</i><b>备份</b></button><button class="app" onclick="nav('apps');closeSheet('quickSheet')"><i>▦</i><b>所有应用</b></button></div></div></div>
+</div>
+<script>
+const KEY='jiuwo_os_v1';let state=load();let activeRole=state.roles[0]?.id||null,activeChat=null,chatMode='private',socialTab='feed',memoryFilter='all';
+function uid(){return 'id_'+Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function load(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(KEY));
+  if(raw){const d=defaults();return {...d,...raw,notifications:Array.isArray(raw.notifications)?raw.notifications:[],roles:Array.isArray(raw.roles)?raw.roles:[],chats:Array.isArray(raw.chats)?raw.chats:[],posts:Array.isArray(raw.posts)?raw.posts:[],gallery:Array.isArray(raw.gallery)?raw.gallery:[],wallpaper:raw.wallpaper||null,social:{...d.social,...(raw.social||{}),circles:Array.isArray(raw.social?.circles)?raw.social.circles:[]}}}
+  const v2=JSON.parse(localStorage.getItem('jiuwo_v2_data'));
+  if(v2){
+   const roles=(v2.roles||[]).map(src=>{
+    const r=roleDefaults(src.name||'未命名角色',src.description||'');
+    r.id=src.id||r.id;r.preferences=Array.isArray(src.preferences)?src.preferences:[];
+    r.worldTrees[0].nodes=(src.world||[]).map(n=>({id:uid(),type:'concept',name:n.title||'世界节点',description:n.content||'',canon:'confirmed',aliases:[],tags:[]}));
+    if((src.lore||[]).length)r.lorebooks=[{id:uid(),name:'迁移世界书',enabled:true,entries:src.lore.map(x=>({id:uid(),title:x.title||'世界书条目',keys:x.keys||'',content:x.content||'',enabled:true}))}];
+    r.memories=(src.memories||[]).map(m=>({id:uid(),content:typeof m==='string'?m:(m.content||m.text||JSON.stringify(m)),type:'fact',status:'confirmed',createdAt:new Date().toISOString()}));
+    return r;
+   });
+   const chats=[];
+   (v2.roles||[]).forEach(src=>{if(!Array.isArray(src.messages)||!src.messages.length)return;const role=roles.find(x=>x.id===src.id)||roles.find(x=>x.name===src.name);if(!role)return;chats.push({id:uid(),type:'private',title:role.name+' · 私人聊天',roleIds:[role.id],messages:src.messages.map(m=>({sender:m.role==='user'?'我':role.name,content:m.content||'',createdAt:new Date().toISOString()})),historyVisible:false})});
+   const api=v2.settings?.api||{};
+   const posts=(v2.posts||[]).map(p=>({id:uid(),ownerType:'user',author:'我',content:p.text||p.content||'',visibility:'自己',likes:[],comments:[],at:typeof p.at==='number'?new Date(p.at).toISOString():(p.at||new Date().toISOString()),revision:1}));
+   const migrated={...defaults(),roles,chats,posts,wallpaper:v2.settings?.wallpaper||null,api:{protocol:'openai',base:api.base||'',key:api.key||'',models:api.model?[api.model]:[],routing:{private:api.model||'',story:api.model||'',memory:api.model||'',translate:api.model||''}},notifications:Array.isArray(v2.notifications)?v2.notifications:[]};
+   try{localStorage.setItem(KEY,JSON.stringify(migrated));const note=localStorage.getItem('jiuwo_note_v2');if(note!==null)localStorage.setItem('jiuwo_notes',note)}catch(e){console.warn('JIUWO v2 data migration could not be cached',e)}
+   return migrated;
+  }
+  return defaults();
+ }catch(e){console.warn('JIUWO data load failed',e);return defaults()}
+}
+function defaults(){return {roles:[],groups:[],posts:[],gallery:[],desktopPhotos:{one:null,two:null,three:null},notifications:[],wallpaper:null,social:{mode:'isolated',paused:true,likes:false,comments:false,auto:'manual',circles:[]},chats:[],settings:{}}}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(state));renderAll();return true}
+ catch(err){console.error('JIUWO save failed:',err);toast('保存失败：设备存储空间可能已满。请先导出备份或清理大文件。');return false}
+}
+function toast(message){
+ const text=String(message??'');let host=document.getElementById('jiuwoToastHost');
+ if(!host){host=document.createElement('div');host.id='jiuwoToastHost';host.setAttribute('role','status');host.setAttribute('aria-live','polite');document.body.appendChild(host)}
+ const item=document.createElement('div');item.className='jiuwo-toast';item.textContent=text;host.appendChild(item);
+ requestAnimationFrame(()=>item.classList.add('show'));
+ setTimeout(()=>{item.classList.remove('show');setTimeout(()=>item.remove(),220)},3200);
+}
+let screenHistory=[],screenScroll={};
+function goBack(){if(screenHistory.length)nav(screenHistory.pop(),true);else nav('home')}
+function nav(id,fromHistory=false){
+ if(id==='api'){nav('settings',fromHistory);settingsPage('api');return}
+ const names={home:'',wallet:'钱包',appstore:'应用商店',market:'商城',calculator:'计算器',camera:'相机',music:'音乐',weather:'天气',browser:'浏览器',files:'文件管理',contacts:'联系人',notes:'备忘录',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'设置',apps:'应用抽屉',settings:'设置',settingsSubpage:'设置',gallery:'相册',games:'游戏中心'};
+ const currentId=document.querySelector('.screen.active')?.id||'home';
+ const main=document.getElementById('main');if(currentId!=='home')screenScroll[currentId]=main.scrollTop;
+ if(!fromHistory&&id!==currentId)screenHistory.push(currentId);
+ document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+ main.scrollTop=id==='home'?0:(screenScroll[id]||0);
+ document.getElementById('appbar').classList.toggle('visible',id!=='home');
+ document.getElementById('appHeader').textContent=names[id]||'';if(id==='api')renderApiSettings();if(id==='games')renderGames();
+ const tab=id==='settingsSubpage'?'settings':id==='roleDetail'?'characters':id==='world'||id==='lore'||id==='memory'||id==='story'||id==='api'||id==='apps'||id==='socialSettings'?'home':id;
+ document.querySelectorAll('#sysNav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===tab));
+ if(id==='roleDetail')renderRoleDetail();if(id==='music')renderMusicList();if(id==='weather')loadWeather();
+ renderAll();if(id==='market')renderMarket();if(id==='wallet')renderWallet();if(id==='appstore')renderStore();if(id==='notes'){const note=document.getElementById('notesText');if(note)note.value=localStorage.getItem('jiuwo_notes')||'';bindNotesAutosave()}if(id==='contacts')document.getElementById('contactsAppBody').innerHTML=state.roles.map(r=>'<div class=\'card\'><b>'+esc(r.name)+'</b><div class=\'desc\'>独立角色联系人</div></div>').join('')||'<div class=\'empty\'>联系人为空</div>';if(id==='gallery')renderGallery();if(id==='games')renderGames();
+}
+function openSheet(id){document.getElementById(id).classList.add('open')}function closeSheet(id){document.getElementById(id).classList.remove('open')}
+function current(){return state.roles.find(x=>x.id===activeRole)}
+function roleDefaults(name,desc,raw={}){return {id:uid(),name,description:desc,raw,worldTrees:[{id:uid(),name:'主世界',enabled:true,nodes:[],edges:[]}],activeTree:0,lorebooks:[],memories:[],preferences:[],social:{enabled:false,view:false,like:false,comment:false,post:false,approval:'manual',circleIds:[],postMemories:[]},createdAt:new Date().toISOString()}}
+function createRole(){let n=document.getElementById('newRoleName').value.trim();if(!n)return toast('先填写角色名称');let r=roleDefaults(n,document.getElementById('newRoleDesc').value);state.roles.push(r);activeRole=r.id;save();closeSheet('newRoleSheet');nav('roleDetail')}
+function importRole(e){let f=e.target.files?.[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let obj;if(f.name.toLowerCase().endsWith('.png')){const bytes=new Uint8Array(reader.result);obj=readPngCard(bytes);if(!obj)throw Error('未找到可识别的角色卡 metadata')}else if(f.name.toLowerCase().endsWith('.json'))obj=JSON.parse(reader.result);else throw Error('当前预览版尚未解析该压缩包格式；原文件未上传或修改，请尝试 JSON/PNG。');let data=obj.data||obj;let name=data.name||data.char_name||obj.name||f.name.replace(/\.[^.]+$/,'');let desc=data.description||data.personality||data.persona||data.char_persona||'';let r=roleDefaults(name,desc,obj);r.importInfo={filename:f.name,format:f.type||'unknown',importedAt:new Date().toISOString()};r.raw=obj;let lore=data.character_book||data.world_info||data.lorebook;if(lore)r.lorebooks.push({id:uid(),name:'导入世界书',enabled:true,entries:lore.entries||lore});state.roles.push(r);activeRole=r.id;save();nav('roleDetail');toast('角色卡已导入为独立空间。请检查原始字段与世界书映射。')}catch(err){toast('导入未完成：'+err.message+'。没有覆盖现有角色。')}e.target.value=''};if(f.name.toLowerCase().endsWith('.png'))reader.readAsArrayBuffer(f);else reader.readAsText(f)}
+function readPngCard(b){let v=new DataView(b.buffer,b.byteOffset,b.byteLength),p=8;while(p+12<b.length){let len=v.getUint32(p);let type=String.fromCharCode(...b.slice(p+4,p+8));if(type==='tEXt'){let z=b.slice(p+8,p+8+len),k=z.indexOf(0);if(k>=0){let key=new TextDecoder().decode(z.slice(0,k));if(['chara','ccv3'].includes(key)){let s=atob(new TextDecoder().decode(z.slice(k+1)));let bytes=Uint8Array.from(s,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes))}}}p+=12+len}return null}
+function rolePicker(target){return '<label class="label">当前角色（数据完全隔离）</label><select class="field" onchange="activeRole=this.value;renderAll()">'+state.roles.map(r=>'<option value="'+r.id+'" '+(r.id===activeRole?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function legacyRenderAll(){renderHome();renderRoles();renderWorld();renderLore();renderMemories();renderChats();renderSocial();renderSocialSettings();renderStory();renderApps();renderGroupChoices()}
+function renderHome(){const wallpaper=state.wallpaper||'';document.querySelectorAll('#home .home-page').forEach(page=>{page.classList.toggle('has-wallpaper',!!wallpaper);page.style.backgroundImage=wallpaper?'linear-gradient(180deg,rgba(48,37,65,.30),rgba(48,37,65,.12) 48%,rgba(48,37,65,.24)),url("'+wallpaper+'")':''});renderDesktopPhotoWidgets();const count=document.getElementById('roleCount');if(count)count.textContent=state.roles.length?state.roles.length+' 个独立角色空间':'尚未创建角色';const list=document.getElementById('homeRoles');if(list)list.innerHTML=state.roles.slice(0,3).map(r=>'<button class="card row" style="width:100%;text-align:left;color:inherit" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')"><span class="avatar">'+esc((r.name||'?')[0])+'</span><span class="grow"><b>'+esc(r.name||'未命名角色')+'</b><span class="desc">'+esc((r.description||'尚未填写简介').slice(0,48))+'</span></span><span class="muted">›</span></button>').join('')||'<div class="empty">尚未创建角色</div>';}
+function renderDesktopPhotoWidgets(){
+ const slots=[['one','homePhotoPreview'],['two','desktopPhotoTwo'],['three','desktopPhotoThree']];
+ if(!state.desktopPhotos||typeof state.desktopPhotos!=='object')state.desktopPhotos={one:null,two:null,three:null};
+ for(const [page,id] of slots){
+  const el=document.getElementById(id);if(!el)continue;
+  const photo=(state.gallery||[]).find(x=>x.id===state.desktopPhotos[page]);
+  el.innerHTML=photo?'<img class="home-photo" src="'+photo.data+'" alt="'+esc(photo.name)+'"><span class="desktop-photo-label">'+esc(photo.name)+'</span>':'<div class="photo-empty"><span>＋</span><b>添加照片</b><small>此页面也可以放照片</small></div>';
+  el.onclick=()=>nav('gallery');
+ }
+}
+function setDesktopPhoto(id,page){
+ if(!['one','two','three'].includes(page))return;
+ if(!(state.gallery||[]).some(x=>x.id===id))return;
+ const previous={...(state.desktopPhotos||{})};state.desktopPhotos={...previous,[page]:id};
+ if(!save()){state.desktopPhotos=previous;renderHome();return}
+ nav('home');const pages=document.getElementById('homePages');const idx={one:0,two:1,three:2}[page];if(pages)pages.scrollTo({left:idx*pages.clientWidth,behavior:'smooth'});
+ toast('照片已放到第'+(idx+1)+'页桌面');
+}
+function renderRoles(){document.getElementById('roleList').innerHTML=state.roles.map(r=>'<div class="card row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')"><div class="name">'+esc(r.name)+'</div><div class="desc">'+esc(r.description.slice(0,70)||'尚未填写角色简介')+'</div><div class="small">世界树 '+r.worldTrees.length+' · 世界书 '+r.lorebooks.length+' · 记忆 '+r.memories.length+'</div></div><button class="btn" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')">管理</button></div>').join('')||'<div class="empty">没有角色资料。可以新建，也可以导入 JSON/PNG 角色卡。</div>'}
+function renderRoleDetail(){let r=current();if(!r){document.getElementById('roleDetailBody').innerHTML='<div class="empty">请先创建角色</div>';return}document.getElementById('roleDetailBody').innerHTML='<div class="row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><h1 class="h1">'+esc(r.name)+'</h1><div class="muted">独立角色空间</div></div></div><div class="card"><div class="kicker">PERSONA</div><p class="sub">'+esc(r.description||'暂无人设描述')+'</p><button class="btn" onclick="editRole()">编辑基础人设</button></div><div class="grid"><button class="app" onclick="nav(\'world\')"><i>⌘</i><b>专属世界树</b><small>'+r.worldTrees.length+' 个图谱</small></button><button class="app" onclick="nav(\'lore\')"><i>▤</i><b>专属世界书</b><small>'+r.lorebooks.length+' 本</small></button><button class="app" onclick="nav(\'memory\')"><i>◉</i><b>专属记忆</b><small>'+r.memories.length+' 条</small></button><button class="app" onclick="nav(\'social\')"><i>◎</i><b>社交身份</b><small>'+ (r.social.enabled?'已授权':'默认隔离')+'</small></button></div><div class="card"><b>角色偏好与小癖好</b><div id="prefList">'+(r.preferences.map(p=>'<div class="node">'+esc(p)+'</div>').join('')||'<p class="desc">尚未添加</p>')+'</div><input class="field" id="prefInput" placeholder="添加口头禅、习惯、喜好、雷区…"><button class="btn" onclick="addPreference()">添加偏好</button></div><div class="card"><b>世界树管理</b><p class="desc">可为同一角色建立主世界、平行世界、时期版本，独立启用或关闭。</p><button class="btn" onclick="addTree()">＋ 新建世界树</button></div><div class="btnrow"><button class="btn" onclick="openRoleChat(&quot;private&quot;)">私人聊天</button><button class="btn" onclick="openRoleChat(&quot;story&quot;)">主线剧情</button><button class="btn danger" onclick="deleteRole()">删除角色</button></div>'}
+function editRole(){let r=current(),d=prompt('编辑角色基础人设',r.description);if(d!==null){r.description=d;save();renderRoleDetail()}}
+function addPreference(){let v=document.getElementById('prefInput').value.trim();if(v){current().preferences.push(v);save();renderRoleDetail()}}
+function addTree(){let r=current(),n=prompt('新世界树名称（例如现代 AU / 古代主线）');if(!n)return;r.worldTrees.push({id:uid(),name:n,enabled:true,nodes:[],edges:[]});r.activeTree=r.worldTrees.length-1;save();renderRoleDetail()}
+function activeTree(){let r=current();return r?.worldTrees[r.activeTree||0]}
+function renderWorld(){let r=current();document.getElementById('worldRolePicker').innerHTML=rolePicker();if(!r){document.getElementById('worldTree').innerHTML='<div class="empty">先创建角色</div>';return}let t=activeTree();document.getElementById('worldTree').innerHTML='<div class="card"><div class="row"><div class="grow"><b>'+esc(t.name)+'</b><div class="desc">当前角色专属图谱</div></div><label class="muted">启用 <input class="switch" type="checkbox" '+(t.enabled?'checked':'')+' onchange="activeTree().enabled=this.checked;save()"></label></div><div class="btnrow">'+r.worldTrees.map((x,i)=>'<button class="tab '+(i===r.activeTree?'active':'')+'" onclick="current().activeTree='+i+';renderWorld()">'+esc(x.name)+'</button>').join('')+'</div></div>'+ (t.nodes.map(n=>'<div class="node"><b>'+esc(n.name)+'</b> <span class="pill">'+esc(n.type)+' · '+esc(n.status)+'</span><div class="desc">'+esc(n.description)+'</div></div>').join('')||'<div class="empty">这棵世界树还没有节点。添加人物、地点、组织、事件、秘密或规则。</div>')}
+function addNode(){let t=activeTree();if(!t)return;let n=document.getElementById('nodeName').value.trim();if(!n)return toast('填写节点名称');t.nodes.push({id:uid(),name:n,type:document.getElementById('nodeType').value,description:document.getElementById('nodeDesc').value,status:document.getElementById('nodeCanon').value});save();closeSheet('nodeSheet')}
+function renderLore(){let r=current();document.getElementById('loreRolePicker').innerHTML=rolePicker();document.getElementById('loreList').innerHTML=r?r.lorebooks.map(l=>'<div class="card"><div class="row"><div class="grow"><b>'+esc(l.name)+'</b><div class="desc">'+(l.entries.length||0)+' 条目</div></div><input class="switch" type="checkbox" '+(l.enabled?'checked':'')+' onchange="loreToggle(\''+l.id+'\',this.checked)"></div></div>').join('')||'<div class="empty">当前角色没有世界书。每个角色可绑定多本，启用状态互不影响。</div>':'<div class="empty">先创建角色</div>'}
+function loreToggle(id,v){let l=current().lorebooks.find(x=>x.id===id);if(l)l.enabled=v;save()}
+function addLore(){let r=current(),title=document.getElementById('loreTitle').value.trim(),content=document.getElementById('loreContent').value.trim();if(!title||!content)return toast('填写名称和内容');r.lorebooks.push({id:uid(),name:title,keys:document.getElementById('loreKeys').value.split(',').map(x=>x.trim()).filter(Boolean),content,entries:[{title,content}],enabled:true});save();closeSheet('loreSheet')}
+function renderMemories(){let r=current();document.getElementById('memoryRolePicker').innerHTML=rolePicker();document.getElementById('memoryList').innerHTML=r?r.memories.filter(m=>memoryFilter==='all'||m.type===memoryFilter).map(m=>'<div class="card"><div class="row"><div class="grow"><b>'+esc(m.content)+'</b><div class="desc">'+esc(m.type)+' · '+esc(m.status)+'</div></div><button class="textbtn" onclick="deleteMemory(\''+m.id+'\')">删除</button></div></div>').join('')||'<div class="empty">当前角色还没有记忆。这里不会混入其他角色的内容。</div>':'<div class="empty">先创建角色</div>'}
+function addMemory(){let c=document.getElementById('memoryContent').value.trim();if(!c)return toast('填写记忆内容');current().memories.push({id:uid(),content:c,type:document.getElementById('memoryType').value,status:document.getElementById('memoryStatus').value,createdAt:new Date().toISOString()});save();closeSheet('memorySheet')}
+function deleteMemory(id){if(confirm('删除这条角色记忆？')){current().memories=current().memories.filter(x=>x.id!==id);save()}}
+function openRoleChat(mode){chatMode=mode;let r=current();let c={id:uid(),type:mode,roleIds:[r.id],title:r.name+(mode==='story'?' · 主线':' · 私人聊天'),messages:[]};state.chats.push(c);activeChat=c.id;save();nav('chat');renderChats()}
+function renderChats(){let list=state.chats.filter(c=>c.type===chatMode);document.getElementById('chatList').innerHTML=list.map(c=>'<div class="card row" onclick="activeChat=\''+c.id+'\';renderChatRoom()"><div class="avatar">'+esc(c.title[0])+'</div><div class="grow"><b>'+esc(c.title)+'</b><div class="desc">'+(c.messages.length?esc(c.messages.at(-1).content):'还没有消息')+'</div></div><span class="pill">'+(c.type==='story'?'主线':c.type==='group'?'群聊':'私人')+'</span></div>').join('')||'<div class="empty">暂无会话。可从角色详情创建私人聊天/主线，或新建群聊。</div>';if(activeChat)renderChatRoom()}
+function renderChatRoom(){let c=state.chats.find(x=>x.id===activeChat);if(!c)return;let el=document.getElementById('chatRoom');el.classList.remove('hide');el.innerHTML='<div class="card"><button class="textbtn" onclick="activeChat=null;document.getElementById(\'chatRoom\').classList.add(\'hide\')">‹ 会话列表</button><b>'+esc(c.title)+'</b><div class="desc">会话独立保存 · 可在 API 中心配置模型中转站</div></div>'+c.messages.map(m=>'<div class="card"><div class="muted">'+esc(m.sender)+'</div><p class="sub">'+esc(m.content)+'</p></div>').join('')+'<textarea id="chatDraft" class="field" rows="2" placeholder="输入消息，已配置 API 时将请求角色回复"></textarea><button class="btn primary" onclick="sendLocal()">发送</button>'}
+function legacySendLocal(){let c=state.chats.find(x=>x.id===activeChat),v=document.getElementById('chatDraft').value.trim();if(!v)return;c.messages.push({sender:'我',content:v});save();renderChatRoom()}
+function renderGroupChoices(){let el=document.getElementById('groupRoleChoices');if(el)el.innerHTML=state.roles.map(r=>'<label class="switchrow">'+esc(r.name)+'<input class="switch group-choice" type="checkbox" value="'+r.id+'"></label>').join('')||'<div class="empty">请先导入角色</div>'}
+function createGroup(){let ids=[...document.querySelectorAll('.group-choice:checked')].map(x=>x.value);if(!ids.length)return toast('至少选择一个群成员');let title=document.getElementById('groupName').value.trim()||'新群聊';state.chats.push({id:uid(),type:'group',title,roleIds:ids,messages:[],historyVisible:false});activeChat=state.chats.at(-1).id;save();closeSheet('groupSheet');chatMode='group';nav('chat');renderChats()}
+function apiConfig(){state.api=state.api||{protocol:'openai',base:'',key:'',models:[],routing:{}};return state.api}
+function renderApiSettings(){const c=apiConfig();[['apiProtocol',c.protocol],['apiBase',c.base],['apiKey',c.key]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v||''});renderApiModels()}
+function saveApiConfig(){const c=apiConfig();c.protocol=document.getElementById('apiProtocol').value;c.base=document.getElementById('apiBase').value.trim().replace(/\/$/,'');c.key=document.getElementById('apiKey').value.trim();save();setApiStatus('连接配置已保存在当前设备。')}
+function setApiStatus(t,k='info'){const e=document.getElementById('apiStatus');if(e){e.textContent=t;e.style.background=k==='ok'?'#edf7f0':k==='error'?'#fff0f0':'#f7f2fb';e.style.color=k==='ok'?'#41664b':k==='error'?'#9b4545':'#756a81'}}
+async function testApiConnection(){const c=apiConfig();c.protocol=document.getElementById('apiProtocol').value;c.base=document.getElementById('apiBase').value.trim().replace(/\/$/,'');c.key=document.getElementById('apiKey').value.trim();if(!c.base||!c.key)return setApiStatus('请先填写 Base URL 和 API Key。','error');setApiStatus('正在读取中转站模型列表…');try{let url=c.base+'/models',headers={Authorization:'Bearer '+c.key};if(c.protocol==='anthropic'){headers={'x-api-key':c.key,'anthropic-version':'2023-06-01'}}if(c.protocol==='gemini'){url=c.base+'/models?key='+encodeURIComponent(c.key);headers={}}const res=await fetch(url,{headers});if(!res.ok)throw Error('HTTP '+res.status+' '+(await res.text()).slice(0,180));const data=await res.json();const rows=Array.isArray(data.data)?data.data:Array.isArray(data.models)?data.models:[];c.models=rows.map(x=>typeof x==='string'?x:(x.id||x.name)).filter(Boolean);if(!c.models.length)throw Error('接口已响应，但没有识别到模型 ID');save();renderApiModels();setApiStatus('连接成功，读取到 '+c.models.length+' 个模型。','ok')}catch(e){setApiStatus('连接失败：'+e.message+'。检查 URL、Key、协议及中转站 CORS 设置。','error')}}
+function renderApiModels(){const c=apiConfig(),el=document.getElementById('apiModels');if(!el)return;el.innerHTML=c.models.length?c.models.map(m=>'<label class="model-option"><input type="checkbox" checked><span>'+esc(m)+'</span></label>').join(''):'<div class="empty">暂无模型，可测试连接或手动添加。</div>';[['modelPrivate','private'],['modelStory','story'],['modelMemory','memory'],['modelTranslate','translate']].forEach(([id,k])=>{const x=document.getElementById(id);if(x){const val=c.routing[k]||'';x.innerHTML='<option value="">未指定</option>'+c.models.map(m=>'<option value="'+esc(m)+'" '+(val===m?'selected':'')+'>'+esc(m)+'</option>').join('')}})}
+function addApiModel(){const v=document.getElementById('apiCustomModel').value.trim();if(!v)return;const c=apiConfig();c.models=c.models||[];if(!c.models.includes(v))c.models.push(v);document.getElementById('apiCustomModel').value='';save();renderApiModels()}
+function saveModelRouting(){const c=apiConfig();c.routing={private:document.getElementById('modelPrivate').value,story:document.getElementById('modelStory').value,memory:document.getElementById('modelMemory').value,translate:document.getElementById('modelTranslate').value};save();toast('模型分工已保存。')}
+function forgetPostSnapshot(postId){state.roles.forEach(r=>{if(r.social&&Array.isArray(r.social.postMemories))r.social.postMemories=r.social.postMemories.filter(m=>m.postId!==postId);if(Array.isArray(r.memories))r.memories=r.memories.filter(m=>m.sourcePostId!==postId&&m.postId!==postId)})}
+function renderSocial(){
+ let el=document.getElementById('socialBody');if(!el)return;
+ if(socialTab==='feed'){
+  el.innerHTML='<div class="card"><textarea class="field" id="postDraft" rows="2" placeholder="分享一点今天的事…"></textarea><button class="btn primary" onclick="publishPost()">发布动态</button></div>'+
+  (state.posts||[]).map(p=>{
+   const mine=p.ownerType==='user'||(!p.ownerType&&p.author==='我');
+   const owner=mine?'我':(p.author||'角色');
+   const actions='<div class="postfoot"><button onclick="likePost(\''+p.id+'\')">♡ '+(p.likes||[]).length+'</button><button onclick="commentPost(\''+p.id+'\')">评论 '+(p.comments||[]).length+'</button>'+
+   (mine?'<button onclick="editPost(\''+p.id+'\')">编辑</button><button onclick="deletePost(\''+p.id+'\')">删除</button>':'')+'</div>';
+   return '<div class="post"><div class="row"><div class="avatar">'+esc(owner[0]||'我')+'</div><div class="grow"><b>'+esc(owner)+'</b><div class="small">'+new Date(p.at).toLocaleString()+(p.editedAt?' · 已编辑':'')+'</div></div><span class="pill">'+esc(p.visibility||'自己')+'</span></div><p>'+esc(p.content||'')+'</p>'+actions+(p.comments||[]).map(c=>'<div class="desc">'+esc(c.author)+'：'+esc(c.content)+'</div>').join('')+'</div>';
+  }).join('')||'<div class="empty">还没有动态。</div>';
+ }else if(socialTab==='contacts'){el.innerHTML=state.roles.map(r=>'<div class="card row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><b>'+esc(r.name)+'</b><div class="desc">'+(r.social.enabled?'已加入共同社交空间':'独立联系人 · 默认不互识')+'</div></div><button class="btn" onclick="introduceRole(\''+r.id+'\')">介绍给…</button></div>').join('')||'<div class="empty">通讯录为空</div>'}
+ else if(socialTab==='circles'){el.innerHTML='<button class="btn primary" onclick="createCircle()">＋ 新建角色圈子</button>'+state.social.circles.map(c=>'<div class="card"><b>'+esc(c.name)+'</b><div class="desc">'+c.roleIds.length+' 位成员</div><div class="desc">'+c.roleIds.map(id=>esc(state.roles.find(r=>r.id===id)?.name||'')).join('、')+'</div></div>').join('')}
+ else{el.innerHTML='<div class="notice">角色动态和用户动态分开归属。角色记忆按角色独立保存，不会因其他角色浏览而共享。</div>'}
+}
+function rememberPostForRole(roleId,postId){const role=state.roles.find(r=>r.id===roleId),post=state.posts.find(p=>p.id===postId);if(!role||!post)return false;role.social=role.social||{};role.social.postMemories=role.social.postMemories||[];if(role.social.postMemories.some(m=>m.postId===postId&&m.revision===(post.revision||1)))return false;role.social.postMemories.push({id:uid(),postId,revision:post.revision||1,authorType:post.ownerType|| (post.author==='我'?'user':'character'),author:post.author||'我',content:post.content,seenAt:new Date().toISOString()});localStorage.setItem(KEY,JSON.stringify(state));return true;}
+function publishPost(){let input=document.getElementById('postDraft'),v=input?.value.trim();if(!v)return;state.posts.unshift({id:uid(),ownerType:'user',author:'我',content:v,visibility:'自己',likes:[],comments:[],at:new Date().toISOString(),revision:1});save();socialTab='feed';}
+function editPost(id){let p=state.posts.find(x=>x.id===id);if(!p||(p.ownerType&&p.ownerType!=='user')||(!p.ownerType&&p.author!=='我'))return toast('只能编辑自己发布的动态');let v=prompt('编辑朋友圈内容',p.content||'');if(v===null)return;v=v.trim();if(!v)return toast('内容不能为空');forgetPostSnapshot(id);p.content=v;p.revision=(p.revision||1)+1;p.editedAt=new Date().toISOString();save()}
+function deletePost(id){let p=state.posts.find(x=>x.id===id);if(!p||(p.ownerType&&p.ownerType!=='user')||(!p.ownerType&&p.author!=='我'))return toast('只能删除自己发布的动态');if(!confirm('删除这条朋友圈？同时清除角色保存的这条动态记忆。'))return;forgetPostSnapshot(id);p.deletedAt=new Date().toISOString();p.deletedBy='user';state.posts=state.posts.filter(x=>x.id!==id);save()}
+function likePost(id){let p=state.posts.find(x=>x.id===id);if(!p)return;p.likes=p.likes||[];if(!p.likes.includes('我'))p.likes.push('我');save()}
+function commentPost(id){let p=state.posts.find(x=>x.id===id),v=prompt('写评论');if(v&&p){p.comments=p.comments||[];p.comments.push({author:'我',content:v,at:new Date().toISOString()});save()}}
+function renderGallery(){const el=document.getElementById('galleryGrid');if(!el)return;const slots=state.desktopPhotos||{};el.innerHTML=(state.gallery||[]).map(p=>'<div class="gallery-item"><img src="'+p.data+'" alt="'+esc(p.name)+'"><div><b>'+esc(p.name)+'</b><div class="photo-placement"><button class="textbtn" onclick="setDesktopPhoto(\''+p.id+'\',\'one\')">'+(slots.one===p.id?'✓ 第一页':'放到第一页')+'</button><button class="textbtn" onclick="setDesktopPhoto(\''+p.id+'\',\'two\')">'+(slots.two===p.id?'✓ 第二页':'放到第二页')+'</button><button class="textbtn" onclick="setDesktopPhoto(\''+p.id+'\',\'three\')">'+(slots.three===p.id?'✓ 第三页':'放到第三页')+'</button></div><button class="textbtn" onclick="setWallpaper(\''+p.id+'\')">设为壁纸</button><button class="textbtn" onclick="removePhoto(\''+p.id+'\')">删除</button></div></div>').join('')||'<div class="empty">相册还是空的，添加照片后会显示在这里。</div>'}
+async function addPhotos(e){
+ const input=e.target,files=[...(input.files||[])].filter(f=>f.type.startsWith('image/'));
+ input.value='';
+ if(!files.length)return;
+ let added=0;
+ for(const file of files){
+  if(file.size>20*1024*1024){toast(file.name+' 超过20MB，已跳过。');continue}
+  if((state.gallery||[]).length>=20){toast('相册最多保留20张本地照片，请先整理旧照片。');break}
+  try{
+   const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('文件读取失败'));reader.readAsDataURL(file)});
+   const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('图片解码失败'));image.src=source});
+   const scale=Math.min(1,1440/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('无法处理图片');
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   let quality=.78,data=canvas.toDataURL('image/jpeg',quality);
+   while(data.length>1100000&&quality>.48){quality-=.08;data=canvas.toDataURL('image/jpeg',quality)}
+   if(data.length>1400000)throw Error('压缩后仍过大，请换一张图片');
+   const previous=state.gallery||[];state.gallery=[{id:uid(),name:file.name,data,createdAt:new Date().toISOString()},...previous];
+   if(!save()){state.gallery=previous;renderGallery();renderHome();throw Error('设备空间不足，照片没有保存')}
+   renderGallery();renderHome();added++;
+  }catch(err){toast(file.name+'：'+(err.message||'添加失败'))}
+ }
+ if(added)toast('已添加 '+added+' 张照片');
+}
+function setWallpaper(id){const p=(state.gallery||[]).find(x=>x.id===id);if(!p)return;state.wallpaper=p.data;save();renderHome();toast('已设为桌面壁纸')}
+function removePhoto(id){if(!confirm('从相册删除这张照片？'))return;state.gallery=(state.gallery||[]).filter(x=>x.id!==id);if(state.wallpaper&&!(state.gallery||[]).some(x=>x.data===state.wallpaper))state.wallpaper=null;if(state.desktopPhotos)for(const key of ['one','two','three'])if(state.desktopPhotos[key]===id)state.desktopPhotos[key]=null;save();renderGallery();renderHome()}
+function introduceRole(id){let a=current();if(!a){activeRole=id;return toast('先在角色中心选择介绍发起人')}let b=state.roles.find(x=>x.id===id);if(a.id===b.id)return;let mode=prompt('建立关系方式：输入“介绍”或“仅通讯录”');if(mode==='介绍'){a.social.contacts=a.social.contacts||[];a.social.contacts.push(b.id);toast(a.name+' 与 '+b.name+' 已建立介绍关系（本机示意）。')}else if(mode==='仅通讯录'){toast('仅添加通讯录条目，不建立认识关系。')}save()}
+function createCircle(){let name=prompt('圈子名称');if(!name)return;let chosen=prompt('输入要加入的角色名称，以逗号分隔');let ids=(chosen||'').split(',').map(n=>state.roles.find(r=>r.name.trim()===n.trim())?.id).filter(Boolean);state.social.circles.push({id:uid(),name,roleIds:ids});save()}
+function renderSocialSettings(){let el=document.getElementById('socialSettingsBody');if(!el)return;el.innerHTML='<div class="card"><b>全局社交关系模式</b>'+[['isolated','完全隔离（默认）'],['shared','共同社交空间'],['feed_only','只共享朋友圈'],['custom','自定义圈子']].map(([v,l])=>'<label class="switchrow">'+l+'<input type="radio" name="socialMode" '+(state.social.mode===v?'checked':'')+' onchange="state.social.mode=\''+v+'\';save()"></label>').join('')+'<div class="switchrow">暂停全部 AI 社交行为<input class="switch" type="checkbox" '+(state.social.paused?'checked':'')+' onchange="state.social.paused=this.checked;save()"></div></div><div class="card"><b>自动互动总权限</b><div class="switchrow">允许角色主动点赞<input class="switch" type="checkbox" '+(state.social.likes?'checked':'')+' onchange="state.social.likes=this.checked;save()"></div><div class="switchrow">允许角色主动评论<input class="switch" type="checkbox" '+(state.social.comments?'checked':'')+' onchange="state.social.comments=this.checked;save()"></div><label class="label">自动行为审批</label><select class="field" onchange="state.social.auto=this.value;save()"><option value="manual" '+(state.social.auto==='manual'?'selected':'')+'>仅手动</option><option value="approve" '+(state.social.auto==='approve'?'selected':'')+'>每次先审核</option><option value="auto" '+(state.social.auto==='auto'?'selected':'')+'>授权后自动执行</option></select></div>'+state.roles.map(r=>'<div class="card"><b>'+esc(r.name)+' · 独立权限</b>'+[['enabled','加入共同社交空间'],['view','查看授权朋友圈'],['like','主动点赞'],['comment','主动评论'],['post','主动发动态']].map(([k,l])=>'<div class="switchrow">'+l+'<input class="switch" type="checkbox" '+(r.social[k]?'checked':'')+' onchange="setRoleSocial(\''+r.id+'\',\''+k+'\',this.checked)"></div>').join('')+'</div>').join('')+'<div class="notice">全局关闭或角色关闭只停止未来互动，不自动删除已产生的动态、评论和关系历史。</div>'}
+function setRoleSocial(id,k,v){let r=state.roles.find(x=>x.id===id);r.social[k]=v;save()}
+function renderStory(){document.getElementById('storyBody').innerHTML=state.roles.map(r=>'<div class="card"><b>'+esc(r.name)+'</b><div class="desc">剧情分支与章节存档尚未接入模型引擎。</div><button class="btn" onclick="activeRole=\''+r.id+'\';openRoleChat(\'story\')">新建主线会话</button></div>').join('')||'<div class="empty">先创建角色</div>'}
+const APP_CATALOG=[['wallet','钱包','¥','app-wallet'],['appstore','应用商店','▣','app-store'],['camera','复古相机','◉','app-camera'],['music','音乐','♫','app-music'],['weather','天气','☼','app-weather'],['calculator','计算器','＋','app-calculator']];
+function installedApps(){try{return JSON.parse(localStorage.getItem('jiuwo_installed_apps'))||['chat','gallery','market','social','browser','files','characters','world','lore','memory','story','contacts','notes','games','wallet','appstore','settings']}catch(e){return ['chat','gallery','market','social','browser','files','characters','world','lore','memory','story','contacts','notes','games','wallet','appstore','settings']}}
+function renderApps(){const base=[['chat','消息','♡','app-chat'],['gallery','相册','▧','app-gallery'],['market','购物','购','app-market'],['social','朋友圈','◎','app-social'],['browser','浏览器','◉','app-browser'],['files','文件管理','▰','app-files'],['characters','角色','♙','app-roles'],['world','世界树','⌘','app-world'],['lore','世界书','▤','app-lore'],['memory','记忆','◉','app-memory'],['story','剧情','⌁','app-story'],['contacts','联系人','♧','app-contacts'],['notes','备忘录','▧','app-notes'],['games','游戏中心','♟','app-games'],['settings','设置','⚙','app-settings'],...APP_CATALOG];const ins=installedApps();document.getElementById('appGrid').innerHTML=base.filter(a=>ins.includes(a[0])).map(a=>'<button class="app" onclick="nav(\''+a[0]+'\')"><i class="'+a[3]+'">'+a[2]+'</i><b>'+a[1]+'</b></button>').join('')}
+function legacyRenderWallet(){const e=document.getElementById('walletBalance');if(e)e.textContent='¥'+Number(localStorage.getItem('jiuwo_wallet_balance')||0).toFixed(2)}
+function legacyEditWallet(){const v=prompt('设置模拟钱包金额',localStorage.getItem('jiuwo_wallet_balance')||'0');if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<0){toast('金额无效');return}localStorage.setItem('jiuwo_wallet_balance',String(n));renderWallet()}
+function renderStore(){const e=document.getElementById('storeGrid');if(!e)return;const ins=installedApps();e.innerHTML=APP_CATALOG.map(a=>'<div class="store-item"><i class="app-icon '+a[3]+'">'+a[2]+'</i><b>'+a[1]+'</b>'+(ins.includes(a[0])?'<button class="btn" onclick="uninstallApp(\''+a[0]+'\')">卸载</button>':'<button class="btn primary" onclick="installApp(\''+a[0]+'\')">获取</button>')+'</div>').join('')}
+function installApp(id){const a=installedApps();if(!a.includes(id))a.push(id);localStorage.setItem('jiuwo_installed_apps',JSON.stringify(a));renderApps();renderStore();toast('已添加应用')}
+function uninstallApp(id){
+ if(['appstore','settings'].includes(id))return toast('系统核心应用不能卸载。');
+ if(!confirm('卸载应用？可在应用商店重新下载。'))return;
+ try{localStorage.setItem('jiuwo_installed_apps',JSON.stringify(installedApps().filter(x=>x!==id)));renderApps();renderStore();toast('已卸载')}
+ catch(e){toast('卸载失败：无法保存应用列表。')}
+}
+
+let marketCategory='全部';
+function settingsPage(page){
+ const box=document.getElementById('settingsSubpageBody');if(!box)return;
+ const titles={network:'网络与连接',api:'模型与 API',appearance:'桌面与显示',notifications:'通知与勿扰',privacy:'隐私与安全',backup:'数据与备份',about:'关于酒窝'};
+ document.getElementById('settingsSubpageTitle').textContent=titles[page]||'设置';
+ if(page==='api'){box.innerHTML='<div class="settings-subpage">'+document.getElementById('apiTemplate')?.innerHTML+'</div>';nav('settingsSubpage');document.getElementById('appHeader').textContent=titles[page];renderApiSettings();return}
+ const c={network:'<div class="card"><b>连接状态</b><p class="desc">模型请求需先配置服务商。</p><button class="btn primary" onclick="settingsPage(\'api\')">配置模型与 API</button></div>',appearance:'<div class="card"><b>桌面与显示</b><p class="desc">管理桌面壁纸、图标布局与动画。</p><button class="btn" onclick="nav(\'gallery\')">管理壁纸</button></div>',notifications:'<div class="card"><b>通知</b><button class="btn" onclick="openPhoneOverlay(\'notificationPanel\')">打开通知中心</button></div>',privacy:'<div class="card"><b>角色隔离</b><p class="desc">角色世界树、世界书和记忆默认分开保存。</p></div>',backup:'<div class="card"><b>数据与备份</b><div class="btnrow"><button class="btn" onclick="exportData()">导出数据</button><button class="btn" onclick="document.getElementById(\'backupFile\').click()">导入备份</button><input id="backupFile" class="hide" type="file" accept=".json" onchange="restoreData(event)"></div></div>',about:'<div class="card"><b>酒窝 JIUWO</b><p class="desc">网页模拟手机桌面与应用体验，不直接修改 Android 系统设置。</p></div>'};
+ box.innerHTML=c[page]||'';nav('settingsSubpage');document.getElementById('appHeader').textContent=titles[page]||'设置';
+ if(page==='appearance')box.innerHTML+='<div class="card"><b>减少动画</b><label class="switchrow">开启 <input class="switch" type="checkbox" onchange="document.body.classList.toggle(\'reduce\',this.checked)"></label></div>';
+}
+function legacyRenderMarket(){const el=document.getElementById('marketGrid');if(!el)return;const p=[['数码','耳机与音频','🎧'],['家居','桌面收纳','🪴'],['服饰','日常穿搭','🧥'],['收藏','艺术摆件','🪞'],['数码','电子阅读器','📖'],['家居','香氛与灯具','🕯']];const q=(document.getElementById('marketSearch')?.value||'').toLowerCase();el.innerHTML=p.filter(x=>(marketCategory==='全部'||x[0]===marketCategory)&&(!q||x.join('').toLowerCase().includes(q))).map(x=>'<div class="market-product"><div class="product-art">'+x[2]+'</div><div class="product-meta"><small>'+x[0]+'</small><b>'+x[1]+'</b><strong>灵感收藏</strong></div></div>').join('')||'<div class="empty">没有找到相关内容</div>'}
+function openBrowserPage(){const v=document.getElementById('browserUrl').value.trim();if(!v)return;const u=/^https?:\/\//i.test(v)?v:/^[\w-]+\.[a-z]{2,}/i.test(v)?'https://'+v:'https://www.google.com/search?q='+encodeURIComponent(v);document.getElementById('browserBody').innerHTML='<iframe title="网页" src="'+esc(u)+'" style="width:100%;height:65vh;border:0;border-radius:12px"></iframe>'}
+function listLocalFiles(e){const el=document.getElementById('fileList');el.innerHTML=[...(e.target.files||[])].map(f=>'<div class="file-row"><i>▤</i><span>'+esc(f.name)+'</span><small>'+(f.size/1024).toFixed(1)+' KB</small></div>').join('')||'<div class="empty">没有选择文件</div>'}
+function saveNote(){try{localStorage.setItem('jiuwo_notes',document.getElementById('notesText').value);toast('备忘录已保存')}catch(e){toast('保存失败：设备存储空间可能已满。')}}
+let notesAutosaveTimer=null;
+function bindNotesAutosave(){const el=document.getElementById('notesText');if(!el||el.dataset.autosave)return;el.dataset.autosave='1';el.addEventListener('input',()=>{clearTimeout(notesAutosaveTimer);notesAutosaveTimer=setTimeout(()=>{try{localStorage.setItem('jiuwo_notes',el.value);const status=document.getElementById('notesSaveStatus');if(status)status.textContent='已自动保存'}catch(e){toast('自动保存失败：设备存储空间可能已满。')}},500)})}
+function deleteRole(){let r=current();if(!confirm('删除角色 '+r.name+' 及本机预览中的独立数据？'))return;state.roles=state.roles.filter(x=>x.id!==r.id);state.chats=state.chats.filter(c=>!c.roleIds.includes(r.id));activeRole=state.roles[0]?.id||null;save();nav('characters')}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jiuwo-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreData(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data||!Array.isArray(data.roles)||!Array.isArray(data.chats)||!Array.isArray(data.posts)||!data.social||typeof data.social!=='object')throw Error('备份文件结构不完整，未执行恢复。');
+   if(data.roles.some(r=>!r||typeof r!=='object'||!r.id||!r.name))throw Error('角色数据存在缺失字段，未执行恢复。');
+   if(!confirm('恢复备份将替换当前本机预览数据，是否继续？'))return;
+   const previous=localStorage.getItem(KEY),oldState=state,oldRole=activeRole;
+   state={...defaults(),...data,roles:data.roles,chats:data.chats,posts:data.posts,notifications:Array.isArray(data.notifications)?data.notifications:[],gallery:Array.isArray(data.gallery)?data.gallery:[],social:{...defaults().social,...data.social}};
+   activeRole=state.roles[0]?.id||null;
+   if(!save()){state=oldState;activeRole=oldRole;if(previous===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previous);renderAll();throw Error('设备存储空间不足，恢复已回滚，原数据未更改。')}
+   toast('恢复完成');
+  }catch(err){toast(err.message||'备份恢复失败')}
+  finally{e.target.value=''}
+ };
+ reader.onerror=()=>toast('无法读取备份文件。');
+ reader.readAsText(file);
+}
+function doSearch(q){let el=document.getElementById('searchResults');let s=q.toLowerCase();let a=state.roles.filter(r=>r.name.toLowerCase().includes(s)||r.description.toLowerCase().includes(s)).map(r=>'角色：'+r.name);el.innerHTML=a.map(x=>'<div class="card">'+esc(x)+'</div>').join('')||'<div class="empty">没有匹配结果</div>'}
+function renderChatsAfterRoleChange(){renderChats()}
+function renderRolePickerAll(){}
+function renderAll(){renderHome();renderRoles();renderRoleDetail();renderWorld();renderLore();renderMemories();renderChats();renderSocial();renderSocialSettings();renderStory();renderApps();renderGroupChoices()}
+function bindHomeSwipe(){const pages=document.getElementById('homePages');if(!pages||pages.dataset.bound)return;pages.dataset.bound='1';let sx=0,sy=0;const sync=()=>{const page=Math.max(0,Math.min(2,Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth))));document.querySelectorAll('.home-dots').forEach(d=>d.querySelectorAll('b').forEach((x,i)=>x.classList.toggle('active',i===page)))};pages.addEventListener('scroll',sync,{passive:true});pages.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});pages.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15){const current=Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth));const next=Math.max(0,Math.min(2,current+(dx<0?1:-1)));pages.scrollTo({left:next*pages.clientWidth,behavior:'smooth'});setTimeout(sync,280)}},{passive:true});}
+function updateClock(){const d=new Date();const t=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});const clock=document.getElementById('clock');if(clock)clock.textContent=t;const b=document.getElementById('bigClock');if(b)b.textContent=t;const dt=document.getElementById('homeDate');if(dt)dt.textContent=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});}updateClock();setInterval(updateClock,30000);
+renderAll();initCalculator();initMusicLibrary();applySystemToggles();nav('home');bindHomeSwipe();bindPhoneGestures();bindDesktopOrganizer();bindTouchDesktopOrganizer();restoreDesktopOrder();document.addEventListener('keydown',e=>{if(gameState.type==='2048'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move2048(({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'})[e.key])}});if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('offline shell unavailable',e)));}
+window.addEventListener('error',e=>{console.error('JIUWO UI error:',e.message);});
+
+async function migrateV2Media(){
+ if(!('indexedDB' in window))return;
+ const source=await new Promise(resolve=>{let q;try{q=indexedDB.open('jiuwo_v2_media')}catch(e){return resolve(null)}q.onupgradeneeded=()=>{try{q.transaction.abort()}catch(e){}resolve(null)};q.onsuccess=()=>resolve(q.result);q.onerror=()=>resolve(null)});
+ if(!source)return;
+ try{
+  if(source.objectStoreNames.contains('photos')){const rows=await new Promise((resolve,reject)=>{const q=source.transaction('photos','readonly').objectStore('photos').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});let changed=false;for(const p of rows){if(!p.data||state.gallery.some(x=>x.id===p.id))continue;state.gallery.push({id:p.id||uid(),name:p.name||'迁移照片',data:p.data,addedAt:new Date().toISOString()});changed=true}if(changed)save()}
+  if(source.objectStoreNames.contains('music')){const rows=await new Promise((resolve,reject)=>{const q=source.transaction('music','readonly').objectStore('music').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});if(rows.length){const target=await openMusicDb();const existing=await new Promise((resolve,reject)=>{const q=target.transaction('music','readonly').objectStore('music').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});const ids=new Set(existing.map(x=>x.id));for(const row of rows){if(!row.file||ids.has(row.id))continue;await new Promise((resolve,reject)=>{const tx=target.transaction('music','readwrite');tx.objectStore('music').put({id:row.id||undefined,name:row.name||'迁移音乐',type:row.file.type||'audio/*',size:row.file.size||0,addedAt:new Date().toISOString(),file:row.file});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}}}
+ }catch(e){console.warn('JIUWO media migration incomplete',e)}finally{try{source.close()}catch(e){}}
+}
+migrateV2Media();
+
+
+async function sendLocal(){
+ const c=state.chats.find(x=>x.id===activeChat),input=document.getElementById('chatDraft'),v=input?.value.trim();if(!c||!v)return;
+ c.messages.push({sender:'我',content:v,createdAt:new Date().toISOString()});input.value='';save();renderChatRoom();
+ const cfg=apiConfig();if(!cfg.base||!cfg.key){toast('消息已保存。尚未配置 API 中转站，暂未生成角色回复。');return}
+ const role=state.roles.find(r=>c.roleIds?.includes(r.id))||current(),model=(cfg.routing||{})[c.type==='story'?'story':'private']||cfg.models?.[0];
+ if(!model){toast('请先在 API 中心选择聊天模型。');return}
+ const sys=[role?.name||'AI 角色',role?.description||'',role?.raw?.personality||'',role?.raw?.scenario||''].filter(Boolean).join('\n\n');
+ const history=c.messages.slice(-24).map(m=>({role:m.sender==='我'?'user':'assistant',content:m.content}));
+ try{
+  let url=cfg.base.replace(/\/$/,'')+'/chat/completions',headers={'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body={model,messages:[{role:'system',content:sys||'请自然地与用户对话。'},...history],stream:false};
+  if(cfg.protocol==='anthropic'){url=cfg.base.replace(/\/$/,'')+'/messages';headers={'Content-Type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01'};body={model,max_tokens:1200,system:sys||'请自然地与用户对话。',messages:history}}
+  if(cfg.protocol==='gemini'){url=cfg.base.replace(/\/$/,'')+'/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(cfg.key);headers={'Content-Type':'application/json'};body={systemInstruction:{parts:[{text:sys||'请自然地与用户对话。'}]},contents:history.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}))}}
+  const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)});if(!response.ok)throw Error('HTTP '+response.status+' '+(await response.text()).slice(0,180));
+  const data=await response.json(),answer=cfg.protocol==='anthropic'?data.content?.map(x=>x.text||'').join('\n'):cfg.protocol==='gemini'?data.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('\n'):data.choices?.[0]?.message?.content;
+  if(!answer)throw Error('模型没有返回文本');c.messages.push({sender:role?.name||'角色',content:answer,createdAt:new Date().toISOString(),model});save();renderChatRoom();
+ }catch(e){c.messages.push({sender:'系统',content:'模型请求失败：'+e.message,system:true});save();renderChatRoom()}
+}
+function addPhoneNotification(title,body,app='系统'){if(localStorage.getItem('jiuwo_system_dnd')==='1')return;state.notifications=state.notifications||[];state.notifications.unshift({id:uid(),title,body,app,at:new Date().toISOString(),read:false});state.notifications=state.notifications.slice(0,60);save()}
+function renderPhoneNotifications(){const el=document.getElementById('notificationList');if(!el)return;const items=state.notifications||[];el.innerHTML=items.map(n=>'<div class="notification-item" onclick="this.style.opacity=.55;markPhoneNotification(\''+n.id+'\')"><div class="row"><b>'+esc(n.title)+'</b><span class="pill">'+esc(n.app||'系统')+'</span></div><div class="desc">'+esc(n.body)+'</div><small class="muted">'+new Date(n.at).toLocaleString()+'</small></div>').join('')||'<div class="empty">暂时没有通知</div>'}
+function markPhoneNotification(id){const n=(state.notifications||[]).find(x=>x.id===id);if(n)n.read=true;try{localStorage.setItem(KEY,JSON.stringify(state));renderPhoneNotifications()}catch(e){toast('通知状态保存失败')}}
+function clearPhoneNotifications(){state.notifications=(state.notifications||[]).filter(n=>!n.read);save();renderPhoneNotifications()}
+function openPhoneOverlay(id){if(id==='notificationPanel')renderPhoneNotifications();if(id==='recentPanel')renderRecentApps();document.getElementById(id)?.classList.add('open')}
+function closePhoneOverlay(id){document.getElementById(id)?.classList.remove('open')}
+function renderRecentApps(){const el=document.getElementById('recentApps');if(!el)return;const ids=[...new Set([...screenHistory.slice(-5).reverse(),document.querySelector('.screen.active')?.id||'home'])];const names={home:'桌面',characters:'角色中心',chat:'消息',social:'社交',games:'游戏中心',gallery:'相册',api:'API 中心',world:'世界树',lore:'世界书',memory:'记忆中心',story:'剧情工坊',settings:'设置',apps:'应用抽屉'};el.innerHTML=ids.map(id=>'<button class="recent-app" onclick="closePhoneOverlay(\'recentPanel\');nav(\''+id+'\')"><div style="font-size:26px">▣</div><b>'+esc(names[id]||id)+'</b><div class="desc">点击返回应用</div></button>').join('')}
+function bindPhoneGestures(){
+ let sy=0,sx=0;const root=document.getElementById('main');if(!root||root.dataset.gestures)return;root.dataset.gestures='1';
+ root.addEventListener('touchstart',e=>{const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});
+ root.addEventListener('touchend',e=>{const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;if(Math.abs(dy)<65||Math.abs(dy)<Math.abs(dx)*1.2)return;if(sy<42&&dy>0)openPhoneOverlay('notificationPanel');else if(sy>window.innerHeight-45&&dy<0)openPhoneOverlay('recentPanel');else if(dy<0&&(document.querySelector('.screen.active')?.id==='home'))nav('apps')},{passive:true});
+}
+function saveDesktopLayout(){
+ const layout={};
+ document.querySelectorAll('.home-icons').forEach((g,i)=>{layout[g.id||('page-'+i)]=[...g.querySelectorAll('.desktop-icon')].map(x=>x.dataset.app)});
+ localStorage.setItem('jiuwo_desktop_order_v2',JSON.stringify(layout));
+}
+function bindDesktopOrganizer(){
+ document.querySelectorAll('.desktop-icon').forEach((el,i)=>{
+  el.dataset.app=el.getAttribute('onclick')?.match(/nav\('([^']+)'/)?.[1]||String(i);
+  el.setAttribute('draggable','false');
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+ });
+}
+function bindTouchDesktopOrganizer(){
+ let timer=null,source=null,pointerId=null,startX=0,startY=0,dragging=false,lastEdge=0;
+ const pages=document.getElementById('homePages');
+ const clear=()=>{
+  clearTimeout(timer);timer=null;
+  document.querySelectorAll('.dragging,.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));
+  document.body.classList.remove('desktop-reordering');
+  source=null;pointerId=null;dragging=false;lastEdge=0;
+ };
+ document.querySelectorAll('.desktop-icon').forEach(el=>{
+  if(el.dataset.dragBound==='1')return;
+  el.dataset.dragBound='1';el.style.touchAction='none';
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('dragstart',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   clear();source=el;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   timer=setTimeout(()=>{
+    if(!source)return;
+    dragging=true;source.classList.add('dragging');document.body.classList.add('desktop-reordering');
+    if(navigator.vibrate)navigator.vibrate(25);
+   },430);
+  });
+  el.addEventListener('pointermove',e=>{
+   if(!source||e.pointerId!==pointerId)return;
+   const dist=Math.hypot(e.clientX-startX,e.clientY-startY);
+   if(!dragging&&dist>10){clearTimeout(timer);timer=null;return}
+   if(!dragging)return;
+   e.preventDefault();
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.desktop-icon');
+   document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));
+   if(target&&target!==source)target.classList.add('drop-target');
+   if(pages){
+    const r=pages.getBoundingClientRect(),edge=42;
+    let direction=e.clientX<r.left+edge?-1:e.clientX>r.right-edge?1:0;
+    if(direction&&direction!==lastEdge){
+     const current=Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth));
+     const next=Math.max(0,Math.min(2,current+direction));
+     if(next!==current){lastEdge=direction;pages.scrollTo({left:next*pages.clientWidth,behavior:'smooth'});}
+    }else if(!direction)lastEdge=0;
+   }
+  });
+  el.addEventListener('pointerup',e=>{
+   if(!source||e.pointerId!==pointerId)return;
+   clearTimeout(timer);timer=null;
+   if(dragging){
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.desktop-icon');
+    if(target&&target!==source){
+     const marker=document.createComment('desktop-icon-position');
+     source.parentNode.insertBefore(marker,source);
+     target.parentNode.insertBefore(source,target);
+     marker.parentNode.insertBefore(target,marker);
+     marker.remove();saveDesktopLayout();
+    }
+    e.preventDefault();
+   }
+   clear();
+  });
+  el.addEventListener('pointercancel',clear);
+  el.addEventListener('lostpointercapture',()=>{if(dragging)clear()});
+ });
+ document.addEventListener('pointerup',e=>{if(source&&e.pointerId===pointerId)clear()});
+ document.addEventListener('pointercancel',clear);
+}
+function restoreDesktopOrder(){
+ let layout={};try{layout=JSON.parse(localStorage.getItem('jiuwo_desktop_order_v2')||'{}')}catch(e){}
+ if(layout&&typeof layout==='object'&&!Array.isArray(layout)){
+  document.querySelectorAll('.home-icons').forEach((g,i)=>{
+   const order=layout[g.id||('page-'+i)];if(!Array.isArray(order))return;
+   const items=[...g.querySelectorAll('.desktop-icon')];
+   items.sort((a,b)=>{const ai=order.indexOf(a.dataset.app),bi=order.indexOf(b.dataset.app);return (ai<0?999:ai)-(bi<0?999:bi)});
+   items.forEach(x=>g.appendChild(x));
+  });
+  return;
+ }
+ let legacy=[];try{legacy=JSON.parse(localStorage.getItem('jiuwo_desktop_order')||'[]')}catch(e){}
+ if(Array.isArray(legacy)&&legacy.length)document.querySelectorAll('.home-icons').forEach(g=>{
+  const items=[...g.querySelectorAll('.desktop-icon')];
+  items.sort((a,b)=>legacy.indexOf(a.dataset.app)-legacy.indexOf(b.dataset.app));
+  items.forEach(x=>g.appendChild(x));
+ });
+}
+function showLockScreen(){const e=document.getElementById("lockScreen");if(!e)return;e.classList.add("open");const d=new Date();document.getElementById("lockClock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});document.getElementById("lockDate").textContent=d.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});toggleQuickPanel(false)}function hideLockScreen(){document.getElementById("lockScreen")?.classList.remove("open")}const GAME_KEY='jiuwo_games_v1';
+let gameState={type:'',board:[],turn:'X',over:false,score:0,tiles:[],memory:[],moves:0,guess:0,attempts:0};try{const savedGame=JSON.parse(localStorage.getItem('jiuwo_game_state')||'null');if(savedGame&&typeof savedGame==='object')gameState={...gameState,...savedGame}}catch(e){}
+function renderGames(){const lobby=document.getElementById('gameLobby'),stage=document.getElementById('gameStage');if(!lobby||!stage)return;lobby.innerHTML=[['⭕','井字棋','与简单 AI 对弈','ttt'],['2048','数字合成','滑动合并数字','2048'],['🧠','记忆翻牌','找出所有相同配对','memory'],['🔢','猜数字','在提示中找出答案','guess'],['🔴','四子棋','与 AI 进行连四对弈','connect4'],['⚫','黑白棋','合法落子与翻转规则','othello']].map(g=>'<button class="game-tile" onclick="startGame(\''+g[3]+'\')"><span class="game-emoji">'+g[0]+'</span><b>'+g[1]+'</b><small>'+g[2]+'</small></button>').join('');if(gameState.type)renderGameStage()}
+function startGame(type){gameState={type,board:Array(9).fill(''),turn:'X',over:false,score:0,tiles:Array(16).fill(0),memory:[],moves:0,guess:Math.floor(Math.random()*100)+1,attempts:0,connect:Array(42).fill(''),othello:Array(64).fill('')};if(type==='othello'){gameState.othello[27]='W';gameState.othello[28]='B';gameState.othello[35]='B';gameState.othello[36]='W'}if(type==='2048'){spawn2048();spawn2048()}if(type==='memory'){const a=['✿','☾','♡','♢','☀','♬','❀','✦'];gameState.memory=[...a,...a].sort(()=>Math.random()-.5).map((v,i)=>({v,open:false,done:false,i}));}renderGameStage()}
+function gameBack(){gameState.type='';renderGames()}
+function renderGameStage(){try{localStorage.setItem('jiuwo_game_state',JSON.stringify(gameState))}catch(e){}const el=document.getElementById('gameStage');if(!el||!gameState.type)return;let h='<div class="card" style="margin-top:14px"><div class="game-toolbar"><b>'+({ttt:'井字棋',2048:'2048',memory:'记忆翻牌',guess:'猜数字',connect4:'四子棋',othello:'黑白棋'}[gameState.type])+'</b><button class="btn" onclick="gameBack()">返回游戏列表</button></div>';
+if(gameState.type==='ttt'){h+='<div class="game-score">'+(gameState.over?'本局结束':gameState.turn==='X'?'你的回合':'AI 思考中')+'</div><div class="game-board ttt-board">'+gameState.board.map((v,i)=>'<button class="ttt-cell" '+(v||gameState.over?'disabled':'')+' onclick="tttMove('+i+')">'+v+'</button>').join('')+'</div><button class="btn primary" onclick="startGame(\'ttt\')">重新开始</button>'}
+if(gameState.type==='2048'){h+='<div class="game-score">分数：'+gameState.score+' · 方向键或滑动棋盘操作</div><div class="grid2048" id="board2048" ontouchstart="gameTouchStart(event)" ontouchend="gameTouchEnd(event)">'+gameState.tiles.map(v=>'<div class="tile2048 '+(v?'v'+Math.min(v,64):'')+'">'+(v||'')+'</div>').join('')+'</div><div class="game-toolbar"><button class="btn" onclick="move2048(\'left\')">←</button><button class="btn" onclick="move2048(\'up\')">↑</button><button class="btn" onclick="move2048(\'down\')">↓</button><button class="btn" onclick="move2048(\'right\')">→</button></div><button class="btn primary" onclick="startGame(\'2048\')">重新开始</button>'}
+if(gameState.type==='memory'){h+='<div class="game-score">步数：'+gameState.moves+' · 已配对：'+gameState.memory.filter(x=>x.done).length/2+'/8</div><div class="memory-board">'+gameState.memory.map(c=>'<button class="memory-card '+(c.open||c.done?'opened':'')+'" onclick="flipMemory('+c.i+')">'+(c.open||c.done?c.v:'?')+'</button>').join('')+'</div><button class="btn primary" onclick="startGame(\'memory\')">重新开始</button>'}
+if(gameState.type==='connect4'){h+='<div class="game-score">'+(gameState.over?'本局结束':gameState.turn==='R'?'你的回合':'AI 回合')+'</div><div class="game-board" style="grid-template-columns:repeat(7,1fr);background:#e9e0f1;padding:8px;border-radius:15px">'+gameState.connect.map((v,i)=>'<button class="ttt-cell" style="aspect-ratio:1;border-radius:50%;font-size:20px;background:'+(v==='R'?'#d6c8ff':v==='Y'?'#f5d88a':'#fff')+'" onclick="connectMove('+i+')" '+(v||gameState.over?'disabled':'')+'>'+(v?'●':'')+'</button>').join('')+'</div><button class="btn primary" onclick="startGame(\'connect4\')">重新开始</button>'}if(gameState.type==='othello'){h+='<div class="game-score">当前：'+(gameState.turn==='B'?'黑棋（你）':'白棋（AI）')+' · '+gameState.othello.filter(x=>x==='B').length+' : '+gameState.othello.filter(x=>x==='W').length+'</div><div class="game-board" style="grid-template-columns:repeat(8,1fr);gap:3px;background:#9fbdad;padding:5px;border-radius:12px">'+gameState.othello.map((v,i)=>'<button class="ttt-cell" style="aspect-ratio:1;border-radius:4px;font-size:14px;background:#b9d4c4;color:'+(v==='B'?'#25252a':'#fff')+'" onclick="othelloMove('+i+')">'+(v==='B'?'●':v==='W'?'○':'')+'</button>').join('')+'</div><button class="btn primary" onclick="startGame(\'othello\')">重新开始</button>'}if(gameState.type==='guess'){h+='<div class="game-score">我想好了 1–100 之间的数字。尝试次数：'+gameState.attempts+'</div><div class="api-field"><input class="field" id="guessInput" type="number" min="1" max="100" placeholder="输入数字"><button class="btn primary" onclick="submitGuess()">提交答案</button></div><div id="guessHint" class="notice">等你猜测。</div><button class="btn" onclick="startGame(\'guess\')">重新开始</button>'}
+h+='</div>';el.innerHTML=h}
+
+function connectWinner(b){for(let r=0;r<6;r++)for(let c=0;c<7;c++){let i=r*7+c,v=b[i];if(!v)continue;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let ok=true;for(let k=1;k<4;k++){let rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=6||cc<0||cc>=7||b[rr*7+cc]!==v){ok=false;break}}if(ok)return v}}return b.every(Boolean)?'draw':null}
+function connectDrop(b,col,v){for(let r=5;r>=0;r--)if(!b[r*7+col]){b[r*7+col]=v;return r*7+col}return -1}
+function connectMove(i){if(gameState.over)return;let col=i%7;if(connectDrop(gameState.connect,col,'R')<0)return;let w=connectWinner(gameState.connect);if(w){gameState.over=true;renderGameStage();return}let choices=[...Array(7).keys()].filter(c=>!gameState.connect[c]);let best=choices.find(c=>{let b=[...gameState.connect];connectDrop(b,c,'Y');return connectWinner(b)==='Y'});if(best===undefined)best=choices.find(c=>{let b=[...gameState.connect];connectDrop(b,c,'R');return connectWinner(b)==='R'});if(best===undefined)best=choices[Math.floor(Math.random()*choices.length)];if(best!==undefined)connectDrop(gameState.connect,best,'Y');if(connectWinner(gameState.connect))gameState.over=true;renderGameStage()}
+const OTHELLO_DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+function othelloFlips(board,i,color){if(board[i])return[];let flips=[],r=Math.floor(i/8),c=i%8;for(const [dr,dc] of OTHELLO_DIRS){let rr=r+dr,cc=c+dc,line=[];while(rr>=0&&rr<8&&cc>=0&&cc<8&&board[rr*8+cc]&&board[rr*8+cc]!==color){line.push(rr*8+cc);rr+=dr;cc+=dc}if(line.length&&rr>=0&&rr<8&&cc>=0&&cc<8&&board[rr*8+cc]===color)flips.push(...line)}return flips}
+function othelloLegal(board,color){return board.map((v,i)=>v?null:(othelloFlips(board,i,color).length?i:null)).filter(x=>x!==null)}
+function othelloPlace(board,i,color){let f=othelloFlips(board,i,color);if(!f.length)return false;board[i]=color;f.forEach(x=>board[x]=color);return true}
+function othelloMove(i){if(gameState.over||!othelloPlace(gameState.othello,i,'B'))return;let moves=othelloLegal(gameState.othello,'W');if(moves.length){let ranked=moves.map(i=>({i,n:othelloFlips(gameState.othello,i,'W').length,corner:[0,7,56,63].includes(i)})).sort((a,b)=>Number(b.corner)-Number(a.corner)||b.n-a.n);othelloPlace(gameState.othello,ranked[0].i,'W')}if(!othelloLegal(gameState.othello,'B').length&&!othelloLegal(gameState.othello,'W').length)gameState.over=true;renderGameStage()}
+function tttWinner(b){for(const [a,c,d] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[a]&&b[a]===b[c]&&b[c]===b[d])return b[a];return b.every(Boolean)?'draw':null}
+function tttMove(i){if(gameState.over||gameState.board[i])return;gameState.board[i]='X';let w=tttWinner(gameState.board);if(w){gameState.over=true;renderGameStage();return}const empty=gameState.board.map((v,j)=>v?null:j).filter(x=>x!==null);let move=empty.find(j=>{let b=[...gameState.board];b[j]='O';return tttWinner(b)==='O'});if(move===undefined)move=empty.find(j=>{let b=[...gameState.board];b[j]='X';return tttWinner(b)==='X'});if(move===undefined)move=empty.includes(4)?4:empty[Math.floor(Math.random()*empty.length)];if(move!==undefined)gameState.board[move]='O';if(tttWinner(gameState.board))gameState.over=true;renderGameStage()}
+function spawn2048(){let a=gameState.tiles.map((v,i)=>v?null:i).filter(x=>x!==null);if(a.length)gameState.tiles[a[Math.floor(Math.random()*a.length)]]=Math.random()<.9?2:4}
+function move2048(dir){let old=gameState.tiles.join(','),b=[...gameState.tiles];for(let n=0;n<4;n++){let ids=dir==='left'?[n*4,n*4+1,n*4+2,n*4+3]:dir==='right'?[n*4+3,n*4+2,n*4+1,n*4]:dir==='up'?[n,n+4,n+8,n+12]:[n+12,n+8,n+4,n];let a=ids.map(i=>b[i]).filter(Boolean),out=[];for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){out.push(a[i]*2);gameState.score+=a[i]*2;i++}else out.push(a[i])}while(out.length<4)out.push(0);ids.forEach((id,i)=>b[id]=out[i])}gameState.tiles=b;if(old!==b.join(',')){spawn2048();renderGameStage()}}
+let gameTouch=null;function gameTouchStart(e){gameTouch={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY}}function gameTouchEnd(e){if(!gameTouch)return;let dx=e.changedTouches[0].clientX-gameTouch.x,dy=e.changedTouches[0].clientY-gameTouch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>25)move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));gameTouch=null}
+function flipMemory(i){let c=gameState.memory[i];if(!c||c.open||c.done||gameState.memory.filter(x=>x.open&&!x.done).length>=2)return;c.open=true;let a=gameState.memory.filter(x=>x.open&&!x.done);if(a.length===2){gameState.moves++;if(a[0].v===a[1].v){a.forEach(x=>x.done=true)}else setTimeout(()=>{a.forEach(x=>x.open=false);renderGameStage()},650)}renderGameStage()}
+function submitGuess(){let v=Number(document.getElementById('guessInput').value);if(!Number.isInteger(v)||v<1||v>100)return toast('请输入 1 到 100 的整数');gameState.attempts++;let t=v===gameState.guess?'猜中了！':v<gameState.guess?'太小了，再大一点。':'太大了，再小一点。';document.getElementById('guessHint').textContent=t}
+function toggleQuickPanel(open){document.getElementById('quickPanel')?.classList.toggle('open',open)}
+function systemToggle(key){
+ if(!['dnd','night'].includes(key))return;
+ const k='jiuwo_system_'+key,next=localStorage.getItem(k)!=='1';
+ localStorage.setItem(k,next?'1':'0');applySystemToggles();
+ toast((key==='dnd'?'勿扰模式':'夜间模式')+(next?'已开启':'已关闭'));
+}
+function applySystemToggles(){
+ const dnd=localStorage.getItem('jiuwo_system_dnd')==='1',night=localStorage.getItem('jiuwo_system_night')==='1';
+ document.querySelectorAll('[data-system-toggle]').forEach(b=>{const on=b.dataset.systemToggle==='dnd'?dnd:night;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+ document.body.classList.toggle('jiuwo-night-mode',night);
+}
+
+const MARKET_PRODUCTS=[
+{id:'earbuds',cat:'数码',name:'轻羽无线蓝牙耳机',price:125,icon:'🎧',desc:'轻量入耳式设计，支持触控操作，适合日常通勤。'},
+{id:'lamp',cat:'家居',name:'暖光桌面氛围灯',price:89,icon:'🛋️',desc:'柔和暖光，三档亮度，适合床头与书桌。'},
+{id:'bag',cat:'服饰',name:'简约通勤帆布包',price:59,icon:'👜',desc:'日常容量，内部分层，简洁百搭。'},
+{id:'reader',cat:'数码',name:'便携电子阅读器',price:399,icon:'📖',desc:'轻薄机身与护眼阅读体验的虚拟商品示例。'},
+{id:'vase',cat:'收藏',name:'手作釉面陶瓷摆件',price:168,icon:'🏺',desc:'釉色自然，适合桌面与书架陈列。'},
+{id:'organizer',cat:'家居',name:'模块化桌面收纳架',price:45,icon:'🪴',desc:'小巧分区设计，整理文具与日常小物。'},
+{id:'shirt',cat:'服饰',name:'宽松棉质基础衬衫',price:139,icon:'👔',desc:'简洁剪裁，适合日常叠穿。'},
+{id:'headphone',cat:'数码',name:'轻音头戴式耳机',price:229,icon:'🎶',desc:'包耳式耳罩，适合居家聆听。'}
+];
+function walletBalance(){const n=Number(localStorage.getItem('jiuwo_wallet_balance')||0);return Number.isFinite(n)&&n>=0?n:0}
+function walletLedger(){try{const x=JSON.parse(localStorage.getItem('jiuwo_wallet_ledger')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function walletRecord(type,title,amount,detail=''){const rows=walletLedger();rows.unshift({id:uid(),type,title,amount:Number(amount),detail,createdAt:new Date().toISOString()});localStorage.setItem('jiuwo_wallet_ledger',JSON.stringify(rows.slice(0,300)))}
+function walletSetBalance(next,title,detail=''){const old=walletBalance(),delta=Number((next-old).toFixed(2));if(!Number.isFinite(next)||next<0)throw Error('余额数值无效');localStorage.setItem('jiuwo_wallet_balance',String(Number(next.toFixed(2))));if(delta!==0)walletRecord(delta>0?'in':'out',title,Math.abs(delta),detail)}
+function renderWallet(){const e=document.getElementById('walletBalance');if(e)e.textContent='¥'+walletBalance().toFixed(2);const rows=walletLedger(),list=document.getElementById('walletLedger'),count=document.getElementById('walletLedgerCount');if(count)count.textContent=rows.length+' 笔';if(list)list.innerHTML=rows.map(r=>'<div class="ledger-row"><div class="grow"><b>'+esc(r.title||'账户变动')+'</b><small>'+esc(r.detail||'')+' · '+new Date(r.createdAt||Date.now()).toLocaleString()+'</small></div><span class="ledger-amount '+(r.type==='in'?'in':'out')+'">'+(r.type==='in'?'+':'−')+'¥'+Number(r.amount||0).toFixed(2)+'</span></div>').join('')||'<div class="empty">还没有交易记录。模拟充值、购物结算后会显示在这里。</div>'}
+function editWallet(){const raw=prompt('输入模拟充值金额（元）','500');if(raw===null)return;const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>1000000)return toast('请输入大于 0 且不超过 1000000 的金额');walletSetBalance(walletBalance()+amount,'模拟充值','手动增加模拟余额');renderWallet();toast('模拟充值成功')}
+let marketCart={};try{marketCart=JSON.parse(localStorage.getItem('jiuwo_market_cart')||'{}')||{}}catch(e){marketCart={}}
+function cartTotalValue(){return Object.entries(marketCart).reduce((sum,[id,q])=>sum+(MARKET_PRODUCTS.find(p=>p.id===id)?.price||0)*q,0)}
+function renderMarket(){const el=document.getElementById('marketGrid');if(!el)return;const q=(document.getElementById('marketSearch')?.value||'').trim().toLowerCase();const items=MARKET_PRODUCTS.filter(p=>(marketCategory==='全部'||p.cat===marketCategory)&&(!q||(p.name+p.cat+p.desc).toLowerCase().includes(q)));el.innerHTML=items.map(p=>'<article class="market-product"><div class="product-art">'+p.icon+'</div><div class="product-meta"><small>'+p.cat+'</small><b>'+p.name+'</b><strong>¥'+p.price.toFixed(2)+'</strong><span class="desc">'+p.desc+'</span><div class="product-actions"><button class="btn" onclick="showProduct(\''+p.id+'\')">详情</button><button class="btn primary" onclick="addCart(\''+p.id+'\')">加入购物车</button></div></div></article>').join('')||'<div class="empty">没有找到相关商品。</div>';const count=Object.values(marketCart).reduce((a,b)=>a+b,0),badge=document.getElementById('cartCount');if(badge)badge.textContent=count;renderCart()}
+function showProduct(id){const p=MARKET_PRODUCTS.find(x=>x.id===id);if(!p)return;toast(p.name+'\n'+p.desc+'\n价格：¥'+p.price.toFixed(2))}
+function addCart(id){if(!MARKET_PRODUCTS.some(p=>p.id===id))return;marketCart[id]=(marketCart[id]||0)+1;localStorage.setItem('jiuwo_market_cart',JSON.stringify(marketCart));renderMarket();toast('已加入购物车')}
+function toggleCart(force){const panel=document.getElementById('marketCartPanel');if(!panel)return;const show=force===undefined?panel.classList.contains('hide'):!!force;panel.classList.toggle('hide',!show);if(show)panel.scrollIntoView({behavior:'smooth',block:'nearest'});renderCart()}
+function renderCart(){const box=document.getElementById('marketCartItems');if(!box)return;const rows=Object.entries(marketCart).filter(([id,q])=>q>0&&MARKET_PRODUCTS.some(p=>p.id===id));box.innerHTML=rows.map(([id,q])=>{const p=MARKET_PRODUCTS.find(x=>x.id===id);return '<div class="cart-line"><span>'+p.icon+'</span><div class="grow"><b>'+p.name+'</b><small>¥'+p.price.toFixed(2)+' / 件</small></div><div class="cart-qty"><button onclick="changeCart(\''+id+'\',-1)">−</button><b>'+q+'</b><button onclick="changeCart(\''+id+'\',1)">＋</button></div></div>'}).join('')||'<div class="empty">购物车还是空的，先挑选几件喜欢的商品。</div>';const total=document.getElementById('cartTotal');if(total)total.textContent='¥'+cartTotalValue().toFixed(2)}
+function changeCart(id,delta){const n=(marketCart[id]||0)+delta;if(n<=0)delete marketCart[id];else marketCart[id]=n;localStorage.setItem('jiuwo_market_cart',JSON.stringify(marketCart));renderMarket()}
+function checkoutCart(){
+ const entries=Object.entries(marketCart).filter(([id,q])=>Number.isInteger(q)&&q>0&&MARKET_PRODUCTS.some(p=>p.id===id));
+ if(!entries.length)return toast('购物车还是空的');
+ const total=entries.reduce((sum,[id,q])=>sum+MARKET_PRODUCTS.find(p=>p.id===id).price*q,0);
+ if(!Number.isFinite(total)||total<=0)return toast('订单金额无效，未扣款。');
+ if(walletBalance()<total)return toast('余额不足。当前余额 ¥'+walletBalance().toFixed(2)+'，本次需支付 ¥'+total.toFixed(2)+'。请先到钱包进行模拟充值。');
+ const lines=entries.map(([id,q])=>{const p=MARKET_PRODUCTS.find(x=>x.id===id);return {id,name:p.name,price:p.price,quantity:q}});
+ const order={id:'JW'+Date.now().toString().slice(-10),items:lines,total,createdAt:new Date().toISOString(),status:'已完成（模拟）'};
+ const keys=[KEY,'jiuwo_wallet_balance','jiuwo_wallet_ledger','jiuwo_market_orders','jiuwo_market_cart'];
+ const before=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+ try{
+  const orders=(()=>{try{const x=JSON.parse(localStorage.getItem('jiuwo_market_orders')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+  orders.unshift(order);
+  walletSetBalance(Number((walletBalance()-total).toFixed(2)),'商城消费','订单 '+order.id);
+  localStorage.setItem('jiuwo_market_orders',JSON.stringify(orders.slice(0,100)));
+  localStorage.removeItem('jiuwo_market_cart');marketCart={};
+  renderMarket();renderWallet();toggleCart(false);
+  toast('下单成功：'+order.id+'\n已从模拟钱包扣除 ¥'+total.toFixed(2));
+ }catch(err){
+  for(const key of keys){try{const value=before[key];if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(_){}}
+  try{marketCart=JSON.parse(before.jiuwo_market_cart||'{}')}catch(_){marketCart={}}
+  renderMarket();renderWallet();toast('结算失败，已回滚本次订单和扣款。请检查设备存储空间。');
+ }
+}
+
+let calcExpression='';
+function initCalculator(){const grid=document.getElementById('calcKeys');if(!grid||grid.dataset.ready)return;grid.dataset.ready='1';['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','⌫','＋','C','(',')','='].forEach(k=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=k;b.addEventListener('click',()=>calcPress(k));grid.appendChild(b)})}
+function evaluateCalcExpression(input){
+ let i=0;const skip=()=>{while(input[i]===' ')i++};
+ function atom(){skip();if(input[i]==='+'||input[i]==='-'){const sign=input[i++];const v=atom();return sign==='-'?-v:v}if(input[i]==='('){i++;const v=expr();skip();if(input[i++]!==')')throw Error('括号不匹配');return v}const m=input.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error('数字格式错误');i+=m[0].length;return Number(m[0])}
+ function term(){let v=atom();while(true){skip();const op=input[i];if(op!=='*'&&op!=='/')break;i++;const n=atom();if(op==='/'&&n===0)throw Error('不能除以零');v=op==='*'?v*n:v/n}return v}
+ function expr(){let v=term();while(true){skip();const op=input[i];if(op!=='+'&&op!=='-')break;i++;const n=term();v=op==='+'?v+n:v-n}return v}
+ const result=expr();skip();if(i!==input.length||!Number.isFinite(result))throw Error('表达式无效');return result;
+}
+function calcPress(k){const out=document.getElementById('calcDisplay');if(!out)return;if(k==='C'){calcExpression='';out.value='0';return}if(k==='⌫'){calcExpression=calcExpression.slice(0,-1);out.value=calcExpression||'0';return}if(k==='='){if(!calcExpression)return;try{const n=evaluateCalcExpression(calcExpression);calcExpression=String(Number(n.toFixed(8)));out.value=calcExpression}catch(e){out.value=e.message||'计算错误';calcExpression=''}return}const map={'÷':'/','×':'*','−':'-','＋':'+'};calcExpression+=(map[k]||k);out.value=calcExpression}
+let musicFiles=[],musicUrls=[],musicDbPromise=null;
+function openMusicDb(){
+ if(!('indexedDB' in window))return Promise.reject(Error('此浏览器不支持本地音乐库'));
+ if(musicDbPromise)return musicDbPromise;
+ musicDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('jiuwo-media-library',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('music'))db.createObjectStore('music',{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('音乐库打开失败'))});
+ return musicDbPromise;
+}
+async function initMusicLibrary(){
+ const el=document.getElementById('musicList');if(el)el.textContent='正在读取本地音乐库…';
+ try{const db=await openMusicDb();const rows=await new Promise((resolve,reject)=>{const tx=db.transaction('music','readonly'),req=tx.objectStore('music').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});musicFiles.forEach((_,i)=>URL.revokeObjectURL(musicUrls[i]));musicFiles=rows;musicUrls=rows.map(x=>URL.createObjectURL(x.file));renderMusicList()}
+ catch(err){if(el)el.textContent='本地音乐库不可用：'+(err.message||'读取失败');}
+}
+function renderMusicList(){const el=document.getElementById('musicList');if(!el)return;el.innerHTML=musicFiles.map((f,i)=>'<div class="music-track"><button class="music-play" type="button" onclick="playMusic('+i+')">'+(i+1)+'. '+esc(f.name)+'</button><button class="music-remove" type="button" aria-label="删除 '+esc(f.name)+'" onclick="removeMusic('+i+')">删除</button></div>').join('')||'还没有添加歌曲。'}
+async function loadMusicFiles(e){
+ const files=[...(e.target.files||[])].filter(f=>f.type.startsWith('audio/'));e.target.value='';if(!files.length)return;
+ try{const db=await openMusicDb();for(const file of files){if(file.size>80*1024*1024){toast(file.name+' 超过80MB，已跳过');continue}const row={name:file.name,type:file.type,size:file.size,addedAt:new Date().toISOString(),file};await new Promise((resolve,reject)=>{const tx=db.transaction('music','readwrite');tx.objectStore('music').add(row);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('写入失败'));tx.onabort=()=>reject(tx.error||Error('写入中断'))})}await initMusicLibrary();toast('音乐已保存到本机音乐库')}
+ catch(err){toast('音乐保存失败：'+(err.message||'设备存储不可用'))}
+}
+async function removeMusic(i){
+ const row=musicFiles[i];if(!row)return;
+ try{const db=await openMusicDb();await new Promise((resolve,reject)=>{const tx=db.transaction('music','readwrite');tx.objectStore('music').delete(row.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(document.getElementById('musicAudio')?.src===musicUrls[i])document.getElementById('musicAudio').pause();URL.revokeObjectURL(musicUrls[i]);musicFiles.splice(i,1);musicUrls.splice(i,1);renderMusicList()}
+ catch(err){toast('删除失败：'+(err.message||'本地存储不可用'))}
+}
+function playMusic(i){const audio=document.getElementById('musicAudio');if(!audio||!musicFiles[i])return;audio.src=musicUrls[i];audio.play().catch(()=>toast('请点击播放器上的播放按钮'))}
+function captureToGallery(e){const file=e.target.files&&e.target.files[0];if(!file)return;const preview=document.getElementById('cameraPreview');if(preview){const url=URL.createObjectURL(file);preview.innerHTML='<img src="'+url+'" alt="相机照片预览" style="width:100%;max-height:320px;object-fit:contain;border-radius:14px"><p class="desc">'+esc(file.name)+'</p>'}addPhotos(e)}
+async function loadWeather(){const box=document.getElementById('weatherResult'),updated=document.getElementById('weatherUpdated');if(!box)return;if(!navigator.geolocation){box.textContent='浏览器不支持定位';return}box.textContent='正在获取天气…';navigator.geolocation.getCurrentPosition(async pos=>{try{const lat=pos.coords.latitude,lon=pos.coords.longitude;const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto');if(!response.ok)throw Error('天气服务暂时不可用');const data=await response.json(),c=data.current;const labels={0:'晴朗',1:'大致晴朗',2:'局部多云',3:'阴天',45:'有雾',48:'雾凇',51:'毛毛雨',53:'小雨',55:'较强毛毛雨',61:'小雨',63:'中雨',65:'大雨',71:'小雪',73:'中雪',75:'大雪',80:'阵雨',81:'较强阵雨',82:'强阵雨',95:'雷暴'};box.innerHTML='<div class="weather-temp">'+Math.round(c.temperature_2m)+'°</div><b>'+(labels[c.weather_code]||'天气状况')+'</b><p class="desc">体感 '+Math.round(c.apparent_temperature)+'° · 湿度 '+c.relative_humidity_2m+'% · 风速 '+c.wind_speed_10m+' km/h</p>';if(updated)updated.textContent='更新于 '+new Date(c.time).toLocaleString()}catch(err){box.textContent=err.message||'天气获取失败'}},()=>{box.textContent='定位权限未开启，请在浏览器设置中允许定位。'},{timeout:10000,maximumAge:600000})}
+</script></body></html>

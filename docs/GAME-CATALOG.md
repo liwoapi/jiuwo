@@ -15,3 +15,9 @@ The game center now exposes 30 distinct entries. Local games and pass-the-device
 - Local multiplayer means players share one device; it does not mean cross-device play.
 - The online tic-tac-toe room uses Supabase Realtime broadcast/presence. Until authenticated room membership and server-side move validation are implemented and tested, treat it as experimental and do not use it for sensitive/private games.
 - Mahjong is explicitly a practice implementation; it does not yet include every regional rule, meld, scoring/fan calculation or full table flow.
+
+
+## Recent gameplay corrections
+- UNO now follows the two-player draw decision: if the drawn card is playable, the player may play that exact card or pass; if it is not playable, the turn advances. +2, +4, skip and reverse correctly skip the opposing turn in this two-player implementation.
+- 斗地主 AI now generates single/pair/triple, triple-with-single/pair, bomb/rocket, straights, consecutive pairs and four-with-two candidates.
+- Character growth, memory-pair timeout, Connect Four draw, tic-tac-toe terminal states and 2048 no-move terminal state have dedicated regression checks.

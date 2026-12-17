@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v75')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v76')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -90,6 +90,7 @@ const checks = [
   ['every application subpage receives three stable photo slots', app.includes('return body+pagePhotoSlots(app,sub)') && app.includes("function pagePhotoSlots(app,sub){let pageKey=encodeURIComponent(app+'_'+(sub||'main'))") && app.includes("map(i=>'<div class=\"photo-slot page-photo\"")],
   ['search, drawer, control center and lock screen each expose three photo slots', app.includes("pagePhotoSlots('search','main')") && app.includes("pagePhotoSlots('drawer','main')") && app.includes("pagePhotoSlots('system','panel')") && app.includes("pagePhotoSlots('lock','screen')")],
   ['keyboard focus is visibly indicated on photo slots', css.includes('.photo-slot:focus-visible{outline:3px solid var(--lav);outline-offset:3px}')],
+  ['photo slot removal controls have accessible labels', app.includes('data-remove-photo=') && app.includes('aria-label="删除照片"')]
   ['snapshot restore filters malformed records, cart quantities and stale music references', app.includes("s.cart=s.cart.filter(x=>typeof x.id==='string'") && app.includes("musicQueue','musicFavorites','musicRecent") && app.includes("s.installedApps=[...new Set(s.installedApps.filter") && app.includes("s.desktopPages=Array.isArray(s.desktopPages)?s.desktopPages.filter(Array.isArray).map(page=>page.filter")]
 ];
 let failed = false;

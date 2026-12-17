@@ -283,6 +283,10 @@ if (await page.locator('#storyCanvas svg > path').count() !== 1) throw new Error
 await page.locator('.story-node').nth(1).locator('[data-action="story-link-add"]').click();
 await page.locator('#storyLinkLabel').fill('回到起点');
 await page.locator('[data-action="story-link-save"]').click();
+await page.waitForFunction(() => {
+  const saved = JSON.parse(localStorage.getItem('jiuwo_v2_data') || '{}').stories?.find(story => story.title === '剧情工坊验收');
+  return saved?.links?.length === 2;
+});
 await page.waitForFunction(() => document.querySelectorAll('#storyCanvas svg > path').length === 2);
 await page.locator('[data-action="story-run"]').click();
 await page.locator('[data-action="story-choice"]').click();

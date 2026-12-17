@@ -24,7 +24,7 @@ await page.route('https://esm.sh/**', route => route.fulfill({
         },
         from(){return Object.create(builder)},
         storage:{from(){return {upload:async()=>({error:null}),list:async()=>({data:[],error:null}),download:async()=>({data:new Blob(),error:null})}}},
-        channel(){let sync=null,tracked=null;return {on(event,filter,cb){if(event==='presence'&&filter?.event==='sync')sync=cb;return this},subscribe(cb){Promise.resolve().then(()=>cb('SUBSCRIBED'));return this},async track(p){tracked=p;if(sync)sync();return 'ok'},presenceState(){return tracked?{[tracked.id]:[tracked]}:{}},async send(){return 'ok'}}},
+        channel(){let sync=null,tracked=null;return {on(event,filter,cb){if(event==='presence'&&filter?.event==='sync')sync=cb;return this},subscribe(cb){Promise.resolve().then(()=>cb('SUBSCRIBED'));return this},async track(p){tracked=p;if(sync)sync();return 'ok'},presenceState(){return tracked?{[tracked.id]:[tracked],guest:[{id:'mock-guest',name:'远端玩家',host:false}]}:{}},async send(){return 'ok'}}},
         removeChannel(){}
       };
     }
@@ -105,6 +105,12 @@ await page.locator('[data-action="online-game-create"]').click();
 await page.waitForSelector('.online-room-head');
 const roomCodeText = await page.locator('.online-room-head b').innerText();
 if (!/房间 [A-Z0-9]{8}/.test(roomCodeText)) throw new Error('Online game room did not generate an invite code');
+if (await page.locator('.online-tic-grid button:enabled').count() !== 9) throw new Error('Online game did not start after second player presence');
+await page.locator('.online-tic-grid button').nth(0).click();
+if ((await page.locator('.online-tic-grid').innerText()).trim().charAt(0) !== 'X') throw new Error('Online Tic Tac Toe move was not applied');
+await page.locator('[data-action="online-game-reset"]').click();
+if ((await page.locator('.online-tic-grid').innerText()).trim() !== '') throw new Error('Online game reset failed');
+
 await page.locator('[data-action="online-game-leave"]').click();
 
 await page.locator('[data-action="start-game"][data-id="connect"]').click();

@@ -105,6 +105,15 @@ if (await page.locator('#gameStage .mahjong-tile').count() !== 13) throw new Err
 await page.locator('[data-action="mahjong-draw"]').click();
 if (await page.locator('#gameStage .mahjong-tile').count() !== 14) throw new Error('Mahjong draw should add a tile');
 await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="turtle"]').click();
+await page.locator('#turtleQuestion').fill('是不是通过电梯镜面反射观察身后的人？');
+await page.locator('[data-action="turtle-ask"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('是')) throw new Error('Turtle soup yes answer failed');
+await page.locator('#turtleQuestion').fill('他是不是幽灵？');
+await page.locator('[data-action="turtle-ask"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('不是')) throw new Error('Turtle soup no answer failed');
+
+await page.locator('[data-action="game-exit"]').click();
 await page.locator('[data-action="start-game"][data-id="undercover"]').click();
 await page.locator('#partyNames').fill('甲,乙,丙,丁');
 await page.locator('#undercoverCount').selectOption('1');

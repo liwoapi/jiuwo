@@ -226,6 +226,8 @@ if (await page.locator('#languageTarget').inputValue() !== 'yue') throw new Erro
 await page.locator('[data-action="settings-section"][data-id="desktop"]').click();
 await page.locator('#gridCols').selectOption('5');
 await page.locator('[data-action="desktop-size-save"]').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
 await page.locator('[data-action="settings-section"][data-id="desktop"]').click();
 if (await page.locator('#gridCols').inputValue() !== '5') throw new Error('Desktop grid density did not persist in settings');
 await page.locator('[data-action="settings-section"][data-id="api"]').click();

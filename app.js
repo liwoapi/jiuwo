@@ -315,6 +315,33 @@ function prepareCompanionGame(room){
   order.slice(0,evilCount).forEach((i,n)=>roles[i]=n===0?'刺客':'莫德雷德阵营');
   players.forEach((p,i)=>{let secret='你的秘密阵营身份：'+roles[i]+'。忠臣需要完成任务，邪恶阵营需要暗中破坏任务。隐藏身份，不得公开泄露队友或阵营信息。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
 
+ }else if(room.game==='谍战潜伏'&&players.length>=3){
+  const infiltrator=Math.floor(Math.random()*players.length),objectives=shuffle([
+   '通过提问核实一条公开情报的来源。',
+   '指出一处需要二次确认的情报矛盾。',
+   '促成两名玩家交换各自掌握的公开线索。',
+   '提出一个不暴露身份的反侦察方案。',
+   '整理目前已确认与未确认的情报边界。'
+  ]);
+  players.forEach((p,i)=>{
+   const secret=i===infiltrator
+    ?'你的秘密身份：潜伏者。目标是在讨论中维持可信身份，谨慎引导一次错误判断，但不得捏造已经公开确认的事实。'
+    :'你的秘密身份：情报员。秘密目标：'+objectives[(i+(infiltrator+1))%objectives.length];
+   const info=secret+' 你只能使用自己获知的信息。不得直接在公共消息中展示这段身份提示。';
+   if(p.roleIndex===null)room.hostPrivateInfo=info;else room.privateInfo[p.roleIndex]=info;
+  });
+ }else if(room.game==='宫廷权谋'&&players.length>=2){
+  const ambitions=shuffle([
+   '秘密目标：争取至少一位角色公开支持你的奏议。',
+   '秘密目标：在不公开结盟的情况下，促成两方达成妥协。',
+   '秘密目标：找出一项政策的潜在代价并提出替代方案。',
+   '秘密目标：保住自身势力，同时避免公开树敌。',
+   '秘密目标：推动一项能改变当前朝局的议案进入表决。'
+  ]);
+  players.forEach((p,i)=>{
+   const info='你的秘密政治目标：'+ambitions[i%ambitions.length]+' 目标只供你本人参考，不得直接公开任务文本。';
+   if(p.roleIndex===null)room.hostPrivateInfo=info;else room.privateInfo[p.roleIndex]=info;
+  });
  }else if(room.game==='间谍任务'&&players.length>=2){
   const spyIndex=Math.floor(Math.random()*players.length),missions=[
    '在本轮讨论中提出一个具体问题，帮助团队确认关键事实。',

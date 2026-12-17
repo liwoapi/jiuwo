@@ -57,7 +57,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v68')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v69')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -80,7 +80,8 @@ const checks = [
   ['cloud backup marks unsupported photos as local-only and excludes them from payload', app.includes("if(id.startsWith('photo_'))") && app.includes("['files','music','recordings','videos','photos']")],
   ['same-account cloud restore preserves local-only photo media and photo records', app.includes("localOnly.photos.map(x=>'photo_'+x.key)") && app.includes('mergeLocalOnlyPhotos(nextState,localOnly.photos)')],
   ['same-account cloud restore detects photos omitted by older backup manifests', app.includes('function collectLocalOnlyPhotos') && app.includes('collectLocalOnlyPhotos(state.photos,localRecords,payload.media)')],
-  ['local backup import validates media ids, base64 data and declared sizes', app.includes('function validateBackupMediaEntry') && app.includes('备份媒体大小与清单不一致：') && app.includes('dataUrlBlob(m.data,m.type)')]
+  ['local backup import validates media ids, base64 data and declared sizes', app.includes('function validateBackupMediaEntry') && app.includes('备份媒体大小与清单不一致：') && app.includes('dataUrlBlob(m.data,m.type)')],
+  ['gallery and video renderers expose missing media and IndexedDB failures', app.includes('function appendMediaErrorCard') && app.includes('照片读取失败') && app.includes('视频读取失败') && app.includes('照片文件缺失') && app.includes('视频文件缺失')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

@@ -410,6 +410,7 @@ let memoryApprovalBehaviorWorks=false;try{
 }catch{}
 checks.push(['memory candidate approval behavior validates destination, rejects empty content, bounds fields, normalizes confidence/provenance and requires a second confirmation for duplicates',memoryApprovalBehaviorWorks]);
 
+checks.push(['group memory retrieval is role-scoped and cross-role facts require an explicit source-graph-bound reference',app.includes('let role=state.roles[p.index]')&&app.includes("memories:role.moduleEnabled?.memories===false?[]:(role.memories||[])")&&app.includes('function worldTreeResolveReferences(role,contextType,now,sourceNodes,sourceGraphId)')&&app.includes('role.worldReferences')&&app.includes('ref.userConfirmed===true')&&app.includes('ref.sourceGraphId===sourceGraphId')]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

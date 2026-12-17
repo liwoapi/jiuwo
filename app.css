@@ -102,3 +102,5 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .browser-search{margin:8px 0}
 
 .gallery-album-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.gallery-album-tabs button{font-size:11px;padding:8px 11px}.gallery-album-label{font-size:10px;color:var(--muted);margin:0 6px}
+
+.music-playback-options{display:flex;gap:8px;margin:10px 0}.music-playback-options button{flex:1;font-size:11px}

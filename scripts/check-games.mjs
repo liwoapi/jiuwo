@@ -31,4 +31,9 @@ assert.ok(source.includes("g.turn=0;g.status='你获得额外回合'") || source
 assert.ok(source.includes('function ddzAiCandidates(hand)'), 'landlord AI candidate generator must exist');
 assert.ok(source.includes('let seq=ranks.slice(start,end);if(seq.every(rank=>(map[rank]?.length||0)>=1))'), 'landlord AI must generate straights');
 assert.ok(source.includes('if((n===6||n===8)&&nums.some(x=>x.count===4)'), 'landlord must classify four-with-two variants');
+assert.ok(source.includes("case 'life-action':{let g=partyState();g.level??=1;g.xp??=0"), 'character growth must initialize without resetting saved progress');
+assert.ok(source.includes('while(g.xp>=g.level*100)'), 'character growth must support multiple level-ups');
+assert.ok(source.includes("g.you>=3||g.cpu>=3"), 'rock-paper-scissors must end at three wins');
+assert.ok(source.includes('g.timerToken===token'), 'reaction timer must reject stale callbacks');
+assert.ok(source.includes("t.prompt=['春风拂过湖面"), 'typing challenge reset must choose a fresh prompt');
 console.log('Game catalog and core rule checks passed: ' + entries.length + ' unique games.');

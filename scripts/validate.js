@@ -173,11 +173,3 @@ for (const [name, ok] of checks) {
   if (!ok) failed = true;
 }
 if (failed) process.exit(1);
-,'toast','save','render','requestGameModel','ensureGameEngine',app.slice(voteStart,voteEnd)+';return submitMiniGameVote'),submit=runner({gameRooms:[room],roles:[{name:'角色甲',desc:'冷静'}]},{},{},active,id=>fields[id],m=>notices.push(m),()=>{},()=>{},()=>{throw new Error('unexpected model request')});submit('vote-test');const selfVoteRejected=(!room.votes||room.votes.length===0)&&notices.includes('不能给自己投票');fields.miniGameVoteTarget.value='role:0';submit('vote-test');votingBehaviorWorks=selfVoteRejected&&room.votes.length===1&&room.votes[0].target==='role:0'&&room.votes[0].round===1&&room.abstentions.length===1&&room.abstentions[0].roleIndex===0&&room.voteResult.winnerIds[0]==='role:0'&&!active.has('vote-test')}catch{}checks.push(['companion voting dynamically rejects self-votes, records valid ballots, and reports unconfigured AI abstentions',votingBehaviorWorks]);
-const finishStart=app.indexOf('function finishMiniGame(id){'),finishEnd=app.indexOf('function miniGameRoom(id)',finishStart);let settlementWorks=false;try{const room={id:'finish-test',status:'active',round:4,roleIndices:[0,1],messages:[],scores:{team:12,user:3,'role:0':8,'role:1':8},scoreLog:[{playerId:'role:0',delta:8,reason:'完成任务',round:4,at:1}]},opened=[],sandbox={state:{gameRooms:[room],roles:[{name:'甲'},{name:'乙'}]},save:()=>{},open:(...args)=>opened.push(args)};const finish=new Function('state','save','open',app.slice(finishStart,finishEnd)+';return finishMiniGame')(sandbox.state,sandbox.save,sandbox.open);finish('finish-test');settlementWorks=room.status==='finished'&&room.finalResult.topScore===8&&JSON.stringify(room.finalResult.winners)==='["甲","乙"]'&&room.finalResult.teamScore===12&&room.finalResult.rounds===4&&room.finalResult.scoreEntries===1&&opened.length===1&&room.messages.at(-1).text.includes('全队累计：12 分')}catch{}checks.push(['game settlement dynamically records tied winners, team total, round count, and final room state',settlementWorks]);
-let failed = false;
-for (const [name, ok] of checks) {
-  process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');
-  if (!ok) failed = true;
-}
-if (failed) process.exit(1);

@@ -64,3 +64,7 @@ body.embedded-phone .modal-layer{z-index:50}
 .split-screen-panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .split-screen-pane{border-bottom:0;border-right:3px solid var(--line)}
 }
+
+.notification-categories{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.notification-categories button{font-size:11px;padding:7px 10px}
+button.system-notice{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}

@@ -105,64 +105,39 @@ function testLocalBackupMediaValidation() {
 
 function testMediaObjectUrlRelease() {
   const at = app.indexOf('function releaseMediaObjectUrls(');
-  const end = app.indexOf('\nasync function setPhotoSlot(', at);
-  const source = app.slice(at, end);
+  const end = app.indexOf('\\nasync function setPhotoSlot(', at);
   assert.ok(at >= 0 && end > at, 'object URL cleanup helper must exist');
+  const source = app.slice(at, end);
   const revoked = [];
-  const player = { paused:false, removed:false, loaded:false, pause(){this.paused=true;}, removeAttribute(name){if(name==='src')this.removed=true;}, load(){this.loaded=true;} };
-  const photoUrls = { oldPhoto:'blob:photo' }, videoUrls = { oldVideo:'blob:video' };
-  const api = new Function('URL','photoUrls','videoUrls','photoRenderToken','galleryRenderToken','videoRenderToken','audioUrl','currentAudio','  {
-    const h = createHarness({ failAt: 2 });
-    await assert.rejects(
-      h.api.run([{}, {}, {}], 'videos', id => ({ id }), id => 'video_' + id),
-      /simulated write failure/
-    );
-    assert.deepEqual(h.api.getState().videos, [{ id: 'existing' }]);
-    assert.equal(h.deleted.length, 1, 'only the already-written media item is rolled back');
-    assert.equal(h.stored.length, 1, 'previous state is persisted after rollback');
-  }
-  {
-    const h = createHarness({ saveResult: false });
-    await assert.rejects(
-      h.api.run([{}, {}, {}], 'videos', id => ({ id }), id => 'video_' + id),
-      /本机存储空间不足/
-    );
-    assert.deepEqual(h.api.getState().videos, [{ id: 'existing' }]);
-    assert.equal(h.deleted.length, 3, 'all newly written media items are rolled back');
-    assert.equal(h.stored.length, 1, 'previous state is persisted after quota failure');
-  }
-  {
-    const h = createHarness();
-    assert.equal(await h.api.run([{}, {}, {}], 'videos', id => ({ id }), id => 'video_' + id), 3);
-    assert.equal(h.api.getState().videos.length, 4);
-    assert.deepEqual(h.counts(), { writes: 3, saveCalls: 1, renders: 1 });
-    assert.equal(h.deleted.length, 0);
-  }
-  {
-    const h = createHarness();
-    assert.equal(await h.api.run([], 'videos', id => ({ id }), id => 'video_' + id), 0);
-    assert.deepEqual(h.counts(), { writes: 0, saveCalls: 0, renders: 0 });
-  }
-  await testPhotoSlotReplacement();
-  testLocalBackupMediaValidation();
-  process.stdout.write('PASS media batch, photo slot, backup validation and object URL cleanup tests\\n');
-}
-
-main().catch(error => {
-  process.stderr.write(error.stack + '\\n');
-  process.exitCode = 1;
-});
-,source+';return {run:releaseMediaObjectUrls,get:()=>({photoRenderToken,galleryRenderToken,videoRenderToken,audioUrl,currentAudio})}')(
-    { revokeObjectURL:url=>revoked.push(url) }, photoUrls, videoUrls, 2, 4, 6, 'blob:audio', 'song-1', id=>id==='audioPlayer'?player:null
+  const player = {
+    paused: false, removed: false, loaded: false,
+    pause() { this.paused = true; },
+    removeAttribute(name) { if (name === 'src') this.removed = true; },
+    load() { this.loaded = true; }
+  };
+  const photoUrls = { oldPhoto: 'blob:photo' };
+  const videoUrls = { oldVideo: 'blob:video' };
+  const api = new Function(
+    'URL', 'photoUrls', 'videoUrls', 'photoRenderToken',
+    'galleryRenderToken', 'videoRenderToken', 'audioUrl',
+    'currentAudio', '$',
+    source + ';return {run:releaseMediaObjectUrls,get:()=>({photoRenderToken,galleryRenderToken,videoRenderToken,audioUrl,currentAudio})}'
+  )(
+    { revokeObjectURL: url => revoked.push(url) },
+    photoUrls, videoUrls, 2, 4, 6, 'blob:audio', 'song-1',
+    id => id === 'audioPlayer' ? player : null
   );
   api.run();
-  assert.deepEqual(revoked.sort(), ['blob:audio','blob:photo','blob:video'].sort());
+  assert.deepEqual(revoked.sort(), ['blob:audio', 'blob:photo', 'blob:video'].sort());
   assert.deepEqual(photoUrls, {});
   assert.deepEqual(videoUrls, {});
-  assert.deepEqual(api.get(), {photoRenderToken:3,galleryRenderToken:5,videoRenderToken:7,audioUrl:null,currentAudio:null});
-  assert.equal(player.paused,true);
-  assert.equal(player.removed,true);
-  assert.equal(player.loaded,true);
+  assert.deepEqual(api.get(), {
+    photoRenderToken: 3, galleryRenderToken: 5, videoRenderToken: 7,
+    audioUrl: null, currentAudio: null
+  });
+  assert.equal(player.paused, true);
+  assert.equal(player.removed, true);
+  assert.equal(player.loaded, true);
 }
 
 async function main() {

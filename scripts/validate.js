@@ -483,6 +483,8 @@ let linkedMessageDeletionWorks=false;try{
 }catch{}
 checks.push(['deleting private or group messages marks linked memories and candidates for review, invalidates summaries, preserves audit history and rolls back on save failure',linkedMessageDeletionWorks]);
 
+let memorySupersessionWorks=false;try{const start=app.indexOf("function supersedeMemory("),end=app.indexOf("function memoryVisibleToCharacter(",start),factory=new Function("captureMemoryHistory",app.slice(start,end)+";return {supersedeMemory,restoreSupersededMemory}")((x)=>{x.history=(x.history||[]).concat([{title:x.title,content:x.content,version:x.version||1}])}),role={memories:[{id:"old",title:"旧事实",content:"旧内容",version:1,epistemic_status:"confirmed",perspective:"character_knows"}]},old=role.memories[0],next=factory.supersedeMemory(role,"memories",0,"新事实","新内容"),visibleStart=app.indexOf("function memoryVisibleToCharacter("),visibleEnd=app.indexOf("function memoryBoundaryApplies(",visibleStart),visible=new Function("memoryIsCurrent",app.slice(visibleStart,visibleEnd)+";return memoryVisibleToCharacter")(()=>true);memorySupersessionWorks=!!next&&old.lifecycleStatus==="superseded"&&old.supersededBy===next.id&&next.supersedesId==="old"&&visible(old)===false&&visible(next)===true&&factory.restoreSupersededMemory(role,"memories",0)&&visible(old)===true&&visible(next)===false&&role.memorySupersedeHistory.length===2}catch{}checks.push(['new facts supersede old memories with audit links, exclude superseded facts from prompts and allow restoration',memorySupersessionWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

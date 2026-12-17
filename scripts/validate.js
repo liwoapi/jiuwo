@@ -72,7 +72,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v168')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v169')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -225,7 +225,7 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'?esc(x.originalText||x.text)") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('value="original_translation"')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v168")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v169")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
@@ -332,6 +332,7 @@ checks.push(['social comments and nested replies display timestamps and preserve
 checks.push(['character center supports search across identity and background fields and filters by model readiness', app.includes("let roleSearchText='',roleModelFilter='all'") && app.includes('function filterCharacterCards()') && app.includes('data-character-search=') && app.includes('data-role-model-ready=') && app.includes("getModelConfig(i,'chat')") && app.includes("if(e.target.id==='roleSearch')") && app.includes("if(e.target.id==='roleModelFilter')")]);
 checks.push(['world tree search scans node title and content and preserves matching ancestors in the hierarchy', app.includes("let worldTreeSearchText='',worldTreeTypeFilter='all'") && app.includes('function filterWorldTreeNodes()') && app.includes('data-world-node') && app.includes('data-world-search=') && app.includes("child=[...el.querySelectorAll('[data-world-node]')].some(x=>x.dataset.worldMatch==='true')") && app.includes("if(e.target.id==='worldTreeSearch')")]);
 checks.push(['world tree type filter exposes available node types and combines with text search', app.includes('id="worldTreeTypeFilter"') && app.includes("new Set(r.world.map(x=>x.type||'设定'))") && app.includes("if(e.target.id==='worldTreeTypeFilter')") && app.includes("type==='all'||el.dataset.worldType===type")]);
+let worldTreeCycleSafe=false;try{const start=app.indexOf('function worldTreeDescendantIds('),end=app.indexOf('function roleWorldTreeHome(',start),api=new Function(app.slice(start,end)+';return {worldTreeDescendantIds,worldTreeWouldCycle}'),role={world:[{id:'a',parentId:null},{id:'b',parentId:'a'},{id:'c',parentId:'b'},{id:'d',parentId:null}]},desc=api.worldTreeDescendantIds(role,'a');worldTreeCycleSafe=desc.has('b')&&desc.has('c')&&!desc.has('d')&&api.worldTreeWouldCycle(role,'a','c')&&api.worldTreeWouldCycle(role,'b','b')&&!api.worldTreeWouldCycle(role,'c','a')}catch{}checks.push(['world tree parent editing prevents self-parenting and descendant cycles while retaining valid reparenting', worldTreeCycleSafe && app.includes('worldTreeDescendantIds(r,n.id)') && app.includes('父级选择会形成循环')]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -10,7 +10,8 @@ const APPS=[
 ['translate','翻译','文'],['recorder','录音机','◉'],['health','健康','♡'],['fitness','运动','⌁'],
 ['appstore','应用商店','⊞'],['settings','设置','⚙'],['downloads','下载','↓'],['help','帮助','?'],['notifications','通知中心','♧']
 ];
-const initial={installedApps:APPS.map(x=>x[0]),desktopPages:[APPS.slice(0,8).map(x=>x[0]),APPS.slice(8,16).map(x=>x[0]),APPS.slice(16,24).map(x=>x[0]),APPS.slice(24,32).map(x=>x[0]),['profile','search','notifications','appstore','settings']],wallet:{balance:1000,records:[]},contacts:[],cart:[],orders:[],products:[
+function makeInitialDesktopPages(){let ids=APPS.filter(x=>x[0]!=='notifications').map(x=>x[0]);for(let i=ids.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}return [ids.slice(0,8),ids.slice(8,16),ids.slice(16,24),ids.slice(24,32),['profile','search','notifications','appstore','settings']]}
+const initial={installedApps:APPS.map(x=>x[0]),desktopPages:makeInitialDesktopPages(),wallet:{balance:1000,records:[]},contacts:[],cart:[],orders:[],products:[
 {id:'p1',name:'无线蓝牙耳机',price:129,icon:'🎧',desc:'轻巧便携，虚拟商品示例',category:'数码'},
 {id:'p2',name:'复古拍立得',price:299,icon:'📷',desc:'为相册增加一份仪式感',category:'数码'},
 {id:'p3',name:'香氛蜡烛',price:89,icon:'🕯️',desc:'柔和木质香调',category:'家居'},

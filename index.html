@@ -234,8 +234,8 @@ main{overflow:hidden;padding:0;background:#fbf9fd}
 @media(prefers-reduced-motion:reduce){.quick-panel{transition:none}}
 .lock-screen{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#d6c8ff,#fef0ff);color:#493c59}.lock-screen.open{display:flex}.lock-status{position:absolute;top:calc(env(safe-area-inset-top) + 28px);font-size:10px;letter-spacing:2px}.lock-clock{font-size:76px;font-weight:300;letter-spacing:-3px}.lock-date{font-size:13px;margin-top:4px}.lock-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 36px);font-size:11px;color:#79698d}.status{cursor:pointer;user-select:none}
 /* JIUWO phone interaction layer */
-.home-app[draggable=true]{touch-action:pan-y;user-select:none}.home-app.dragging{opacity:.38;outline:2px dashed #b99be4}
-.home-app.drop-target{outline:2px solid #a98ad7;transform:scale(1.025)}
+.home-app[draggable=true]{touch-action:pan-y;user-select:none}.home-app.dragging,.desktop-icon.dragging{opacity:.38;outline:2px dashed #b99be4}
+.home-app.drop-target,.desktop-icon.drop-target{outline:2px solid #a98ad7;transform:scale(1.025)}
 .home-edit-hint{margin:0 16px 12px;padding:9px 12px;border-radius:12px;background:#f2ebfa;color:#78658e;font-size:10px}
 .phone-overlay{position:fixed;inset:0;z-index:90;background:#f8f4fcf5;backdrop-filter:blur(20px);padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(-110%);transition:transform .24s ease;overflow:auto;color:#40364b}
 .phone-overlay.open{transform:translateY(0)}
@@ -448,7 +448,7 @@ function bindTouchDesktopOrganizer(){
  let timer=null,source=null,dragging=false;
  document.querySelectorAll('.home-app,.desktop-icon').forEach(el=>{
   el.addEventListener('touchstart',e=>{source=el;dragging=false;const t=e.touches[0];const x=t.clientX,y=t.clientY;timer=setTimeout(()=>{dragging=true;source.classList.add('dragging');navigator.vibrate?.(25)},420);source.dataset.touchX=x;source.dataset.touchY=y},{passive:true});
-  el.addEventListener('touchmove',e=>{if(!source)return;const t=e.touches[0];if(!dragging&&Math.hypot(t.clientX-Number(source.dataset.touchX),t.clientY-Number(source.dataset.touchY))>12){clearTimeout(timer);timer=null}if(dragging){e.preventDefault();const target=document.elementFromPoint(t.clientX,t.clientY)?.closest('.home-app');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));if(target&&target!==source)target.classList.add('drop-target')}},{passive:false});
+  el.addEventListener('touchmove',e=>{if(!source)return;const t=e.touches[0];if(!dragging&&Math.hypot(t.clientX-Number(source.dataset.touchX),t.clientY-Number(source.dataset.touchY))>12){clearTimeout(timer);timer=null}if(dragging){e.preventDefault();const target=document.elementFromPoint(t.clientX,t.clientY)?.closest('.home-app,.desktop-icon');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));if(target&&target!==source)target.classList.add('drop-target')}},{passive:false});
   el.addEventListener('touchend',e=>{clearTimeout(timer);timer=null;if(dragging&&source){const t=e.changedTouches[0],target=document.elementFromPoint(t.clientX,t.clientY)?.closest('.home-app');if(target&&target!==source){const p=target.parentNode,n=target.nextSibling;p.insertBefore(source,target);p.insertBefore(target,n);localStorage.setItem('jiuwo_desktop_order',JSON.stringify([...document.querySelectorAll('.home-app')].map(x=>x.dataset.app)))} }document.querySelectorAll('.dragging,.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));source=null;dragging=false},{passive:true});
  });
 }

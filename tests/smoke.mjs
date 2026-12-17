@@ -285,7 +285,7 @@ await page.waitForFunction(() => document.querySelector('.story-runtime')?.inner
 const storyRuntime = await page.locator('.story-runtime').innerText();
 if (!storyRuntime.includes('隐藏结局') || !storyRuntime.includes('trust=3')) throw new Error('Story condition/effect runtime failed');
 await page.locator('[data-action="story-stop"]').click();
-await page.locator('[data-action="story-task-add"]').click();
+await page.locator('[data-action="story-task-add"]').first().click();
 await page.locator('#storyTaskTitle').fill('完成初稿');
 await page.locator('[data-action="story-task-save"]').click();
 await page.waitForFunction(() => document.querySelectorAll('[data-action="story-task-toggle"]').length === 1);
@@ -298,7 +298,7 @@ if (!(await page.locator('[data-action="story-task-toggle"]').nth(1).isDisabled(
 await page.locator('[data-action="story-task-toggle"]').first().click();
 await page.waitForFunction(() => !document.querySelectorAll('[data-action="story-task-toggle"]')[1].disabled);
 if (await page.locator('[data-action="story-task-toggle"]').nth(1).isDisabled()) throw new Error('Dependent task did not unlock after prerequisite completion');
-await page.locator('[data-action="story-event-add"]').click();
+await page.locator('[data-action="story-event-add"]').first().click();
 await page.locator('#storyEventTitle').fill('车站相遇');
 await page.locator('#storyEventDesc').fill('主角与引路人第一次见面。');
 await page.locator('[data-action="story-event-save"]').click();

@@ -81,3 +81,6 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 #gameBoard .game-cell.v128,#gameBoard .game-cell.v256{background:#d49b74;color:#fff;font-size:clamp(14px,4.2vw,22px)}
 #gameBoard .game-cell.v512,#gameBoard .game-cell.v1024,#gameBoard .game-cell.v2048{background:#b87569;color:#fff;font-size:clamp(12px,3.8vw,20px)}
 .game-board [data-gomoku],.game-board [data-ttt],.game-board [data-connect]{touch-action:manipulation}
+
+.photo-slot.dragging{opacity:.55;transform:scale(.97);outline:2px dashed var(--accent)}
+.home-page .app-icon.dragging{opacity:.55;transform:scale(.96);outline:2px dashed var(--accent)}

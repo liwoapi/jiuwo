@@ -365,7 +365,7 @@
 - P075 关系记忆与边界记忆已完成：relationship_change、promise、boundary 类型；关系对象、维度、变化方向、当前程度与依据；边界类型、严重度、处理动作、适用范围及是否仍有效。
 - 记忆类型与来源、认知状态、视角、置信度、有效期、置顶/锁定和历史版本一起保存；恢复历史会恢复 memoryType。
 - 私聊/主线/群聊 prompt 分别注入 relationshipMemories 与 boundaryMemories；明确边界优先，关系变化按时间顺序理解。run #1335 通过。
-- R063、R064 已标记测试通过。当前 R 状态：82 项部分实现、19 项测试通过、252 项待核验、14 项游戏冻结、13 项全局约束。P001–P075 已通过自动化回归。
+- R063、R064 已标记测试通过。当前 R 状态：82 项部分实现、19 项测试通过、252 项待核验、14 项游戏冻结、13 项全局约束。P001–P078 已通过自动化回归。
 - 下一入口：R065–R077 记忆候选策略、冲突检测、时间线、删除联动、权限和恢复；游戏保持冻结。Render live SHA 与真机部署仍未验收。
 
 
@@ -383,3 +383,12 @@
 - 角色上下文只检索 character_knows；用户私密、旁白知识和其他非角色视角不会自动泄露给角色。contradicted 记忆不进入角色可见上下文。
 - GitHub Actions run #1353（commit `1c50143f`）所有非游戏断言通过；仅剩 3 项冻结游戏断言失败。
 - R074 来源链仍需补齐 worldline/branch/message/event 标识；R065–R070 自动写入策略、冲突识别、时间线、定期摘要/检索、消息删除联动仍待逐项验收；R077 忘却/替代/审计恢复仍待完整核验。
+
+
+
+## P077–P078 最新恢复点（2026-12-18）
+- P077 完成 R074 来源链：记忆候选保留 sourceMessageId、sourceEventId、sourceRoleId、sourceWorldlineId、sourceBranchId、sourceSessionId、sourceSessionIndex、sourceTimestamp；确认写入后随 provenance 与历史快照保存。
+- P078 加固 R064 边界：all/conversation/roleplay/content scope 精确匹配；边界跨角色记忆分区按 scope 读取，inactive/过期/contradicted 不注入；private_to_user 等非角色已知边界作为静默用户约束，禁止宣称角色知晓。
+- GitHub Actions run #1370（commit `29bee7e3`）P077/P078 及全部非游戏断言通过；仅 3 项冻结游戏专项失败。
+- R074 更新为「测试通过」；R064 保持「测试通过」。当前 R 状态：81 项部分实现、20 项测试通过、252 项待逐项核验、14 项游戏冻结、13 项全局约束。P001–P078 已建立初步映射。
+- 下一入口：R065 自动候选写入策略，R066 遗忘/恢复闭环，R067 语义冲突检测；游戏继续冻结，Render live SHA 与真机部署仍未验收。

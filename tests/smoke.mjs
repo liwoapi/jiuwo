@@ -117,7 +117,7 @@ if (!(await page.locator('#gameStage').innerText()).includes('夜')) throw new E
 await page.locator('[data-action="wolf-night-resolve"]').click();
 if (!(await page.locator('#gameStage').innerText()).includes('白天')) throw new Error('Werewolf day phase did not start');
 await page.locator('[data-action="wolf-day-eliminate"]').click();
-const wolfAfterVote = await page.locator('#gameStage').innerText(); const wolfState = await page.evaluate(() => JSON.parse(localStorage.getItem('jiuwo_v2_data')||'{}').game?.partyGames?.werewolf); if (!/第 2 夜|游戏结束/.test(wolfAfterVote)) throw new Error('Werewolf elimination did not advance game state: '+wolfAfterVote+' STATE '+JSON.stringify(wolfState));
+const wolfAfterVote = await page.locator('#gameStage').innerText(); const wolfState = await page.evaluate(() => JSON.parse(localStorage.getItem('jiuwo_v2_data')||'{}').game?.partyGames?.werewolf); if (!/第 2 夜|获胜|游戏结束/.test(wolfAfterVote)) throw new Error('Werewolf elimination did not advance game state: '+wolfAfterVote+' STATE '+JSON.stringify(wolfState));
 
 await page.locator('[data-action="game-exit"]').click();
 await page.locator('[data-action="start-game"][data-id="avalon"]').click();

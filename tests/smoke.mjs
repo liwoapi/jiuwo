@@ -114,6 +114,16 @@ await page.locator('[data-action="turtle-ask"]').click();
 if (!(await page.locator('#gameStage').innerText()).includes('不是')) throw new Error('Turtle soup no answer failed');
 
 await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="script"]').click();
+await page.locator('#scriptCase').selectOption('0');
+await page.locator('[data-action="script-start"]').click();
+await page.locator('[data-action="script-clue"]').click();
+await page.locator('[data-action="script-clue"]').click();
+await page.locator('#scriptAccuse').selectOption({label:'修复师'});
+await page.locator('[data-action="script-vote"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('推理正确')) throw new Error('Script mystery correct accusation failed');
+
+await page.locator('[data-action="game-exit"]').click();
 await page.locator('[data-action="start-game"][data-id="undercover"]').click();
 await page.locator('#partyNames').fill('甲,乙,丙,丁');
 await page.locator('#undercoverCount').selectOption('1');

@@ -60,7 +60,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v144')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v145')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -255,6 +255,8 @@ checks.push(['model API endpoints require absolute HTTP(S), reject embedded cred
 checks.push(['group chat respects disabled world and lore modules, excludes disabled and expired memories, and retains role identity rules', app.includes("function memoryIsCurrent") && app.includes("(role.world||[]).filter(x=>typeof x==='string'||x.enabled!==false).slice(-8)") && app.includes("(role.lore||[]).filter(x=>typeof x==='string'||x.enabled!==false).slice(-8)") && app.includes("(role.memories||[]).filter(memoryIsCurrent).slice(-12)") && app.includes("不要把群聊内容写入私人聊天记忆") && app.includes("lockedFields:role.lockedFields||[]")]);
 checks.push(['desktop app icons and photo widgets can move across pages and preserve order after save',(()=>{try{const start=app.indexOf('function ensureThreeDesktopPages()'),end=app.indexOf('function photoSlot(key)',start),source=app.slice(start,end),api=new Function('state','save','renderHome','dragSuppressClick','setTimeout',source+';return moveDesktopItem'),state={desktopPages:[['a','b','photo:desktop_0'],['c','photo:desktop_page1_0'],['d','e']]};let saves=0,renders=0,suppressed=false;const move=api(state,()=>{saves++;return true},()=>renders++,suppressed,fn=>fn());const moved=move('app:a','app:c'),crossPage=move('photo:desktop_0','page:2');return moved&&crossPage&&state.desktopPages[0][0]==='b'&&state.desktopPages[1][0]==='a'&&state.desktopPages[2].at(-1)==='photo:desktop_0'&&saves===2&&renders===2}catch{return false}})()]);
 checks.push(['legacy desktop migration preserves page placement and seeds nine draggable photo widgets without flattening pages', app.includes("validDesktopPhotoKey=key=>/^desktop_(?:[012]|page[12]_[012])$/") && app.includes("s.desktopPages[2].push(...extra)") && app.includes("if(!seenDesktopPhotos.size){for(let pi=0;pi<3;pi++)") && !app.includes("let all=s.desktopPages.flat();s.desktopPages=[all.slice(0,11),all.slice(11,22),all.slice(22)]")]);
+checks.push(['contacts normalize legacy records and persist email, address, birthday, tags, favorites and role bindings', app.includes("s.contacts=s.contacts.filter((x,i)=>x&&typeof x==='object'&&!Array.isArray(x)).map((c,i)=>") && app.includes("favorite:c.favorite===true") && app.includes("email:String(c.email||'')") && app.includes("address:String(c.address||'')") && app.includes("birthday:String(c.birthday||'')")]);
+checks.push(['contacts support tag-aware search, favorites filtering, details and editing', app.includes("...(c.tags||[])].join(' ').toLowerCase()") && app.includes("contactGroupFilter!=='favorites'||c.favorite") && app.includes('data-toggle-contact-favorite=') && app.includes('data-contact-filter=') && app.includes('id="mTags"') && app.includes('id="mEmail"') && app.includes('id="mAddress"') && app.includes('id="mBirthday"')]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

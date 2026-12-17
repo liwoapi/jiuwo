@@ -26,7 +26,7 @@ const checks = [
   ['file manager supports search and rename', app.includes('function fileList()') && app.includes('dataset.fileRename')],
   ['gallery supports search, favorites and rename', app.includes('galleryFilter') && app.includes('dataset.galleryFavorite') && app.includes('dataset.galleryRename')],
   ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots()')],
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v20')]
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v21')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

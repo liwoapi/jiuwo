@@ -43,7 +43,13 @@ const checks = [
   ['story project is included in role version snapshots', app.includes("'storyProject'")],
   ['mainline chat receives structured chapter, scene, branch and task context', app.includes('storyContext=storyProject?') && app.includes('activeBranch:storyProject.branches.find(x=>x.selected)') && app.includes('openTasks:storyProject.tasks.filter(t=>!t.done)')],
   ['private chat is explicitly isolated from automatic mainline progression', app.includes('私人聊天，不要擅自推进主线剧情')],
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v28')]
+  ['story graph links are stored and editable', app.includes('p.links=Array.isArray(p.links)?p.links:[]') && app.includes("act==='addLink'") && app.includes("act==='deleteLink'")],
+  ['story graph rejects self-links and duplicate directed links', app.includes('from===to') && app.includes('p.links.some(x=>x.from===from&&x.to===to)')],
+  ['story graph cleans links when chapters or scenes are deleted', app.includes('p.links=p.links.filter(x=>!removed.includes(x.from)&&!removed.includes(x.to))')],
+  ['story timeline events are stored and sorted by story date', app.includes('p.timeline=Array.isArray(p.timeline)?p.timeline:[]') && app.includes("act==='addTimeline'") && app.includes("(a.date||'').localeCompare(b.date||'')")],
+  ['story tasks support dependencies and prevent premature completion', app.includes('t.dependsOn=Array.isArray(t.dependsOn)?t.dependsOn:[]') && app.includes("act==='editTask'") && app.includes('前置任务尚未完成')],
+
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v29')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

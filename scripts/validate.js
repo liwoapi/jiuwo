@@ -25,8 +25,10 @@ const checks = [
   ['calendar events support editing', app.includes('data-event-edit=') && app.includes('dataset.eventEdit')],
   ['file manager supports search and rename', app.includes('function fileList()') && app.includes('dataset.fileRename')],
   ['gallery supports search, favorites and rename', app.includes('galleryFilter') && app.includes('dataset.galleryFavorite') && app.includes('dataset.galleryRename')],
+  ['browser has bookmarks and history', app.includes('function browserHome()') && app.includes('function openBrowserTarget(value)')],
+  ['local mail drafts can be edited and deleted', app.includes('dataset.editMail') && app.includes('dataset.deleteMail')],
   ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots()')],
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v21')]
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v22')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

@@ -351,6 +351,15 @@ await page.waitForFunction(() => document.querySelector('[data-action="story-pro
 if ((await page.locator('#appContent').innerText()).includes('Canon\n主线确认事件')) throw new Error('Unconfirmed proposal was written to Canon automatically');
 await page.locator('[data-action="story-proposal-confirm"]').click();
 await page.waitForFunction(() => document.querySelector('#appContent')?.innerText.includes('主线确认事件'));
+await page.locator('[data-action="story-proposal-add"]').click();
+await page.locator('#storyProposalTitle').fill('主线确认事件');
+await page.locator('#storyProposalContent').fill('与既有事件冲突的另一种版本。');
+await page.locator('[data-action="story-proposal-save"]').click();
+await page.waitForFunction(() => document.querySelector('#appContent')?.innerText.includes('Canon 冲突待处理'));
+await page.locator('[data-action="story-proposal-confirm"]').click();
+if (!(await page.locator('#dialog').innerText()).includes('Canon 冲突提醒')) throw new Error('Canon conflict warning was not shown');
+await page.locator('[data-action="close-dialog"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('Canon 冲突待处理')) throw new Error('Cancelling a Canon conflict should leave the proposal pending');
 await page.locator('[data-action="story-checkpoint-create"]').click();
 await page.locator('#storyCheckpointTitle').fill('Canon确认后检查点');
 await page.locator('[data-action="story-checkpoint-save"]').click();

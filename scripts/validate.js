@@ -16,6 +16,11 @@ const checks = [
   ['video call is honestly marked unavailable', app.includes('视频通话尚未接入')],
   ['call history writes back to chat', app.includes("state.messages[activeCall.threadIndex].items.push")],
   ['music platform limitations are explicit', app.includes('未接入官方账号授权')],
+  ['reminders support search and status filters', app.includes('function reminderList()') && app.includes('data-reminder-view=')],
+  ['calendar events support editing', app.includes('data-event-edit=') && app.includes('dataset.eventEdit')],
+  ['file manager supports search and rename', app.includes('function fileList()') && app.includes('dataset.fileRename')],
+  ['gallery supports search, favorites and rename', app.includes('galleryFilter') && app.includes('dataset.galleryFavorite') && app.includes('dataset.galleryRename')],
+  ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots()')],
   ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v20')]
 ];
 let failed = false;

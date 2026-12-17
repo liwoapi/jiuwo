@@ -72,7 +72,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v165')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v166')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -225,7 +225,7 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'?esc(x.originalText||x.text)") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('value="original_translation"')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v165")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v166")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
@@ -309,6 +309,8 @@ checks.push(['phone call history supports text search and role/contact filters w
 checks.push(['phone call details show timestamped transcripts and link back to the matching private chat', app.includes("chatTimeLabel(x)") && app.includes("chatTimeLabel(m)") && app.includes("state.messages.findIndex(m=>m.roleIndex===x.roleIndex&&m.chatType==='private')") && app.includes('data-open="messages-thread-') && app.includes("本次通话没有保存文字内容。")]);
 checks.push(['social comments support editing only user-authored comments and deleting comments with their nested replies', app.includes('data-post-edit-comment=') && app.includes('data-post-delete-comment=') && app.includes("c.author!=='user'") && app.includes("c.editedAt=Date.now()") && app.includes("p.comments.splice(j,1)") && app.includes('syncSocialPostMemory(p)')]);
 checks.push(['social replies support editing owner-authored replies and deleting individual replies', app.includes('data-post-edit-reply=') && app.includes('data-post-delete-reply=') && app.includes("r.name!=='我'") && app.includes("r.editedAt=Date.now()") && app.includes("comment.replies.splice(k,1)")]);
+checks.push(['social feed searches post text, author, comments and nested replies and filters by visibility scope', app.includes("let socialSearchText='',socialScopeFilter='all'") && app.includes('function filterSocialPosts()') && app.includes('data-social-post-search=') && app.includes('data-social-post-scope=') && app.includes("if(e.target.id==='socialSearch')") && app.includes("if(e.target.id==='socialScopeFilter')")]);
+checks.push(['social comments and nested replies display timestamps and preserve edited markers', app.includes("new Date(Number(c.at)).toLocaleString()") && app.includes("new Date(Number(r.at)).toLocaleString()") && app.includes("c.edited?'<small class=\"muted\">已编辑</small>'") && app.includes("r.edited?'<small class=\"muted\">已编辑</small>'")]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

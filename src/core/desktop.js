@@ -180,24 +180,57 @@ export function bindDesktop(state,save,callbacks={}) {
     const item=e.target.closest("[data-item-id]");if(!item)return;
     e.preventDefault();desktopAction("context-item",{itemId:item.dataset.itemId,pageId:item.closest("[data-page-id]")?.dataset.pageId,x:e.clientX,y:e.clientY});
   });
+  let suppressNextClick=false;
+  $("desktop-track").addEventListener("click",e=>{
+    if(suppressNextClick){suppressNextClick=false;e.preventDefault();e.stopPropagation();}
+  },true);
   $("desktop-track").addEventListener("pointerdown",e=>{
     const item=e.target.closest("[data-item-id]");if(!item)return;
-    const app=item.querySelector("[data-open-app]");
     const itemId=item.dataset.itemId, pageId=item.closest("[data-page-id]")?.dataset.pageId;
-    activePointer={itemId,pageId,x:e.clientX,y:e.clientY,pointerId:e.pointerId,item,dragging:false};
+    activePointer={itemId,pageId,x:e.clientX,y:e.clientY,pointerId:e.pointerId,item,dragging:false,targetId:null,targetPageId:pageId,edgeDirection:0};
     longPressed=false;
-    longPressTimer=setTimeout(()=>{longPressed=true;item.classList.add("dragging");desktopAction("context-item",{itemId,pageId,x:e.clientX,y:e.clientY,longPress:true});},480);
+    longPressTimer=setTimeout(()=>{
+      if(!activePointer||activePointer.dragging)return;
+      longPressed=true;item.classList.add("dragging");
+      desktopAction("context-item",{itemId,pageId,x:e.clientX,y:e.clientY,longPress:true});
+    },520);
   },{passive:true});
   $("desktop-track").addEventListener("pointermove",e=>{
     if(!activePointer||e.pointerId!==activePointer.pointerId)return;
-    if(Math.hypot(e.clientX-activePointer.x,e.clientY-activePointer.y)>12&&!longPressed){clearTimeout(longPressTimer);longPressTimer=null;}
-  },{passive:true});
+    const distance=Math.hypot(e.clientX-activePointer.x,e.clientY-activePointer.y);
+    if(distance>12&&!activePointer.dragging&&!longPressed){
+      clearTimeout(longPressTimer);longPressTimer=null;activePointer.dragging=true;
+      activePointer.item.classList.add("dragging");
+    }
+    if(!activePointer.dragging)return;
+    e.preventDefault();
+    const viewport=$("desktop-viewport"),rect=viewport.getBoundingClientRect();
+    let direction=0;
+    if(e.clientX>rect.right-24)direction=1;else if(e.clientX<rect.left+24)direction=-1;
+    if(direction&&direction!==activePointer.edgeDirection){
+      const next=state.desktop.activePage+direction;
+      if(next>=0&&next<state.desktop.pages.length){
+        activePointer.edgeDirection=direction;
+        viewport.scrollTo({left:next*viewport.clientWidth,behavior:"smooth"});
+      }
+    }else if(!direction)activePointer.edgeDirection=0;
+    const under=document.elementFromPoint(e.clientX,e.clientY);
+    const target=under?.closest("[data-item-id]");
+    $("desktop-track").querySelectorAll(".drop-target").forEach(x=>x.classList.remove("drop-target"));
+    if(target&&target!==activePointer.item){target.classList.add("drop-target");activePointer.targetId=target.dataset.itemId;activePointer.targetPageId=target.closest("[data-page-id]")?.dataset.pageId||state.desktop.pages[state.desktop.activePage]?.id;}
+    else{activePointer.targetId=null;const page=under?.closest("[data-page-id]");activePointer.targetPageId=page?.dataset.pageId||state.desktop.pages[state.desktop.activePage]?.id;}
+  },{passive:false});
   const finish=e=>{
     if(!activePointer||e.pointerId!==activePointer.pointerId)return;
     clearTimeout(longPressTimer);longPressTimer=null;
-    if(longPressed){activePointer.item.classList.remove("dragging");e.preventDefault();}
-    else if(Math.hypot(e.clientX-activePointer.x,e.clientY-activePointer.y)>12) {}
-    activePointer=null;
+    const drag=activePointer;
+    $("desktop-track").querySelectorAll(".dragging,.drop-target").forEach(x=>x.classList.remove("dragging","drop-target"));
+    if(drag.dragging){
+      suppressNextClick=true;
+      moveDesktopItem(state,drag.pageId,drag.targetPageId||state.desktop.pages[state.desktop.activePage]?.id,drag.itemId,drag.targetId,save);
+      e.preventDefault();
+    }else if(longPressed)e.preventDefault();
+    activePointer=null;longPressed=false;
   };
   $("desktop-track").addEventListener("pointerup",finish);
   $("desktop-track").addEventListener("pointercancel",finish);

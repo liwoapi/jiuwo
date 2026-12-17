@@ -448,6 +448,20 @@ let memoryAutoPolicyWorks=false;try{
 }catch{}
 checks.push(['automatic memory policy defaults to review, requires explicit opt-in and confidence, preserves confirmed-only mode, and keeps duplicates/boundaries in review',memoryAutoPolicyWorks]);
 
+
+let memoryForgetRestoreWorks=false;try{
+ const start=app.indexOf("function captureMemoryHistory("),end=app.indexOf("function memoryVisibleToCharacter(",start),source=app.slice(start,end),api=new Function(source+";return {captureMemoryHistory,restoreMemoryHistorySnapshot,forgetMemory,restoreForgottenMemory,permanentlyDeleteForgottenMemory}")();
+ const record={id:"memory-1",title:"旧关系状态",content:"曾经信任较低，后来因承诺兑现而改善。",memoryType:"relationship_change",relationshipTarget:"用户",relationshipAxis:"trust",relationshipChange:"increase",relationshipLevel:80,relationshipContext:"承诺兑现",boundaryKind:"taboo",boundarySeverity:"hard_stop",boundaryAction:"stop_and_correct",boundaryScope:"roleplay",boundaryActive:true,epistemic_status:"confirmed",perspective:"character_knows",confidence:0.9,tags:["关系"],validFrom:"2026-01-01",validUntil:"2026-12-31",provenance:{sourceRoleId:"role-1",sourceMessageId:"message-1",sourceEventId:"event-1",sourceWorldlineId:"world-1",sourceBranchId:"branch-1",sourceSessionId:"thread-1",sourceSessionIndex:0,sourceTimestamp:100},pinned:true,locked:false,enabled:true,version:2,history:[]};
+ api.captureMemoryHistory(record);const snapshot=record.history[0];record.title="新状态";record.relationshipLevel=20;record.boundarySeverity="preference";record.epistemic_status="contradicted";record.provenance.sourceMessageId="message-2";const restoredHistory=api.restoreMemoryHistorySnapshot(record,snapshot);
+ const role={memories:[{...record,id:"forget-me",locked:false}],mainlineMemories:[],callMemories:[],forgottenMemories:[]};const forgotten=api.forgetMemory(role,"memories",0),archived=role.forgottenMemories[0],restored=api.restoreForgottenMemory(role,0);
+ const lockedRole={memories:[{id:"locked",locked:true}],forgottenMemories:[]},lockedBlocked=!api.forgetMemory(lockedRole,"memories",0)&&lockedRole.memories.length===1;
+ const legacyRole={memories:["旧版字符串记忆"],forgottenMemories:[]},legacyForgotten=api.forgetMemory(legacyRole,"memories",0),legacyRestored=api.restoreForgottenMemory(legacyRole,0);
+ const duplicateRole={memories:[{id:"dup"}],forgottenMemories:[{id:"dup",forgottenFrom:"memories",title:"duplicate"}]},duplicateBlocked=!api.restoreForgottenMemory(duplicateRole,0)&&duplicateRole.forgottenMemories.length===1;
+ const permanentRole={forgottenMemories:[{id:"gone"}]},permanent=api.permanentlyDeleteForgottenMemory(permanentRole,0);
+ memoryForgetRestoreWorks=restoredHistory&&record.title==="旧关系状态"&&record.relationshipLevel===80&&record.boundarySeverity==="hard_stop"&&record.epistemic_status==="confirmed"&&record.provenance.sourceMessageId==="message-1"&&record.pinned===true&&record.history.length===2&&forgotten&&archived.forgottenFrom==="memories"&&restored&&role.memories.length===1&&role.forgottenMemories.length===0&&role.memories[0].enabled===true&&lockedBlocked&&legacyForgotten&&legacyRestored&&legacyRole.memories[0]==="旧版字符串记忆"&&duplicateBlocked&&permanent&&permanentRole.forgottenMemories.length===0&&app.includes("data-restore-forgotten-memory=")&&app.includes("data-delete-forgotten-memory=");
+}catch{}
+checks.push(['memory forgetting and history restore preserve full metadata, archive reversibly, protect locked entries, support legacy strings and permanent deletion',memoryForgetRestoreWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

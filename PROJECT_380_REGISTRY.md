@@ -114,9 +114,9 @@
 | R068 | 时间线和关系变化可视化；支持按人物/地点/事件检索。 | PRODUCT_SPEC.md · 记忆操作 | 待逐项核验 |
 | R069 | 定期摘要与按需检索；embedding/RAG 可选，不是必需依赖。 | PRODUCT_SPEC.md · 记忆操作 | 待逐项核验 |
 | R070 | 删除消息时，追踪其派生摘要/记忆/向量索引，提供联动修订。 | PRODUCT_SPEC.md · 记忆操作 | 待逐项核验 |
-| R071 | 记忆类型：事件、事实、关系变化、偏好、承诺、情绪、未解决事项、用户纠正、角色反思、剧情摘要。 | DEEP_AUDIT.md · 记忆 | 待逐项核验 |
-| R072 | 每条记忆具备 epistemic_status：confirmed / inferred / fictional / uncertain / contradicted。 | DEEP_AUDIT.md · 记忆 | 待逐项核验 |
-| R073 | 记忆具备 perspective：character_knows / user_knows / narrator_knows / private_to_user / secret。 | DEEP_AUDIT.md · 记忆 | 待逐项核验 |
+| R071 | 记忆类型：事件、事实、关系变化、偏好、承诺、情绪、未解决事项、用户纠正、角色反思、剧情摘要。 | DEEP_AUDIT.md · 记忆 | 测试通过 |
+| R072 | 每条记忆具备 epistemic_status：confirmed / inferred / fictional / uncertain / contradicted。 | DEEP_AUDIT.md · 记忆 | 测试通过 |
+| R073 | 记忆具备 perspective：character_knows / user_knows / narrator_knows / private_to_user / secret。 | DEEP_AUDIT.md · 记忆 | 测试通过 |
 | R074 | 记忆具备来源消息、来源事件、角色、世界线、会话、分支和时间戳。 | DEEP_AUDIT.md · 记忆 | 已实现/待测试 |
 | R075 | 角色 A 的记忆不能被角色 B 查询。群聊中每个角色只检索自己有权知道的内容。 | DEEP_AUDIT.md · 记忆 | 测试通过 |
 | R076 | 用户 Persona 信息是否可被角色记住由用户控制；默认不跨 Persona。 | DEEP_AUDIT.md · 记忆 | 测试通过 |
@@ -661,3 +661,10 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - 类别随认知状态、视角、有效期、来源、置信度、标签、置顶/锁定及版本历史一并保存；恢复历史时恢复类别字段。
 - 私聊/主线与群聊上下文分别把关系变化和边界记忆作为独立子集提供；提示明确要求优先遵守边界记录，并按时间顺序理解关系变化，避免旧状态覆盖新状态。
 - GitHub Actions run #1335（commit `37bb2346`）全部非游戏断言通过；剩余 3 项失败均为冻结游戏专项。R063/R064 更新为「测试通过」。
+
+
+### R071–R073 记忆类型、认知状态与知情视角验收（2026-12-18）
+- 记忆类别包含事件、事实、关系变化、偏好、承诺、情绪、未解决事项、用户纠正、角色反思、剧情摘要和负面/边界。
+- 每条结构化记忆可保存 confirmed / inferred / fictional / uncertain / contradicted；contradicted 不进入角色可见记忆上下文。
+- 知情视角支持 character_knows / user_knows / narrator_knows / private_to_user / secret；角色 prompt 只检索 character_knows，避免将用户私密或旁白知识泄露给角色。
+- GitHub Actions run #1353（commit `1c50143f`）全部非游戏断言通过；R071–R073 更新为「测试通过」。

@@ -36,7 +36,12 @@ const checks = [
   ['memory candidates record source, confidence and validity metadata', app.includes("sourceType:'wechat_chat'") && app.includes("sourceType:'phone_call'") && app.includes('confidence:0.55') && app.includes('validUntil:null')],
   ['memory approval preserves provenance and version metadata', app.includes("provenance:{sourceType:candidate.sourceType||'legacy'") && app.includes('confirmedAt:Date.now()') && app.includes('version:1')],
   ['memory review UI displays source and confidence', app.includes('置信度：') && app.includes('来源未核验')],
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v26')]
+  ['story workshop preserves legacy synopsis and initializes structured project', app.includes('function ensureStoryProject(role)') && app.includes('typeof role.storyline===\'string\'?role.storyline')],
+  ['story workshop supports chapters and nested scenes', app.includes('function storyWorkshopHome(i)') && app.includes("act==='addChapter'") && app.includes("act==='addScene'")],
+  ['story workshop supports tasks and branch selection', app.includes("act==='addTask'") && app.includes("act==='addBranch'") && app.includes("act==='selectBranch'")],
+  ['story workshop supports checkpoint save and restore', app.includes("act==='createCheckpoint'") && app.includes("act==='restoreCheckpoint'")],
+  ['story project is included in role version snapshots', app.includes("'storyProject'")],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v27')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

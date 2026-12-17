@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v107')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v108')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -127,6 +127,7 @@ const checks = [
   ['voting requires an active round and reports ties without inventing a winner', app.includes("if(!(Number(room.round)>0))return toast('请先进行一轮游戏行动，再开启投票')") && app.includes('tied:winners.length>1') && app.includes('winnerIds:winners.map(c=>c.id)') && app.includes('本轮平票')],
   ['companion voting rejects self-votes and excludes each AI voter from its eligible targets', app.includes("if(target==='user')return toast('不能给自己投票')") && app.includes("candidates.filter(c=>c.id!=='role:'+ri)") && app.includes('eligibleCandidates.find(c=>c.id===answer)') && app.includes(".filter(c=>c.id!=='user').map(c=>'<option")],
   ['companion voting records AI abstentions with round and reason', app.includes('room.abstentions=[]') && app.includes('room.abstentions.push({roleIndex:ri,round:room.round,reason,at:Date.now()})') && app.includes('弃权 \'+(room.abstentions||[]).filter(v=>v.round===room.round).length')],
+  ['companion vote results explain which roles abstained and why', app.includes('弃权明细：') && app.includes("esc(v.reason)") && app.includes("state.roles[v.roleIndex]?.name||'角色'" )],
   ['companion game model requests abort after 60 seconds and always clear timeout handles', app.includes('async function requestGameModel(cfg,messages)') && app.includes('setTimeout(()=>controller.abort(),60000)') && app.includes('finally{clearTimeout(timer)}') && app.includes('requestGameModel(cfg,[{role:\'system\',content:prompt},...history])')],
   ['companion game request helper trims a trailing slash from API base URLs', app.includes("cfg.base.replace(/\\/$/,'')+'/chat/completions'")],
   ['companion game timeouts return a readable timeout error to the room', app.includes("if(controller.signal.aborted)throw new Error('模型请求超时（60秒）')")],

@@ -95,7 +95,7 @@ function testLocalBackupMediaValidation() {
   assert.equal(api.dataUrlBlob(valid.data, valid.type).type, 'image/png');
   assert.throws(() => api.validateBackupMediaEntry({ ...valid, id: 'unknown_1' }, new Set()), /无效媒体记录/);
   assert.throws(() => api.validateBackupMediaEntry({ ...valid, data: 'data:image/png;base64,not valid!' }, new Set()), /无效媒体记录/);
-  assert.throws(() => api.validateBackupMediaEntry({ ...valid, type: 'image/png\\ntext/html' }, new Set()), /无效媒体记录/);
+  assert.throws(() => api.validateBackupMediaEntry({ ...valid, type: 'image/png\ntext/html' }, new Set()), /无效媒体记录/);
   assert.throws(() => api.validateBackupMediaEntry(valid, seen), /无效媒体记录/);
   assert.throws(() => {
     const blob = api.dataUrlBlob(valid.data, valid.type);

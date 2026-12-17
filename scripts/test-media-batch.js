@@ -150,7 +150,7 @@ function testMediaObjectUrlRelease() {
 
 function testSnapshotMediaRecordNormalization() {
   const start = app.indexOf('function normalizeSnapshot(');
-  const end = app.indexOf('\\n\\nfunction save()', start);
+  const end = app.indexOf('\n\nfunction save()', start);
   assert.ok(start >= 0 && end > start, 'snapshot normalizer must exist');
   const keys = ['contacts','cart','orders','products','music','musicQueue','musicFavorites','musicRecent','notes','posts','calls','messages','groups','roles','photos','reminders','events','books','podcastFeeds','videos','recordings','files','gameRooms','workouts','healthLogs','mail','places','browserHistory','browserBookmarks','alarms','notifications'];
   const initial = Object.fromEntries(keys.map(key => [key, []]));

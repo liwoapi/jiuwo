@@ -24,7 +24,7 @@ await page.route('https://esm.sh/**', route => route.fulfill({
         },
         from(){return Object.create(builder)},
         storage:{from(){return {upload:async()=>({error:null}),list:async()=>({data:[],error:null}),download:async()=>({data:new Blob(),error:null})}}},
-        channel(){return {on(){return this},subscribe(){return this}}},
+        channel(){let sync=null,tracked=null;return {on(event,filter,cb){if(event==='presence'&&filter?.event==='sync')sync=cb;return this},subscribe(cb){Promise.resolve().then(()=>cb('SUBSCRIBED'));return this},async track(p){tracked=p;if(sync)sync();return 'ok'},presenceState(){return tracked?{[tracked.id]:[tracked]}:{}},async send(){return 'ok'}}},
         removeChannel(){}
       };
     }
@@ -101,6 +101,12 @@ if ((await page.locator('#calcDisplay').innerText()).trim() !== '12') throw new 
 await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();
 await page.locator('#appDrawer [data-app="games"]').click();
+await page.locator('[data-action="online-game-create"]').click();
+await page.waitForSelector('.online-room-head');
+const roomCodeText = await page.locator('.online-room-head b').innerText();
+if (!/房间 [A-Z0-9]{8}/.test(roomCodeText)) throw new Error('Online game room did not generate an invite code');
+await page.locator('[data-action="online-game-leave"]').click();
+
 await page.locator('[data-action="start-game"][data-id="connect"]').click();
 if (await page.locator('#gameStage .game-cell').count() !== 42) throw new Error('Connect Four board did not render');
 await page.locator('[data-action="game-exit"]').click();

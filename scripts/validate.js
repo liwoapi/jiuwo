@@ -83,6 +83,7 @@ const checks = [
   ['local backup import validates media ids, base64 data and declared sizes', app.includes('function validateBackupMediaEntry') && app.includes('备份媒体大小与清单不一致：') && app.includes('dataUrlBlob(m.data,m.type)')],
   ['gallery and video renderers expose missing media and IndexedDB failures', app.includes('function appendMediaErrorCard') && app.includes('照片读取失败') && app.includes('视频读取失败') && app.includes('照片文件缺失') && app.includes('视频文件缺失')],
   ['data restore invalidates stale media renders and releases object URLs', (app.match(/releaseMediaObjectUrls\(\)/g)||[]).length>=4 && app.includes('photoRenderToken++;galleryRenderToken++;videoRenderToken++') && app.includes('URL.revokeObjectURL(videoUrls[key])')],
+  ['media write versions advance monotonically even within one millisecond', app.includes('function nextMediaUpdatedAt') && app.includes('request.result?.updatedAt') && app.includes('nextMediaUpdatedAt(Date.now(),request.result?.updatedAt)')],
   ['deleting the active music track stops playback and revokes its object URL', app.includes('if(currentAudio===m.id)releaseCurrentAudio()') && app.includes('function releaseCurrentAudio(){') && app.includes("player.removeAttribute('src');player.load()")]
 ];
 let failed = false;

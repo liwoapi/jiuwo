@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+// Regression coverage: story graph, isolated AU worldlines, session branching, Canon approval and rollback.
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

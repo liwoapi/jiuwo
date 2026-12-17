@@ -19,4 +19,9 @@ for (const id of ['rps','coin','dice','math','quiz','word','hangman','mines','re
 assert.ok(source.includes("case 'mini-action':miniGameAction(id,el.dataset.value||'');break;"), 'mini-game actions must be routed');
 assert.ok(source.includes("case 'game-exit':currentGame='';"), 'leaving a game must clear active keyboard controls');
 assert.ok(source.includes("case 'g2048-new':state.game.board=Array(16).fill(0);state.game.score=0;"), '2048 reset must not erase unrelated game saves');
-console.log('Game catalog checks passed: ' + entries.length + ' unique games.');
+assert.ok(source.includes("g.value==='跳过'||c.value==='反转'"), 'UNO AI must handle skip and reverse effects');
+assert.ok(source.includes("case 'ttt':{let b=state.game.ttt||Array(9).fill('');"), 'tic-tac-toe must have a guarded turn handler');
+assert.ok(source.includes("state.game.tttStatus='你获胜'"), 'tic-tac-toe must detect a player win');
+assert.ok(source.includes('function game2048CanMove(b)'), '2048 must detect terminal boards');
+assert.ok(source.includes('state.game.game2048Over=!game2048CanMove(b)'), '2048 must persist game-over state');
+console.log('Game catalog and core rule checks passed: ' + entries.length + ' unique games.');

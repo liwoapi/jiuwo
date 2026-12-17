@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const app = fs.readFileSync('app.js', 'utf8');
-const start = app.indexOf('function appendMediaErrorCard(');
+const start = app.indexOf('function safePhotoSource(');
 const end = app.indexOf('\nfunction appButton', start);
 assert.ok(start >= 0 && end > start, 'media error card and render functions must exist');
 const source = app.slice(start, end);

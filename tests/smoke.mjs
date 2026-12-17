@@ -113,6 +113,7 @@ await page.locator('[data-action="online-game-reset"]').click();
 if ((await page.locator('.online-tic-grid').innerText()).trim() !== '') throw new Error('Online game reset failed');
 
 await page.locator('[data-action="online-game-leave"]').click();
+if ((await page.locator('#onlineGameRoom').innerText()).trim() !== '') throw new Error('Online game room panel did not clear after leaving');
 
 await page.locator('[data-action="start-game"][data-id="connect"]').click();
 if (await page.locator('#gameStage .game-cell').count() !== 42) throw new Error('Connect Four board did not render');

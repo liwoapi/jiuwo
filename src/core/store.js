@@ -126,12 +126,12 @@ function legacyToV3(old, source) {
     createdAt: n.createdAt || n.at || new Date().toISOString(), readAt: n.readAt || null
   })) : [];
   const chats = Array.isArray(old.chats) ? old.chats : [];
-  state.sessions = chats.map(c => ({
+  state.sessions = [...state.sessions, ...chats.map(c => ({
     id: c.id || uid(), type: c.type || "direct", title: c.title || "旧会话",
     characterIds: c.roleIds || c.characterIds || [],
     messages: (c.messages || []).map(m => ({ id: m.id || uid(), role: m.role || (m.sender === "我" ? "user" : "assistant"), content: m.content || "", createdAt: m.createdAt || m.at || new Date().toISOString() })),
     settings: c.settings || {}, createdAt: c.createdAt || new Date().toISOString()
-  }));
+  }))];
   state.groups = Array.isArray(old.groups) ? old.groups : [];
   if (old.social) state.settings.social = old.social;
   if (old.settings) state.settings = { ...state.settings, ...old.settings, apiProfiles: [] };
@@ -237,7 +237,7 @@ export async function loadState() {
     const widget = page?.items.find(x => x.type === "widget" && x.widget === "photo");
     if (!widget || !oldId) return;
     const photo = state.gallery.find(x => x.id === oldId);
-    if (photo) widget.photoId = oldId;
+    if (photo) widget.assetId = oldId;
   });
   const legacyNote = old.noteText || old.notesText || localStorage.getItem("jiuwo_note_v2") || localStorage.getItem("jiuwo_notes");
   if (legacyNote && typeof legacyNote === "string") state.notes.push({ id:uid(), title:"旧版备忘录", content:legacyNote, updatedAt:new Date().toISOString() });

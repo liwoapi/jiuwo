@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v77')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v78')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -94,6 +94,7 @@ const checks = [
   ['lock screen and control center photo slots receive their intended layout rules', css.includes('.system-overlay .page-photo-slots') && css.includes('.lock-overlay .page-photo-slots{max-width:420px;margin:18px auto}')],
   ['photo slot removal controls have accessible labels', app.includes('remove.dataset.removePhoto=k') && app.includes("remove.setAttribute('aria-label','删除照片')")],
   ['snapshot restore sanitizes wallet ledger entries and order line items', app.includes("typeof x.title==='string'&&Number.isFinite(Number(x.delta))") && app.includes("s.orders=s.orders.filter(o=>typeof o.id==='string'") && app.includes("item.id==='string'&&Number.isFinite(Number(item.qty))")],
+  ['persisted photo sources are validated before image rendering and wallpaper CSS use', app.includes('function safePhotoSource(value)') && app.includes('let src=safePhotoSource(p.src)') && app.includes("let wallpaper=typeof state.settings.wallpaper==='string'&&/^data:image\\/")],
   ['snapshot restore filters malformed records, cart quantities and stale music references', app.includes("s.cart=s.cart.filter(x=>typeof x.id==='string'") && app.includes("musicQueue','musicFavorites','musicRecent") && app.includes("s.installedApps=[...new Set(s.installedApps.filter") && app.includes("s.desktopPages=Array.isArray(s.desktopPages)?s.desktopPages.filter(Array.isArray).map(page=>page.filter")]
 ];
 let failed = false;

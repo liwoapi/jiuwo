@@ -158,7 +158,8 @@ t=e.target.closest('[data-message-contact]');if(t){let c=state.contacts[+t.datas
 t=e.target.closest('[data-delete-contact]');if(t){state.contacts.splice(+t.dataset.deleteContact,1);save();render();return}
 t=e.target.closest('[data-platform]');if(t){toast(t.dataset.platform+'：等待官方授权接口配置');return}
 t=e.target.closest('[data-play-track]');if(t){let m=state.music[+t.dataset.playTrack];if(m){if(m.type==='external'&&m.url){window.open(m.url,'_blank','noopener');return} (async()=>{try{let blob=await mediaGet('music_'+m.id);if(!blob)throw Error('音频文件未找到');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$('audioPlayer').src=audioUrl;$('trackTitle').textContent=m.name;$('audioPlayer').play()}catch(err){toast(err.message)}})()}else toast('请重新导入该音频文件');return}
-t=e.target.closest('[data-delete-note]');if(t){state.notes.splice(state.notes.length-1-(+t.dataset.deleteNote),1);save();render();return}\nt=e.target.closest('[data-delete-gallery-photo]');if(t){state.photos=state.photos.filter(p=>p.key!==t.dataset.deleteGalleryPhoto);save();render();return}
+t=e.target.closest('[data-delete-note]');if(t){state.notes.splice(state.notes.length-1-(+t.dataset.deleteNote),1);save();render();return}
+t=e.target.closest('[data-delete-gallery-photo]');if(t){state.photos=state.photos.filter(p=>p.key!==t.dataset.deleteGalleryPhoto);save();render();return}
 t=e.target.closest('[data-cancel-order]');if(t){let o=state.orders.find(x=>x.id===t.dataset.cancelOrder);if(o&&o.status==='已付款'){o.status='已取消';addRecord('订单退款 '+o.id,o.total)}save();render();return}
 t=e.target.closest('[data-role-chat]');if(t){let ri=Number(t.dataset.roleChat),r=state.roles[ri],m=state.messages.find(x=>x.roleIndex===ri);if(!m){m={name:r.name,roleIndex:ri,items:[]};state.messages.push(m);save()}open('messages','thread-'+state.messages.indexOf(m));return}
 t=e.target.closest('[data-url]');if(t){window.open(t.dataset.url,'_blank','noopener');return}
@@ -234,10 +235,10 @@ if(e.target.id==='recordStop'&&mediaRecorder?.state==='recording'){mediaRecorder
 if(e.target.dataset.playRecord){(async()=>{let blob=await mediaGet('record_'+e.target.dataset.playRecord);if(blob){let u=URL.createObjectURL(blob),a=new Audio(u);a.play()}else toast('录音文件不存在')})()}
 if(e.target.id==='genericAction')toast('该应用的独立功能空间已建立，具体模块将继续实现');
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',async e=>{
 if(e.target.id==='importBackup'){let f=e.target.files[0];if(f){let rd=new FileReader();rd.onload=()=>{try{let b=JSON.parse(rd.result);if(b.format!=='JIUWO_BACKUP_V1'||!b.data)throw Error('备份格式不正确');state=Object.assign(structuredClone(initial),b.data);save();toast('备份恢复成功');render()}catch(err){toast('导入失败：'+err.message)}};rd.readAsText(f)}}
 if(e.target.id==='musicImport'){(async()=>{let files=Array.from(e.target.files);for(let f of files){let id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await mediaPut('music_'+id,f);state.music.push({id,name:f.name,type:'local'})}save();render();toast('已导入 '+files.length+' 首音乐')})().catch(err=>toast('音乐导入失败：'+err.message))}
-if(e.target.id==='playlistImport'){let f=e.target.files[0];if(f){let text=await f.text(),items=text.split(/\\r?\\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));items.forEach((url,i)=>state.music.push({id:'ext_'+Date.now()+'_'+i,name:url.split('/').pop()||'外部曲目',url,type:'external'}));save();render();toast('已导入 '+items.length+' 条播放列表记录')}}
+if(e.target.id==='playlistImport'){let f=e.target.files[0];if(f){let text=await f.text(),items=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));items.forEach((url,i)=>state.music.push({id:'ext_'+Date.now()+'_'+i,name:url.split('/').pop()||'外部曲目',url,type:'external'}));save();render();toast('已导入 '+items.length+' 条播放列表记录')}}
 if(e.target.id==='wallpaperInput'){let f=e.target.files[0];if(f)compressPhoto(f).then(src=>{state.settings.wallpaper=src;save();applyTheme()}).catch(err=>toast(err.message))}
 if(e.target.id==='galleryImport'||e.target.id==='cameraInput'){(async()=>{for(let f of Array.from(e.target.files)){let src=await compressPhoto(f);state.photos.push({key:'gallery_'+Date.now()+f.name,src,name:f.name})}save();render()})().catch(err=>toast('照片导入失败：'+err.message))}
 if(e.target.id==='downloadImport'){state.files=state.files||[];for(let f of Array.from(e.target.files))state.files.push({name:f.name,size:(f.size/1024).toFixed(1)+' KB'});save();render()}

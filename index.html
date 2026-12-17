@@ -176,8 +176,35 @@ main,.screen{background:#fbf9fd;color:#302b38}
 .sheet{background:#fff;border-color:#e6ddeb}
 .modal{color:#302b38}
 @media(display-mode:standalone){.status{background:#fbf9fd}.gesture-area{background:#fff}}
+
+/* Two-page phone desktop with independent vertical scroll and horizontal swipe */
+main{overflow:hidden;padding:0;background:#fbf9fd}
+.screen.active:not(#home){height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
+#home.active{height:100%;min-height:0;overflow:hidden}
+.home-pages{display:flex;flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none}
+.home-pages::-webkit-scrollbar{display:none}
+.home-page{flex:0 0 100%;width:100%;height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scrollbar-width:none;overscroll-behavior:contain;padding-bottom:14px}
+.home-page::-webkit-scrollbar{display:none}
+.page-heading{padding:24px 18px 20px;display:flex;flex-direction:column;gap:9px}
+.page-heading span{font-size:9px;letter-spacing:2px;color:#9b8caf}
+.page-heading b{font-size:25px;color:#493c59}
+.page-heading small{font-size:11px;color:#8e8498}
+.page-dots{display:flex;justify-content:center;gap:7px;padding:14px 0 5px}
+.page-dots span{width:6px;height:6px;border-radius:50%;background:#d9cfe7}
+.page-dots span.active{width:19px;border-radius:8px;background:#b9a3e4}
+.home-photo-preview{padding:0 16px 18px}
+.home-photo{width:100%;height:150px;object-fit:cover;border-radius:16px;border:1px solid #e8dff0}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px 30px}
+.gallery-item{overflow:hidden;border-radius:15px;border:1px solid #e8e0ef;background:#fff}
+.gallery-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.gallery-item div{padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gallery-item b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 0 100%}
+.gallery-item .textbtn{font-size:10px;color:#826a9d}
+.postfoot{display:flex;gap:8px;flex-wrap:wrap}
+.postfoot button{border-radius:10px;padding:6px 9px;border:1px solid #e8e0ef}
+@media(hover:hover){.home-pages{scrollbar-width:none}}
 </style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
-<section class="screen active" id="home">
+<section class="screen active" id="home"><div class="home-pages" id="homePages"><div class="home-page home-page-one">
   <div class="home-hero">
     <div class="hero-eyebrow">YOUR PERSONAL SPACE</div>
     <div class="hero-title">把世界，装进口袋。</div>
@@ -203,7 +230,18 @@ main,.screen{background:#fbf9fd;color:#302b38}
   </div>
   <div class="section-title recent-title"><b>最近角色</b><button onclick="nav('characters')">管理　›</button></div>
   <div id="homeRoles" class="home-recent"></div>
-</section>
+<div class="page-dots"><span class="active"></span><span></span></div></div><div class="home-page home-page-two">
+  <div class="page-heading"><span>YOUR LITTLE WORLD</span><b>应用与收藏</b><small>向左滑动切换桌面 · 向右滑动返回</small></div>
+  <div class="home-app-grid">
+    <button class="home-app" onclick="nav('gallery')"><span class="home-app-icon">▧</span><span class="home-app-text"><b>相册</b><small>照片 · 壁纸 · 收藏</small></span></button>
+    <button class="home-app" onclick="nav('apps')"><span class="home-app-icon">▦</span><span class="home-app-text"><b>应用抽屉</b><small>全部应用</small></span></button>
+    <button class="home-app" onclick="nav('settings')"><span class="home-app-icon">⚙</span><span class="home-app-text"><b>系统设置</b><small>主题 · 桌面 · 隐私</small></span></button>
+    <button class="home-app" onclick="nav('api')"><span class="home-app-icon">⌘</span><span class="home-app-text"><b>模型中心</b><small>API · 模型配置</small></span></button>
+  </div>
+  <div class="section-title"><b>桌面照片</b><button onclick="nav('gallery')">打开相册　›</button></div>
+  <div id="homePhotoPreview" class="home-photo-preview"><div class="empty">添加照片后，可以将喜欢的照片设为桌面壁纸。</div></div>
+  <div class="page-dots" aria-label="桌面页码"><span class="active"></span><span></span></div>
+</div></div></section>
 <section class="screen" id="characters"><div class="kicker">CHARACTER LIBRARY</div><div class="sectionhead"><b class="h1">角色中心</b><button onclick="openSheet('importSheet')">＋ 导入</button></div><div class="sub">每个人设都有独立世界树、世界书绑定、记忆池和社交身份。</div><div class="btnrow"><button class="btn primary" onclick="openSheet('newRoleSheet')">＋ 新建角色</button><button class="btn" onclick="document.getElementById('roleFile').click()">导入角色卡</button><input class="hide" type="file" id="roleFile" accept=".json,.png,.webp,.charx,.zip,image/png,image/webp" onchange="importRole(event)"></div><div id="roleList"></div></section>
 <section class="screen" id="roleDetail"><button class="textbtn" onclick="nav('characters')">‹ 返回角色中心</button><div id="roleDetailBody"></div></section>
 <section class="screen" id="world"><div class="kicker">CHARACTER KNOWLEDGE GRAPH</div><div class="sectionhead"><b class="h1">世界树</b><button onclick="openSheet('nodeSheet')">＋ 节点</button></div><div id="worldRolePicker"></div><div class="notice">世界树是角色自己的知识关系图，不等同于世界书。不同角色的图谱严格隔离；同名人物也不会自动合并。</div><div id="worldTree"></div></section>
@@ -215,7 +253,7 @@ main,.screen{background:#fbf9fd;color:#302b38}
 <section class="screen" id="story"><div class="kicker">STORY WORKSHOP</div><h1 class="h1">剧情工坊</h1><div class="notice">主线剧情、私人聊天分开保存。这里先建立章节与剧情事件管理入口。</div><div id="storyBody"></div></section>
 <section class="screen" id="api"><div class="kicker">MODEL PROVIDERS</div><h1 class="h1">API 中心</h1><div class="notice">API 密钥不能放进公开网页源码。正式接入需要服务端安全代理和加密存储；当前页面不会收集或保存真实密钥。</div><div class="card"><b>供应商配置</b><label class="label">服务商</label><select class="field" id="provider"><option>OpenAI-compatible</option><option>OpenAI</option><option>DeepSeek</option><option>Gemini</option><option>Anthropic</option><option>OpenRouter</option><option>自定义端点</option></select><label class="label">Base URL（仅作配置草稿）</label><input class="field" placeholder="https://api.example.com/v1"><label class="label">模型名称</label><input class="field" placeholder="model-name"><button class="btn" onclick="toast('当前仅保存配置草稿，尚未连接真实 API。')">保存本机草稿</button></div><div class="card"><b>模型路由</b><p class="desc">私人聊天、主线生成、记忆整理、摘要、世界树抽取、翻译、语音和图片任务应可分别指定模型。</p></div></section>
 <section class="screen" id="apps"><div class="kicker">APPLICATIONS</div><h1 class="h1">应用抽屉</h1><div class="grid" id="appGrid"></div></section>
-<section class="screen" id="settings"><div class="kicker">SYSTEM SETTINGS</div><h1 class="h1">系统设置</h1><div class="card"><b>数据与备份</b><p class="desc">导出本机数据 JSON，或从备份恢复。</p><div class="btnrow"><button class="btn" onclick="exportData()">导出数据</button><button class="btn" onclick="document.getElementById('backupFile').click()">导入备份</button><input id="backupFile" class="hide" type="file" accept=".json" onchange="restoreData(event)"></div></div><div class="card"><b>外观</b><div class="switchrow">深色系统界面 <input class="switch" type="checkbox" checked disabled></div><div class="switchrow">减少动画 <input class="switch" type="checkbox" onchange="document.body.classList.toggle('reduce',this.checked)"></div></div><div class="card"><b>系统状态</b><p class="desc">当前为本机预览版。云同步、真实 API、推送、语音通话和多人实时联机尚未接通。</p></div></section>
+<section class="screen" id="gallery"><div class="page-heading"><span>YOUR PHOTOS</span><b>相册</b><small>添加照片、整理收藏，也可以设为桌面壁纸。</small></div><div class="card"><label class="btn primary" for="photoFiles">＋ 添加照片</label><input id="photoFiles" type="file" accept="image/*" multiple hidden onchange="addPhotos(event)"><p class="desc">照片仅保存在当前设备的本地空间；建议单张不超过 8MB。</p></div><div id="galleryGrid" class="gallery-grid"></div></section><section class="screen" id="settings"><div class="kicker">SYSTEM SETTINGS</div><h1 class="h1">系统设置</h1><div class="card"><b>数据与备份</b><p class="desc">导出本机数据 JSON，或从备份恢复。</p><div class="btnrow"><button class="btn" onclick="exportData()">导出数据</button><button class="btn" onclick="document.getElementById('backupFile').click()">导入备份</button><input id="backupFile" class="hide" type="file" accept=".json" onchange="restoreData(event)"></div></div><div class="card"><b>外观</b><div class="switchrow">深色系统界面 <input class="switch" type="checkbox" checked disabled></div><div class="switchrow">减少动画 <input class="switch" type="checkbox" onchange="document.body.classList.toggle('reduce',this.checked)"></div></div><div class="card"><b>系统状态</b><p class="desc">当前为本机预览版。云同步、真实 API、推送、语音通话和多人实时联机尚未接通。</p></div></section>
 </main><nav class="sys-nav" id="sysNav">
  <button data-nav="home" class="active" onclick="nav('home')"><b>⌂</b><small>桌面</small></button>
  <button data-nav="characters" onclick="nav('characters')"><b>♙</b><small>角色</small></button>
@@ -235,24 +273,25 @@ main,.screen{background:#fbf9fd;color:#302b38}
 <script>
 const KEY='jiuwo_os_v1';let state=load();let activeRole=state.roles[0]?.id||null,activeChat=null,chatMode='private',socialTab='feed',memoryFilter='all';
 function uid(){return 'id_'+Math.random().toString(36).slice(2)+Date.now().toString(36)}
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(!raw)return defaults();const d=defaults();return {...d,...raw,roles:Array.isArray(raw.roles)?raw.roles:[],chats:Array.isArray(raw.chats)?raw.chats:[],posts:Array.isArray(raw.posts)?raw.posts:[],social:{...d.social,...(raw.social||{}),circles:Array.isArray(raw.social?.circles)?raw.social.circles:[]}}}catch{return defaults()}}
-function defaults(){return {roles:[],groups:[],posts:[],social:{mode:'isolated',paused:true,likes:false,comments:false,auto:'manual',circles:[]},chats:[],settings:{}}}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(!raw)return defaults();const d=defaults();return {...d,...raw,roles:Array.isArray(raw.roles)?raw.roles:[],chats:Array.isArray(raw.chats)?raw.chats:[],posts:Array.isArray(raw.posts)?raw.posts:[],gallery:Array.isArray(raw.gallery)?raw.gallery:[],wallpaper:raw.wallpaper||null,social:{...d.social,...(raw.social||{}),circles:Array.isArray(raw.social?.circles)?raw.social.circles:[]}}}catch{return defaults()}}
+function defaults(){return {roles:[],groups:[],posts:[],gallery:[],wallpaper:null,social:{mode:'isolated',paused:true,likes:false,comments:false,auto:'manual',circles:[]},chats:[],settings:{}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function toast(s){alert(s)}
-let screenHistory=[];
+let screenHistory=[],screenScroll={};
 function goBack(){if(screenHistory.length)nav(screenHistory.pop(),true);else nav('home')}
 function nav(id,fromHistory=false){
- const names={home:'',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'API 中心',apps:'应用抽屉',settings:'设置'};
+ const names={home:'',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'API 中心',apps:'应用抽屉',settings:'设置',gallery:'相册'};
  const currentId=document.querySelector('.screen.active')?.id||'home';
+ const main=document.getElementById('main');if(currentId!=='home')screenScroll[currentId]=main.scrollTop;
  if(!fromHistory&&id!==currentId)screenHistory.push(currentId);
  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
- document.getElementById('main').scrollTop=0;
+ main.scrollTop=id==='home'?0:(screenScroll[id]||0);
  document.getElementById('appbar').classList.toggle('visible',id!=='home');
  document.getElementById('appHeader').textContent=names[id]||'';
  const tab=id==='roleDetail'?'characters':id==='world'||id==='lore'||id==='memory'||id==='story'||id==='api'||id==='apps'||id==='socialSettings'?'home':id;
  document.querySelectorAll('#sysNav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===tab));
  if(id==='roleDetail')renderRoleDetail();
- renderAll();
+ renderAll();if(id==='gallery')renderGallery();
 }
 function openSheet(id){document.getElementById(id).classList.add('open')}function closeSheet(id){document.getElementById(id).classList.remove('open')}
 function current(){return state.roles.find(x=>x.id===activeRole)}
@@ -263,7 +302,7 @@ function readPngCard(b){let v=new DataView(b.buffer,b.byteOffset,b.byteLength),p
 function rolePicker(target){return '<label class="label">当前角色（数据完全隔离）</label><select class="field" onchange="activeRole=this.value;renderAll()">'+state.roles.map(r=>'<option value="'+r.id+'" '+(r.id===activeRole?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select>'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderAll(){renderHome();renderRoles();renderWorld();renderLore();renderMemories();renderChats();renderSocial();renderSocialSettings();renderStory();renderApps();renderGroupChoices()}
-function renderHome(){const count=document.getElementById('roleCount');if(count)count.textContent=state.roles.length?state.roles.length+' 个独立角色空间':'尚未创建角色';const list=document.getElementById('homeRoles');if(list)list.innerHTML=state.roles.slice(0,3).map(r=>'<button class="card row" style="width:100%;text-align:left;color:inherit" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')"><span class="avatar">'+esc((r.name||'?')[0])+'</span><span class="grow"><b>'+esc(r.name||'未命名角色')+'</b><span class="desc">'+esc((r.description||'尚未填写简介').slice(0,48))+'</span></span><span class="muted">›</span></button>').join('')||'<div class="empty">尚未创建角色</div>';}
+function renderHome(){const hero=document.querySelector('.home-hero');if(hero)hero.style.backgroundImage=state.wallpaper?'linear-gradient(#17101a44,#17101a44),url('+JSON.stringify(state.wallpaper)+')':'linear-gradient(112deg,#d6c8ff 0%,#e9dcff 48%,#fef0ff 100%)';const photo=document.getElementById('homePhotoPreview');if(photo)photo.innerHTML=state.wallpaper?'<img class="home-photo" src="'+state.wallpaper+'" onclick="nav(\'gallery\')">':'<div class="empty">添加照片后，可以将喜欢的照片设为桌面壁纸。</div>';const count=document.getElementById('roleCount');if(count)count.textContent=state.roles.length?state.roles.length+' 个独立角色空间':'尚未创建角色';const list=document.getElementById('homeRoles');if(list)list.innerHTML=state.roles.slice(0,3).map(r=>'<button class="card row" style="width:100%;text-align:left;color:inherit" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')"><span class="avatar">'+esc((r.name||'?')[0])+'</span><span class="grow"><b>'+esc(r.name||'未命名角色')+'</b><span class="desc">'+esc((r.description||'尚未填写简介').slice(0,48))+'</span></span><span class="muted">›</span></button>').join('')||'<div class="empty">尚未创建角色</div>';}
 function renderRoles(){document.getElementById('roleList').innerHTML=state.roles.map(r=>'<div class="card row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')"><div class="name">'+esc(r.name)+'</div><div class="desc">'+esc(r.description.slice(0,70)||'尚未填写角色简介')+'</div><div class="small">世界树 '+r.worldTrees.length+' · 世界书 '+r.lorebooks.length+' · 记忆 '+r.memories.length+'</div></div><button class="btn" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')">管理</button></div>').join('')||'<div class="empty">没有角色资料。可以新建，也可以导入 JSON/PNG 角色卡。</div>'}
 function renderRoleDetail(){let r=current();if(!r){document.getElementById('roleDetailBody').innerHTML='<div class="empty">请先创建角色</div>';return}document.getElementById('roleDetailBody').innerHTML='<div class="row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><h1 class="h1">'+esc(r.name)+'</h1><div class="muted">独立角色空间</div></div></div><div class="card"><div class="kicker">PERSONA</div><p class="sub">'+esc(r.description||'暂无人设描述')+'</p><button class="btn" onclick="editRole()">编辑基础人设</button></div><div class="grid"><button class="app" onclick="nav(\'world\')"><i>⌘</i><b>专属世界树</b><small>'+r.worldTrees.length+' 个图谱</small></button><button class="app" onclick="nav(\'lore\')"><i>▤</i><b>专属世界书</b><small>'+r.lorebooks.length+' 本</small></button><button class="app" onclick="nav(\'memory\')"><i>◉</i><b>专属记忆</b><small>'+r.memories.length+' 条</small></button><button class="app" onclick="nav(\'social\')"><i>◎</i><b>社交身份</b><small>'+ (r.social.enabled?'已授权':'默认隔离')+'</small></button></div><div class="card"><b>角色偏好与小癖好</b><div id="prefList">'+(r.preferences.map(p=>'<div class="node">'+esc(p)+'</div>').join('')||'<p class="desc">尚未添加</p>')+'</div><input class="field" id="prefInput" placeholder="添加口头禅、习惯、喜好、雷区…"><button class="btn" onclick="addPreference()">添加偏好</button></div><div class="card"><b>世界树管理</b><p class="desc">可为同一角色建立主世界、平行世界、时期版本，独立启用或关闭。</p><button class="btn" onclick="addTree()">＋ 新建世界树</button></div><div class="btnrow"><button class="btn" onclick="openRoleChat(&quot;private&quot;)">私人聊天</button><button class="btn" onclick="openRoleChat(&quot;story&quot;)">主线剧情</button><button class="btn danger" onclick="deleteRole()">删除角色</button></div>'}
 function editRole(){let r=current(),d=prompt('编辑角色基础人设',r.description);if(d!==null){r.description=d;save();renderRoleDetail()}}
@@ -284,16 +323,36 @@ function renderChatRoom(){let c=state.chats.find(x=>x.id===activeChat);if(!c)ret
 function sendLocal(){let c=state.chats.find(x=>x.id===activeChat),v=document.getElementById('chatDraft').value.trim();if(!v)return;c.messages.push({sender:'我',content:v});save();renderChatRoom()}
 function renderGroupChoices(){let el=document.getElementById('groupRoleChoices');if(el)el.innerHTML=state.roles.map(r=>'<label class="switchrow">'+esc(r.name)+'<input class="switch group-choice" type="checkbox" value="'+r.id+'"></label>').join('')||'<div class="empty">请先导入角色</div>'}
 function createGroup(){let ids=[...document.querySelectorAll('.group-choice:checked')].map(x=>x.value);if(!ids.length)return toast('至少选择一个群成员');let title=document.getElementById('groupName').value.trim()||'新群聊';state.chats.push({id:uid(),type:'group',title,roleIds:ids,messages:[],historyVisible:false});activeChat=state.chats.at(-1).id;save();closeSheet('groupSheet');chatMode='group';nav('chat');renderChats()}
-function renderSocial(){let el=document.getElementById('socialBody');if(socialTab==='feed'){el.innerHTML='<div class="card"><textarea class="field" id="postDraft" rows="2" placeholder="分享一点今天的事…"></textarea><button class="btn primary" onclick="publishPost()">发布动态</button></div>'+state.posts.map(p=>'<div class="post"><div class="row"><div class="avatar">'+esc(p.author[0])+'</div><div class="grow"><b>'+esc(p.author)+'</b><div class="small">'+new Date(p.at).toLocaleString()+'</div></div><span class="pill">'+esc(p.visibility)+'</span></div><p>'+esc(p.content)+'</p><div class="postfoot"><button onclick="likePost(\''+p.id+'\')">♡ '+p.likes.length+'</button><button onclick="commentPost(\''+p.id+'\')">评论 '+p.comments.length+'</button></div>'+p.comments.map(c=>'<div class="desc">'+esc(c.author)+'：'+esc(c.content)+'</div>').join('')+'</div>').join('')||'<div class="empty">还没有动态。</div>'}else if(socialTab==='contacts'){el.innerHTML=state.roles.map(r=>'<div class="card row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><b>'+esc(r.name)+'</b><div class="desc">'+(r.social.enabled?'已加入共同社交空间':'独立联系人 · 默认不互识')+'</div></div><button class="btn" onclick="introduceRole(\''+r.id+'\')">介绍给…</button></div>').join('')||'<div class="empty">通讯录为空</div>'}else if(socialTab==='circles'){el.innerHTML='<button class="btn primary" onclick="createCircle()">＋ 新建角色圈子</button>'+state.social.circles.map(c=>'<div class="card"><b>'+esc(c.name)+'</b><div class="desc">'+c.roleIds.length+' 位成员</div><div class="desc">'+c.roleIds.map(id=>esc(state.roles.find(r=>r.id===id)?.name||'')).join('、')+'</div></div>').join('')}else{el.innerHTML='<div class="notice">社交活动记录将在 AI 社交行为接入后记录每次浏览、点赞、评论、关注和触发原因。</div>'}}
-function publishPost(){let v=document.getElementById('postDraft').value.trim();if(!v)return;state.posts.unshift({id:uid(),author:'我',content:v,visibility:'自己',likes:[],comments:[],at:new Date().toISOString()});save()}
-function likePost(id){let p=state.posts.find(x=>x.id===id);p.likes.push('我');save()}
-function commentPost(id){let p=state.posts.find(x=>x.id===id),v=prompt('写评论');if(v){p.comments.push({author:'我',content:v});save()}}
+function renderSocial(){
+ let el=document.getElementById('socialBody');if(!el)return;
+ if(socialTab==='feed'){
+  el.innerHTML='<div class="card"><textarea class="field" id="postDraft" rows="2" placeholder="分享一点今天的事…"></textarea><button class="btn primary" onclick="publishPost()">发布动态</button></div>'+
+  (state.posts||[]).map(p=>{
+   const mine=p.ownerType==='user'||(!p.ownerType&&p.author==='我');
+   const owner=mine?'我':(p.author||'角色');
+   const actions='<div class="postfoot"><button onclick="likePost(\''+p.id+'\')">♡ '+(p.likes||[]).length+'</button><button onclick="commentPost(\''+p.id+'\')">评论 '+(p.comments||[]).length+'</button>'+
+   (mine?'<button onclick="editPost(\''+p.id+'\')">编辑</button><button onclick="deletePost(\''+p.id+'\')">删除</button>':'')+'</div>';
+   return '<div class="post"><div class="row"><div class="avatar">'+esc(owner[0]||'我')+'</div><div class="grow"><b>'+esc(owner)+'</b><div class="small">'+new Date(p.at).toLocaleString()+(p.editedAt?' · 已编辑':'')+'</div></div><span class="pill">'+esc(p.visibility||'自己')+'</span></div><p>'+esc(p.content||'')+'</p>'+actions+(p.comments||[]).map(c=>'<div class="desc">'+esc(c.author)+'：'+esc(c.content)+'</div>').join('')+'</div>';
+  }).join('')||'<div class="empty">还没有动态。</div>';
+ }else if(socialTab==='contacts'){el.innerHTML=state.roles.map(r=>'<div class="card row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><b>'+esc(r.name)+'</b><div class="desc">'+(r.social.enabled?'已加入共同社交空间':'独立联系人 · 默认不互识')+'</div></div><button class="btn" onclick="introduceRole(\''+r.id+'\')">介绍给…</button></div>').join('')||'<div class="empty">通讯录为空</div>'}
+ else if(socialTab==='circles'){el.innerHTML='<button class="btn primary" onclick="createCircle()">＋ 新建角色圈子</button>'+state.social.circles.map(c=>'<div class="card"><b>'+esc(c.name)+'</b><div class="desc">'+c.roleIds.length+' 位成员</div><div class="desc">'+c.roleIds.map(id=>esc(state.roles.find(r=>r.id===id)?.name||'')).join('、')+'</div></div>').join('')}
+ else{el.innerHTML='<div class="notice">角色动态和用户动态分开归属。角色记忆按角色独立保存，不会因其他角色浏览而共享。</div>'}
+}
+function publishPost(){let input=document.getElementById('postDraft'),v=input?.value.trim();if(!v)return;state.posts.unshift({id:uid(),ownerType:'user',author:'我',content:v,visibility:'自己',likes:[],comments:[],at:new Date().toISOString(),revision:1});save();socialTab='feed';}
+function editPost(id){let p=state.posts.find(x=>x.id===id);if(!p||(p.ownerType&&p.ownerType!=='user')||(!p.ownerType&&p.author!=='我'))return toast('只能编辑自己发布的动态');let v=prompt('编辑朋友圈内容',p.content||'');if(v===null)return;v=v.trim();if(!v)return toast('内容不能为空');p.content=v;p.revision=(p.revision||1)+1;p.editedAt=new Date().toISOString();save()}
+function deletePost(id){let p=state.posts.find(x=>x.id===id);if(!p||(p.ownerType&&p.ownerType!=='user')||(!p.ownerType&&p.author!=='我'))return toast('只能删除自己发布的动态');if(!confirm('删除这条朋友圈？删除后将从朋友圈中隐藏。角色已经独立保存的记忆不会被回写或串线。'))return;p.deletedAt=new Date().toISOString();p.deletedBy='user';state.posts=state.posts.filter(x=>x.id!==id);save()}
+function likePost(id){let p=state.posts.find(x=>x.id===id);if(!p)return;p.likes=p.likes||[];if(!p.likes.includes('我'))p.likes.push('我');save()}
+function commentPost(id){let p=state.posts.find(x=>x.id===id),v=prompt('写评论');if(v&&p){p.comments=p.comments||[];p.comments.push({author:'我',content:v,at:new Date().toISOString()});save()}}
+function renderGallery(){const el=document.getElementById('galleryGrid');if(!el)return;el.innerHTML=(state.gallery||[]).map(p=>'<div class="gallery-item"><img src="'+p.data+'"><div><b>'+esc(p.name)+'</b><button class="textbtn" onclick="setWallpaper(\''+p.id+'\')">设为壁纸</button><button class="textbtn" onclick="removePhoto(\''+p.id+'\')">删除</button></div></div>').join('')||'<div class="empty">相册还是空的，添加照片后会显示在这里。</div>'}
+function addPhotos(e){const files=[...(e.target.files||[])];files.forEach(file=>{if(!file.type.startsWith('image/'))return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const scale=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.82);state.gallery=state.gallery||[];state.gallery.unshift({id:uid(),name:file.name,data,createdAt:new Date().toISOString()});save();renderGallery()};im.src=rd.result};rd.readAsDataURL(file)});e.target.value=''}
+function setWallpaper(id){const p=(state.gallery||[]).find(x=>x.id===id);if(!p)return;state.wallpaper=p.data;save();toast('已设为桌面照片')}
+function removePhoto(id){if(!confirm('从相册删除这张照片？'))return;state.gallery=(state.gallery||[]).filter(x=>x.id!==id);if(state.wallpaper&&!(state.gallery||[]).some(x=>x.data===state.wallpaper))state.wallpaper=null;save();renderGallery()}
 function introduceRole(id){let a=current();if(!a){activeRole=id;return toast('先在角色中心选择介绍发起人')}let b=state.roles.find(x=>x.id===id);if(a.id===b.id)return;let mode=prompt('建立关系方式：输入“介绍”或“仅通讯录”');if(mode==='介绍'){a.social.contacts=a.social.contacts||[];a.social.contacts.push(b.id);toast(a.name+' 与 '+b.name+' 已建立介绍关系（本机示意）。')}else if(mode==='仅通讯录'){toast('仅添加通讯录条目，不建立认识关系。')}save()}
 function createCircle(){let name=prompt('圈子名称');if(!name)return;let chosen=prompt('输入要加入的角色名称，以逗号分隔');let ids=(chosen||'').split(',').map(n=>state.roles.find(r=>r.name.trim()===n.trim())?.id).filter(Boolean);state.social.circles.push({id:uid(),name,roleIds:ids});save()}
 function renderSocialSettings(){let el=document.getElementById('socialSettingsBody');if(!el)return;el.innerHTML='<div class="card"><b>全局社交关系模式</b>'+[['isolated','完全隔离（默认）'],['shared','共同社交空间'],['feed_only','只共享朋友圈'],['custom','自定义圈子']].map(([v,l])=>'<label class="switchrow">'+l+'<input type="radio" name="socialMode" '+(state.social.mode===v?'checked':'')+' onchange="state.social.mode=\''+v+'\';save()"></label>').join('')+'<div class="switchrow">暂停全部 AI 社交行为<input class="switch" type="checkbox" '+(state.social.paused?'checked':'')+' onchange="state.social.paused=this.checked;save()"></div></div><div class="card"><b>自动互动总权限</b><div class="switchrow">允许角色主动点赞<input class="switch" type="checkbox" '+(state.social.likes?'checked':'')+' onchange="state.social.likes=this.checked;save()"></div><div class="switchrow">允许角色主动评论<input class="switch" type="checkbox" '+(state.social.comments?'checked':'')+' onchange="state.social.comments=this.checked;save()"></div><label class="label">自动行为审批</label><select class="field" onchange="state.social.auto=this.value;save()"><option value="manual" '+(state.social.auto==='manual'?'selected':'')+'>仅手动</option><option value="approve" '+(state.social.auto==='approve'?'selected':'')+'>每次先审核</option><option value="auto" '+(state.social.auto==='auto'?'selected':'')+'>授权后自动执行</option></select></div>'+state.roles.map(r=>'<div class="card"><b>'+esc(r.name)+' · 独立权限</b>'+[['enabled','加入共同社交空间'],['view','查看授权朋友圈'],['like','主动点赞'],['comment','主动评论'],['post','主动发动态']].map(([k,l])=>'<div class="switchrow">'+l+'<input class="switch" type="checkbox" '+(r.social[k]?'checked':'')+' onchange="setRoleSocial(\''+r.id+'\',\''+k+'\',this.checked)"></div>').join('')+'</div>').join('')+'<div class="notice">全局关闭或角色关闭只停止未来互动，不自动删除已产生的动态、评论和关系历史。</div>'}
 function setRoleSocial(id,k,v){let r=state.roles.find(x=>x.id===id);r.social[k]=v;save()}
 function renderStory(){document.getElementById('storyBody').innerHTML=state.roles.map(r=>'<div class="card"><b>'+esc(r.name)+'</b><div class="desc">剧情分支与章节存档尚未接入模型引擎。</div><button class="btn" onclick="activeRole=\''+r.id+'\';openRoleChat(\'story\')">新建主线会话</button></div>').join('')||'<div class="empty">先创建角色</div>'}
-function renderApps(){let apps=[['♙','角色中心','characters'],['⌘','世界树','world'],['▤','世界书','lore'],['◉','记忆中心','memory'],['♡','聊天','chat'],['⌁','剧情工坊','story'],['◎','社交空间','social'],['⌘','API 中心','api'],['⚙','系统设置','settings']];document.getElementById('appGrid').innerHTML=apps.map(a=>'<button class="app" onclick="nav(\''+a[2]+'\')"><i>'+a[0]+'</i><b>'+a[1]+'</b></button>').join('')}
+function renderApps(){let apps=[['♙','角色中心','characters'],['⌘','世界树','world'],['▤','世界书','lore'],['◉','记忆中心','memory'],['♡','聊天','chat'],['⌁','剧情工坊','story'],['◎','社交空间','social'],['⌘','API 中心','api'],['▧','相册','gallery'],['⚙','系统设置','settings']];document.getElementById('appGrid').innerHTML=apps.map(a=>'<button class="app" onclick="nav(\''+a[2]+'\')"><i>'+a[0]+'</i><b>'+a[1]+'</b></button>').join('')}
 function deleteRole(){let r=current();if(!confirm('删除角色 '+r.name+' 及本机预览中的独立数据？'))return;state.roles=state.roles.filter(x=>x.id!==r.id);state.chats=state.chats.filter(c=>!c.roleIds.includes(r.id));activeRole=state.roles[0]?.id||null;save();nav('characters')}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jiuwo-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function restoreData(e){let f=e.target.files?.[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!d.roles||!d.social)throw Error('备份格式不正确');if(!confirm('恢复备份将替换当前本机预览数据，是否继续？'))return;state=d;activeRole=state.roles[0]?.id||null;save();toast('恢复完成')}catch(err){toast(err.message)} };rd.readAsText(f)}
@@ -301,7 +360,8 @@ function doSearch(q){let el=document.getElementById('searchResults');let s=q.toL
 function renderChatsAfterRoleChange(){renderChats()}
 function renderRolePickerAll(){}
 function renderAll(){renderHome();renderRoles();renderRoleDetail();renderWorld();renderLore();renderMemories();renderChats();renderSocial();renderSocialSettings();renderStory();renderApps();renderGroupChoices()}
+function bindHomeSwipe(){const pages=document.getElementById('homePages');if(!pages||pages.dataset.bound)return;pages.dataset.bound='1';pages.addEventListener('scroll',()=>{const page=pages.scrollLeft>pages.clientWidth*.45?1:0;document.querySelectorAll('.page-dots').forEach(d=>d.querySelectorAll('span').forEach((x,i)=>x.classList.toggle('active',i===page)))});}
 function updateClock(){const d=new Date();const t=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('clock').textContent=t;const b=document.getElementById('bigClock');if(b)b.textContent=t;const dt=document.getElementById('homeDate');if(dt)dt.textContent=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});}updateClock();setInterval(updateClock,30000);
-renderAll();nav('home');if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('offline shell unavailable',e)));}
+renderAll();nav('home');bindHomeSwipe();if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('offline shell unavailable',e)));}
 window.addEventListener('error',e=>{console.error('JIUWO UI error:',e.message);});
 </script></body></html>

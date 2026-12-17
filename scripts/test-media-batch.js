@@ -82,6 +82,27 @@ async function testPhotoSlotReplacement() {
   }
 }
 
+function testLocalBackupMediaValidation() {
+  const start = app.indexOf('function validateBackupMediaEntry(');
+  const end = app.indexOf('\n\nfunction esc(', start);
+  assert.ok(start >= 0 && end > start, 'local backup media validation helpers must exist');
+  const helpers = new Function('atob', 'Blob', 'Uint8Array', app.slice(start, end) + ';return { validateBackupMediaEntry, dataUrlBlob }');
+  const api = helpers(atob, Blob, Uint8Array);
+  const seen = new Set();
+  const valid = { id: 'photo_gallery_1', data: 'data:image/png;base64,aW1n', size: 3, type: 'image/png' };
+  api.validateBackupMediaEntry(valid, seen);
+  assert.equal(api.dataUrlBlob(valid.data, valid.type).size, 3);
+  assert.equal(api.dataUrlBlob(valid.data, valid.type).type, 'image/png');
+  assert.throws(() => api.validateBackupMediaEntry({ ...valid, id: 'unknown_1' }, new Set()), /无效媒体记录/);
+  assert.throws(() => api.validateBackupMediaEntry({ ...valid, data: 'data:image/png;base64,not valid!' }, new Set()), /无效媒体记录/);
+  assert.throws(() => api.validateBackupMediaEntry({ ...valid, type: 'image/png\\ntext/html' }, new Set()), /无效媒体记录/);
+  assert.throws(() => api.validateBackupMediaEntry(valid, seen), /无效媒体记录/);
+  assert.throws(() => {
+    const blob = api.dataUrlBlob(valid.data, valid.type);
+    if (blob.size !== 4) throw new Error('备份媒体大小与清单不一致：' + valid.id);
+  }, /大小与清单不一致/);
+}
+
 async function main() {
   {
     const h = createHarness({ failAt: 2 });
@@ -116,7 +137,8 @@ async function main() {
     assert.deepEqual(h.counts(), { writes: 0, saveCalls: 0, renders: 0 });
   }
   await testPhotoSlotReplacement();
-  process.stdout.write('PASS media batch and photo slot runtime tests (batch rollback, quota rollback, success, empty batch, photo replace rollback)\\n');
+  testLocalBackupMediaValidation();
+  process.stdout.write('PASS media batch, photo slot and local backup validation tests\\n');
 }
 
 main().catch(error => {

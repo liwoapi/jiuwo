@@ -90,6 +90,21 @@ if (await page.locator('#gameStage .mahjong-tile').count() !== 13) throw new Err
 await page.locator('[data-action="mahjong-draw"]').click();
 if (await page.locator('#gameStage .mahjong-tile').count() !== 14) throw new Error('Mahjong draw should add a tile');
 await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="undercover"]').click();
+await page.locator('#partyNames').fill('甲,乙,丙,丁');
+await page.locator('#undercoverCount').selectOption('1');
+await page.locator('[data-action="undercover-start"]').click();
+for (let i = 0; i < 4; i++) {
+  await page.locator('[data-action="undercover-reveal"]').click();
+  if (!(await page.locator('#gameStage').innerText()).includes('你的身份是')) throw new Error('Undercover private role reveal failed');
+  await page.locator('[data-action="undercover-next"]').click();
+}
+if (!(await page.locator('#gameStage').innerText()).includes('讨论与投票')) throw new Error('Undercover discussion phase did not start');
+await page.locator('#undercoverEliminate').selectOption('甲');
+await page.locator('[data-action="undercover-eliminate"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('剩余 3 人')) throw new Error('Undercover elimination did not update active players');
+
+await page.locator('[data-action="game-exit"]').click();
 await page.locator('[data-action="start-game"][data-id="chess"]').click();
 if (await page.locator('#gameStage .xiang-square').count() !== 90) throw new Error('Xiangqi board should contain 90 points');
 

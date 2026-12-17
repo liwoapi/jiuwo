@@ -112,3 +112,19 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .chat-time{display:block;margin-top:6px;font-size:9px;line-height:1.35;color:#91869a;text-align:right;opacity:.85}.chat-bubble.mine .chat-time{color:#81738e}.chat-edit-button{display:block;margin:5px 0 0 auto;padding:3px 8px;font-size:10px}
 
 .chat-audio-button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:11px}.chat-bubble.mine .chat-audio-button{background:#f7effa}
+
+
+/* Per-conversation chat appearance */
+.chat-screen{background:var(--chat-background,#f4f5f7);border-radius:16px;padding:12px;min-width:0}
+.chat-screen .chat-bubble,.chat-screen .chat-novel-line{font-family:var(--chat-font-family,system-ui);font-size:var(--chat-font-size,16px);line-height:var(--chat-line-height,1.6)}
+.chat-screen .chat-bubble.mine{background:var(--chat-mine-bg,#dceafe)}
+.chat-screen .chat-bubble:not(.mine){background:var(--chat-role-bg,#fff)}
+.chat-screen[data-chat-mode="immersive"]{min-height:calc(100dvh - 150px);padding:8px;overflow:auto}
+.chat-screen[data-chat-mode="immersive"] .chat-header{position:sticky;top:0;z-index:3;background:var(--chat-background,#f4f5f7);padding:8px 0}
+.chat-screen[data-chat-mode="immersive"] .chat-header p{display:none}
+.chat-screen[data-chat-mode="immersive"]>.card{display:none}
+.chat-screen[data-chat-mode="immersive"] .chat-conversation{min-height:58vh;max-height:calc(100dvh - 220px);overflow-y:auto}
+.chat-screen[data-chat-mode="novel"] .chat-bubble{background:transparent!important;box-shadow:none;border:0;border-bottom:1px solid rgba(120,120,120,.2);border-radius:0;max-width:100%;width:100%;padding:10px 4px}
+.chat-screen[data-chat-mode="novel"] .chat-novel-line{padding:12px 8px;border-bottom:1px solid rgba(120,120,120,.18);overflow-wrap:anywhere}
+.chat-screen[data-chat-mode="novel"] .chat-novel-line.mine{text-align:right}
+.chat-screen[data-chat-mode="novel"] .chat-novel-line.theirs{text-align:left}

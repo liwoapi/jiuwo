@@ -451,7 +451,7 @@ await page.locator('[data-action="story-session-message-add"]').click();
 await page.locator('#storyMessageText').fill('主线分支起点');
 await page.locator('[data-action="story-session-message-save"]').click();
 await page.waitForFunction(() => document.querySelector('[data-action="story-session-branch-message"]') !== null);
-await page.locator('[data-action="story-session-branch-message"]').click();
+await page.locator('[data-action="story-session-branch-message"]').last().click();
 await page.waitForFunction(() => document.querySelectorAll('[data-action="story-session-open"]').length === 2);
 await page.locator('[data-action="story-session-message-add"]').click();
 await page.locator('#storyMessageText').fill('平行分支新增剧情');

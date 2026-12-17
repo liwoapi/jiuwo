@@ -405,7 +405,7 @@ let memoryApprovalBehaviorWorks=false;try{
  const duplicateCandidate={id:'duplicate',targetBucket:'memories',title:'重复标题',content:'这是一段长度足够用于重复判断的记忆内容。'};
  const first=run(duplicateCandidate,{memories:[{title:'重复标题',content:'旧内容'}]});
  const second=run({...duplicateCandidate,conflictStatus:'possible_duplicate'},{memories:[{title:'重复标题',content:'旧内容'}]},true);
- const approved=valid.role.memories[0],safe=metadata.role.callMemories[0],confirmed=second.role.memories[0];
+ const approved=valid.role.memories[0],safe=metadata.role.callMemories[0],confirmed=second.role.memories[1];
  memoryApprovalBehaviorWorks=approved&&approved.title.length===200&&approved.content.length===20000&&approved.confidence===1&&approved.provenance.sourceType==='wechat_chat'&&approved.provenance.sourceSessionIndex===0&&approved.provenance.sourceSessionId==='thread-1'&&approved.epistemic_status==='explicit'&&valid.role.memoryCandidates.length===0&&invalid.role.memories.length===0&&invalid.role.memoryCandidates.length===1&&empty.role.memories.length===0&&empty.role.memoryCandidates.length===1&&safe&&safe.confidence===0.5&&safe.epistemic_status==='inferred'&&safe.provenance.sourceType==='legacy'&&safe.provenance.sourceSessionIndex===null&&safe.provenance.sourceSessionId===null&&safe.provenance.sourceRoleName.length===120&&first.role.memories.length===1&&first.role.memoryCandidates[0].conflictStatus==='possible_duplicate'&&first.events.confirm===0&&confirmed&&confirmed.conflictStatus==='confirmed_duplicate'&&second.events.confirm===1;
 }catch{}
 checks.push(['memory candidate approval behavior validates destination, rejects empty content, bounds fields, normalizes confidence/provenance and requires a second confirmation for duplicates',memoryApprovalBehaviorWorks]);

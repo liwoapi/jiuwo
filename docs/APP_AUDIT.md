@@ -1297,3 +1297,12 @@
 - 私聊使用会话 ID，群聊使用 group: 前缀 key，避免不同会话 ID 冲突。每个会话覆盖互不影响。
 - GitHub Actions run #1249：会话图谱覆盖、禁用、默认继承及私聊/群聊隔离断言通过。R052 已标记测试通过。
 - 真机验收仍需检查长会话列表、图谱删除后覆盖失效、角色版本切换后覆盖优先级及群聊成员变化。
+
+
+## P070 跨角色显式引用与来源图谱隔离（2026-12-18）
+
+- 引用创建要求用户主动操作并明确勾选授权；确认项默认不勾选。可选 context 注入或 reference-only 保存，并按 private/group/mainline 分别授予范围。
+- 每条引用记录 sourceGraphId/sourceNodeId 与 targetRoleId/targetGraphId/targetNodeId。prompt resolver 同时检查来源图谱、来源节点、授权类型、范围、用户确认、引用启用状态及目标节点有效性。
+- 跨角色共享以只读摘要提供，不复制/合并节点。撤销只移除授权记录，双方原始节点保留；同名实体和相同节点 ID 不会自动共享。
+- 角色版本快照包含 worldGraphs、activeWorldGraphId 与 worldReferences，恢复版本时同步恢复图谱绑定和引用记录。
+- GitHub Actions run #1282（commit `dde4e3fd`）非游戏产品断言全部通过；剩余 3 项失败均为冻结游戏专项。

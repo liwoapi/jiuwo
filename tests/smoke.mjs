@@ -279,7 +279,7 @@ await page.locator('#storyLinkEffectValue').fill('1');
 await page.locator('[data-action="story-link-save"]').click();
 await page.waitForFunction(() => document.querySelector('#appContent')?.innerText.includes('起始场景 → 隐藏结局'));
 if (!(await page.locator('#appContent').innerText()).includes('起始场景 → 隐藏结局')) throw new Error('Story scene link was not created');
-if (await page.locator('#storyCanvas svg path').count() !== 1) throw new Error('Story graph connector was not drawn');
+if (await page.locator('#storyCanvas svg > path').count() !== 1) throw new Error('Story graph connector was not drawn');
 await page.locator('.story-node').nth(1).locator('[data-action="story-link-add"]').click();
 await page.locator('#storyLinkLabel').fill('回到起点');
 await page.locator('[data-action="story-link-save"]').click();

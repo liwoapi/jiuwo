@@ -21,3 +21,6 @@ The game center now exposes 30 distinct entries. Local games and pass-the-device
 - UNO now follows the two-player draw decision: if the drawn card is playable, the player may play that exact card or pass; if it is not playable, the turn advances. +2, +4, skip and reverse correctly skip the opposing turn in this two-player implementation.
 - 斗地主 AI now generates single/pair/triple, triple-with-single/pair, bomb/rocket, straights, consecutive pairs and four-with-two candidates.
 - Character growth, memory-pair timeout, Connect Four draw, tic-tac-toe terminal states and 2048 no-move terminal state have dedicated regression checks.
+
+
+Mobile Chromium smoke tests and the game catalog/action-wiring checks passed on the rebuild branch. The current production release was not replaced; the branch remains isolated pending the broader 380-item acceptance work.

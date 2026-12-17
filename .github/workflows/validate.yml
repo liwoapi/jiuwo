@@ -22,3 +22,5 @@ jobs:
         run: node scripts/test-media-batch.js
       - name: Test atomic cloud backups
         run: node scripts/test-cloud-backup.js
+      - name: Test media rendering failures
+        run: node scripts/test-media-render.js

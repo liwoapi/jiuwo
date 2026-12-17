@@ -20,7 +20,7 @@ const initial={wallet:{balance:1000,records:[]},contacts:[],cart:[],orders:[],pr
 ],music:[],notes:[],posts:[],calls:[],messages:[],roles:[],photos:[],reminders:[],events:[],settings:{theme:'lavender',platformLinks:[]}};
 let state=load(), stack=[{app:'home',sub:'main'}], toastTimer=null, selectedContact=null, audioUrl=null, currentAudio=null, gameBoard=[],activeCall=null,apiConfig={base:'',key:'',model:''};
 function load(){try{return Object.assign(structuredClone(initial),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{return structuredClone(initial)}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){toast('保存空间不足，请先导出备份');return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){toast('保存空间不足，请先导出备份');return false}}\nlet mediaDBPromise;function mediaDB(){if(!mediaDBPromise)mediaDBPromise=new Promise((resolve,reject)=>{let q=indexedDB.open('jiuwo_media_v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('assets',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});return mediaDBPromise}async function mediaPut(id,blob){let db=await mediaDB();return new Promise((resolve,reject)=>{let tx=db.transaction('assets','readwrite');tx.objectStore('assets').put({id,blob});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}async function mediaGet(id){let db=await mediaDB();return new Promise((resolve,reject)=>{let q=db.transaction('assets').objectStore('assets').get(id);q.onsuccess=()=>resolve(q.result?.blob||null);q.onerror=()=>reject(q.error)})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function appMeta(id){return APPS.find(a=>a[0]===id)||[id,id,'◈']}
@@ -123,7 +123,7 @@ t=e.target.closest('[data-call-contact]');if(t){let c=state.contacts[+t.dataset.
 t=e.target.closest('[data-message-contact]');if(t){let c=state.contacts[+t.dataset.messageContact];let m=state.messages.find(x=>x.name===c.name);if(!m){m={name:c.name,items:[]};state.messages.push(m)}open('messages');return}
 t=e.target.closest('[data-delete-contact]');if(t){state.contacts.splice(+t.dataset.deleteContact,1);save();render();return}
 t=e.target.closest('[data-platform]');if(t){toast(t.dataset.platform+'：等待官方授权接口配置');return}
-t=e.target.closest('[data-play-track]');if(t){let m=state.music[+t.dataset.playTrack];if(m&&m.url){$('audioPlayer').src=m.url;$('trackTitle').textContent=m.name;$('audioPlayer').play()}else toast('请重新导入该音频文件');return}
+t=e.target.closest('[data-play-track]');if(t){let m=state.music[+t.dataset.playTrack];if(m){(async()=>{try{let blob=await mediaGet('music_'+m.id);if(!blob)throw Error('音频文件未找到');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$('audioPlayer').src=audioUrl;$('trackTitle').textContent=m.name;$('audioPlayer').play()}catch(err){toast(err.message)}})()}else toast('请重新导入该音频文件');return}
 t=e.target.closest('[data-delete-note]');if(t){state.notes.splice(state.notes.length-1-(+t.dataset.deleteNote),1);save();render();return}
 t=e.target.closest('[data-cancel-order]');if(t){let o=state.orders.find(x=>x.id===t.dataset.cancelOrder);if(o&&o.status==='已付款'){o.status='已取消';addRecord('订单退款 '+o.id,o.total)}save();render();return}
 t=e.target.closest('[data-role-chat]');if(t){open('messages','role-'+t.dataset.roleChat);return}
@@ -159,7 +159,7 @@ if(e.target.id==='genericAction')toast('该应用的独立功能空间已建立�
 });
 document.addEventListener('change',e=>{
 if(e.target.id==='importBackup'){let f=e.target.files[0];if(f){let rd=new FileReader();rd.onload=()=>{try{let b=JSON.parse(rd.result);if(b.format!=='JIUWO_BACKUP_V1'||!b.data)throw Error('备份格式不正确');state=Object.assign(structuredClone(initial),b.data);save();toast('备份恢复成功');render()}catch(err){toast('导入失败：'+err.message)}};rd.readAsText(f)}}
-if(e.target.id==='musicImport'){Array.from(e.target.files).forEach(f=>{let url=URL.createObjectURL(f);state.music.push({name:f.name,url});});save();render();toast('已导入 '+e.target.files.length+' 首音乐')}
+if(e.target.id==='musicImport'){(async()=>{let files=Array.from(e.target.files);for(let f of files){let id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await mediaPut('music_'+id,f);state.music.push({id,name:f.name})}save();render();toast('已导入 '+files.length+' 首音乐')})().catch(err=>toast('音乐导入失败：'+err.message))}
 if(e.target.id==='galleryImport'){Array.from(e.target.files).forEach(f=>{let rd=new FileReader();rd.onload=()=>{state.photos.push({key:'gallery_'+Date.now()+f.name,src:rd.result,name:f.name});save();render()};rd.readAsDataURL(f)})}
 });
 document.addEventListener('input',e=>{
@@ -170,6 +170,6 @@ $('homePager').addEventListener('scroll',()=>{let i=Math.round($('homePager').sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')back();if(current().app==='games'&&current().sub==='2048'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move2048(e.key.replace('Arrow','').toLowerCase())}});
 $('homePager').addEventListener('touchstart',()=>{});
 let touchX=0;$('appScreen').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true});$('appScreen').addEventListener('touchend',e=>{if(current().app==='games'&&current().sub==='2048'){let dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>25)move2048(dx>0?'right':'left')}},{passive:true});
-setInterval(()=>{$('statusTime').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});if(current().app==='clock')render()},30000);
+setInterval(()=>{$('statusTime').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});if(activeCall&&$('callTimer')){let s=Math.floor((Date.now()-activeCall.at)/1000);$('callTimer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},1000);
 render();
 })();

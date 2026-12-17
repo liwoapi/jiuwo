@@ -144,8 +144,8 @@ t=e.target.closest('[data-product]');if(t){open('shop',t.dataset.product);return
 t=e.target.closest('[data-cart-plus]');if(t){let x=state.cart.find(x=>x.id===t.dataset.cartPlus);x.qty++;save();render();return}
 t=e.target.closest('[data-cart-minus]');if(t){let x=state.cart.find(x=>x.id===t.dataset.cartMinus);if(--x.qty<=0)state.cart=state.cart.filter(y=>y!==x);save();render();return}
 t=e.target.closest('[data-dial]');if(t){$('dialNumber').value+=t.dataset.dial;return}
-t=e.target.closest('[data-call-contact]');if(t){let c=state.contacts[+t.dataset.callContact];state.calls.push({name:c.name,number:c.phone,at:Date.now(),type:'已拨出 · 虚拟通话'});save();toast('虚拟通话已结束，已写入通话记录');return}
-t=e.target.closest('[data-message-contact]');if(t){let c=state.contacts[+t.dataset.messageContact];let m=state.messages.find(x=>x.name===c.name);if(!m){m={name:c.name,items:[]};state.messages.push(m)}open('messages');return}
+t=e.target.closest('[data-call-contact]');if(t){let c=state.contacts[+t.dataset.callContact];activeCall={name:c.name,number:c.phone,at:Date.now()};open('phone','active');return}
+t=e.target.closest('[data-message-contact]');if(t){let c=state.contacts[+t.dataset.messageContact];let m=state.messages.find(x=>x.name===c.name);if(!m){m={name:c.name,items:[]};state.messages.push(m)}open('messages','thread-'+state.messages.indexOf(m));return}
 t=e.target.closest('[data-delete-contact]');if(t){state.contacts.splice(+t.dataset.deleteContact,1);save();render();return}
 t=e.target.closest('[data-platform]');if(t){toast(t.dataset.platform+'：等待官方授权接口配置');return}
 t=e.target.closest('[data-play-track]');if(t){let m=state.music[+t.dataset.playTrack];if(m){(async()=>{try{let blob=await mediaGet('music_'+m.id);if(!blob)throw Error('音频文件未找到');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$('audioPlayer').src=audioUrl;$('trackTitle').textContent=m.name;$('audioPlayer').play()}catch(err){toast(err.message)}})()}else toast('请重新导入该音频文件');return}

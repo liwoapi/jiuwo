@@ -36,4 +36,7 @@ assert.ok(source.includes('while(g.xp>=g.level*100)'), 'character growth must su
 assert.ok(source.includes("g.you>=3||g.cpu>=3"), 'rock-paper-scissors must end at three wins');
 assert.ok(source.includes('g.timerToken===token'), 'reaction timer must reject stale callbacks');
 assert.ok(source.includes("t.prompt=['春风拂过湖面"), 'typing challenge reset must choose a fresh prompt');
+assert.ok(source.includes("g.drawnCardId=drawn.id"), 'UNO must preserve the identity of a playable drawn card');
+assert.ok(source.includes("case 'uno-pass':"), 'UNO must allow passing after drawing a playable card');
+assert.ok(source.includes("c.id!==g.drawnCardId"), 'UNO must restrict the post-draw play to the drawn card');
 console.log('Game catalog and core rule checks passed: ' + entries.length + ' unique games.');

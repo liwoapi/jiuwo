@@ -90,3 +90,5 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .wallet-record-row{text-align:left;width:100%;cursor:pointer}.wallet-delta{font-size:13px;font-variant-numeric:tabular-nums}.wallet-delta.positive,.wallet-detail .positive{color:#3c8b69}.wallet-delta.negative,.wallet-detail .negative{color:#b65e76}.wallet-detail{display:flex;flex-direction:column;gap:10px}.wallet-detail strong{font-size:28px}.wallet-detail p{margin:0;font-size:12px;color:var(--muted)}
 
 .wallet-order-total{display:flex;align-items:center;justify-content:space-between;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}.wallet-order-total strong{font-size:20px}.wallet-detail{overflow-wrap:anywhere}
+
+.calculator-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.calculator-keys button{min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font-weight:600}.calculator-keys button:active{transform:scale(.97)}

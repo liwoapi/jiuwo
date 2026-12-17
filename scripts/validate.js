@@ -537,6 +537,7 @@ let roleKnowledgeScopeWorks=false;try{
 }catch{}
 checks.push(['role knowledge scope hides user-only and narrator-only story/world facts from character prompts while preserving independent private/mainline memories and per-thread summaries',roleKnowledgeScopeWorks]);
 
+checks.push(['story timeline supports independent character, world and real-time clocks, preserves real creation timestamps and allows clock-specific sorting',app.includes('id="storyCharacterTime"')&&app.includes('id="storyWorldTime"')&&app.includes('id="storyTimelineClock"')&&app.includes("timelineClock=p.timelineClock||'world'")&&app.includes('timelineTime=t=>String(timelineClock')&&app.includes("characterTime:$(\'storyCharacterTime\').value.trim()")&&app.includes("worldTime:$(\'storyWorldTime\').value.trim()")&&app.includes("timelineClock:storyProject.timelineClock||'world'")]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

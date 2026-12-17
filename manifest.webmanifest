@@ -1,1 +1,24 @@
-{"name":"酒窝 JIUWO","short_name":"酒窝","description":"你的私人角色与故事空间","start_url":"/","scope":"/","display":"standalone","orientation":"portrait","background_color":"#f7f3fa","theme_color":"#e8dff5","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "酒窝 JIUWO",
+  "short_name": "酒窝",
+  "description": "本地优先的私人虚拟手机与角色空间",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171b1c",
+  "theme_color": "#171b1c",
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

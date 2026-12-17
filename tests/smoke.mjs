@@ -1,0 +1,288 @@
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+await page.route('https://esm.sh/**', route => route.fulfill({
+  status: 200,
+  contentType: 'text/javascript',
+  body: `
+    export function createClient() {
+      const builder = {
+        select(){ return this }, eq(){ return this }, order(){ return this }, in(){ return this },
+        maybeSingle: async()=>({data:null,error:null}), single: async()=>({data:null,error:null}),
+        insert: async()=>({data:null,error:null}), update(){return this}
+      };
+      return {
+        auth:{
+          onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},
+          getSession:async()=>({data:{session:null},error:null}),
+          signOut:async()=>({error:null}),
+          signInWithPassword:async()=>({error:new Error('mock auth')}),
+          signUp:async()=>({error:new Error('mock auth')})
+        },
+        from(){return Object.create(builder)},
+        storage:{from(){return {upload:async()=>({error:null}),list:async()=>({data:[],error:null}),download:async()=>({data:new Blob(),error:null})}}},
+        channel(){let sync=null,tracked=null;return {on(event,filter,cb){if(event==='presence'&&filter?.event==='sync')sync=cb;return this},subscribe(cb){Promise.resolve().then(()=>cb('SUBSCRIBED'));return this},async track(p){tracked=p;if(sync)sync();return 'ok'},presenceState(){return tracked?{[tracked.id]:[tracked],guest:[{id:'mock-guest',name:'远端玩家',host:false}]}:{}},async send(){return 'ok'}}},
+        removeChannel(){}
+      };
+    }
+  `
+}));
+await page.route('https://fonts.googleapis.com/**', route => route.abort());
+await page.route('https://fonts.gstatic.com/**', route => route.abort());
+await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#homePages .home-page');
+
+if (await page.locator('#homePages .home-page').count() !== 3) throw new Error('Expected three initial desktop pages');
+
+await page.locator('[data-app="characters"]').first().click();
+await page.locator('[data-action="create-role"]').click();
+await page.locator('#rName').fill('测试角色');
+await page.locator('#rDesc').fill('一个用于自动化验收的角色设定。');
+await page.locator('[data-action="save-role"]').click();
+await page.waitForSelector('[data-action="role-chat-main"]');
+
+await page.locator('[data-action="role-world"]').click();
+await page.locator('[data-action="world-add"]').click();
+await page.locator('#worldTitle').fill('测试节点');
+await page.locator('#worldBody').fill('节点内容');
+await page.locator('[data-action="world-save"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('测试节点')) throw new Error('World-tree node was not rendered');
+
+await page.locator('#navHome').click();
+await page.locator('[data-action="add-page"]').click();
+if (await page.locator('#homePages .home-page').count() !== 4) throw new Error('Desktop page add did not work');
+
+await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="clock"]').click();
+await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="calendar"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.widget').count() < 2) throw new Error('Multiple desktop widgets did not render');
+await page.locator('#homePages .home-page').first().locator('[data-widget]').first().locator('[data-action="edit-widget"]').click();
+await page.locator('#widgetSize').selectOption('wide');
+await page.locator('[data-action="widget-save"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.widget.wide-widget').count() < 1) throw new Error('Desktop widget width preset did not apply');
+await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="note"]').click();
+await page.locator('#homePages .home-page').first().locator('.widget[data-widget]').last().locator('[data-action="edit-widget"]').click();
+await page.locator('#widgetSize').selectOption('tall');
+await page.locator('[data-action="widget-save"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.widget.tall-widget').count() < 1) throw new Error('Note widget size preset did not apply');
+
+await page.locator('[data-action="add-widget"]').first().click();
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j0a8AAAAASUVORK5CYII=', 'base64');
+let chooser = page.waitForEvent('filechooser');
+await page.locator('[data-action="widget-choice"][data-id="photo"]').click();
+await (await chooser).setFiles({name:'one.png',mimeType:'image/png',buffer:png});
+await page.locator('#homePages .home-page').first().locator('.widget.photo [data-action="edit-widget"]').last().click();
+chooser = page.waitForEvent('filechooser');
+await page.locator('[data-action="widget-photo"]').click();
+await (await chooser).setFiles({name:'two.png',mimeType:'image/png',buffer:png});
+await page.locator('#homePages .home-page').first().locator('.widget.photo [data-action="edit-widget"]').last().click();
+await page.locator('#widgetPhotoIds').selectOption([{label:'one.png'},{label:'two.png'}]);
+await page.locator('#widgetPhotoLayout').selectOption('collage');
+await page.locator('[data-action="widget-save"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.photo-widget-grid.collage img').count() !== 2) throw new Error('Photo collage widget did not render two images');
+
+
+
+await page.locator('.profile-dot').first().click();
+await page.waitForSelector('#appDrawer');
+await page.locator('#appDrawer [data-app="calculator"]').click();
+await page.waitForSelector('#calcDisplay');
+await page.locator('[data-action="calc"][data-key="7"]').click();
+await page.locator('[data-action="calc"][data-key="+"]').click();
+await page.locator('[data-action="calc"][data-key="5"]').click();
+await page.locator('[data-action="calc"][data-key="="]').click();
+if ((await page.locator('#calcDisplay').innerText()).trim() !== '12') throw new Error('Calculator expected 12');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="games"]').click();
+await page.locator('[data-action="online-game-create"]').click();
+await page.waitForSelector('.online-room-head');
+const roomCodeText = await page.locator('.online-room-head b').innerText();
+if (!/房间 [A-Z0-9]{10}/.test(roomCodeText)) throw new Error('Online game room did not generate an invite code');
+if (await page.locator('[data-action="online-game-copy"]').count() !== 1) throw new Error('Online game room is missing copy invite code action');
+if (await page.locator('.online-tic-grid button:enabled').count() !== 9) throw new Error('Online game did not start after second player presence');
+await page.locator('.online-tic-grid button').nth(0).click();
+if ((await page.locator('.online-tic-grid').innerText()).trim().charAt(0) !== 'X') throw new Error('Online Tic Tac Toe move was not applied');
+await page.locator('[data-action="online-game-reset"]').click();
+if ((await page.locator('.online-tic-grid').innerText()).trim() !== '') throw new Error('Online game reset failed');
+
+await page.locator('[data-action="online-game-leave"]').click();
+if ((await page.locator('#onlineGameRoom').innerText()).trim() !== '') throw new Error('Online game room panel did not clear after leaving');
+
+await page.locator('[data-action="start-game"][data-id="connect"]').click();
+if (await page.locator('#gameStage .game-cell').count() !== 42) throw new Error('Connect Four board did not render');
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="uno"]').click();
+if (await page.locator('#gameStage .uno-hand button').count() !== 7) throw new Error('UNO should deal seven cards');
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="mahjong"]').click();
+if (await page.locator('#gameStage .mahjong-tile').count() !== 13) throw new Error('Mahjong practice should start with thirteen tiles');
+await page.locator('[data-action="mahjong-draw"]').click();
+if (await page.locator('#gameStage .mahjong-tile').count() !== 14) throw new Error('Mahjong draw should add a tile');
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="turtle"]').click();
+await page.locator('#turtleQuestion').fill('是不是通过电梯镜面反射观察身后的人？');
+await page.locator('[data-action="turtle-ask"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('是')) throw new Error('Turtle soup yes answer failed');
+await page.locator('#turtleQuestion').fill('他是不是幽灵？');
+await page.locator('[data-action="turtle-ask"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('不是')) throw new Error('Turtle soup no answer failed');
+
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="script"]').click();
+await page.locator('#scriptCase').selectOption('0');
+await page.locator('[data-action="script-start"]').click();
+await page.locator('[data-action="script-clue"]').click();
+await page.locator('[data-action="script-clue"]').click();
+await page.locator('#scriptAccuse').selectOption({label:'修复师'});
+await page.locator('[data-action="script-vote"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('推理正确')) throw new Error('Script mystery correct accusation failed');
+
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="undercover"]').click();
+await page.locator('#partyNames').fill('甲,乙,丙,丁');
+await page.locator('#undercoverCount').selectOption('1');
+await page.locator('[data-action="undercover-start"]').click();
+for (let i = 0; i < 4; i++) {
+  await page.locator('[data-action="undercover-reveal"]').click();
+  if (!(await page.locator('#gameStage').innerText()).includes('你的身份是')) throw new Error('Undercover private role reveal failed');
+  await page.locator('[data-action="undercover-next"]').click();
+}
+if (!(await page.locator('#gameStage').innerText()).includes('讨论与投票')) throw new Error('Undercover discussion phase did not start');
+await page.locator('#undercoverEliminate').selectOption('甲');
+await page.locator('[data-action="undercover-eliminate"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('剩余 3 人')) throw new Error('Undercover elimination did not update active players');
+
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="werewolf"]').click();
+await page.locator('#partyNames').fill('甲,乙,丙,丁,戊');
+await page.locator('[data-action="role-game-start"][data-id="werewolf"]').click();
+for (let i = 0; i < 5; i++) {
+  await page.locator('[data-action="wolf-reveal"]').click();
+  if (!(await page.locator('#gameStage').innerText()).includes('你的身份是')) throw new Error('Werewolf role handoff failed');
+  await page.locator('[data-action="wolf-next"]').click();
+}
+if (!(await page.locator('#gameStage').innerText()).includes('夜')) throw new Error('Werewolf night phase did not start');
+await page.locator('[data-action="wolf-night-resolve"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('白天')) throw new Error('Werewolf day phase did not start');
+await page.locator('[data-action="wolf-day-eliminate"]').click();
+const wolfAfterVote = await page.locator('#gameStage').innerText(); const wolfState = await page.evaluate(() => JSON.parse(localStorage.getItem('jiuwo_v2_data')||'{}').game?.partyGames?.werewolf); if (!/第 2 夜|获胜|游戏结束/.test(wolfAfterVote)) throw new Error('Werewolf elimination did not advance game state: '+wolfAfterVote+' STATE '+JSON.stringify(wolfState));
+
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="avalon"]').click();
+await page.locator('#partyNames').fill('甲,乙,丙,丁,戊');
+await page.locator('[data-action="role-game-start"][data-id="avalon"]').click();
+for (let i = 0; i < 5; i++) {
+  await page.locator('[data-action="avalon-reveal"]').click();
+  if (!(await page.locator('#gameStage').innerText()).includes('你的身份是')) throw new Error('Avalon role handoff failed');
+  await page.locator('[data-action="avalon-next"]').click();
+}
+await page.locator('#avalonTeam').selectOption(['甲', '乙']);
+await page.locator('[data-action="avalon-propose"]').click();
+await page.locator('[data-action="avalon-approve"]').click();
+await page.locator('[data-action="avalon-mission-success"]').click();
+await page.locator('[data-action="avalon-mission-success"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('第 2 次任务')) throw new Error('Avalon quest scoring did not advance to the second mission');
+
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="chess"]').click();
+if (await page.locator('#gameStage .xiang-square').count() !== 90) throw new Error('Xiangqi board should contain 90 points');
+
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="cloud"]').click();
+await page.waitForSelector('#cloudEmail');
+if (!(await page.locator('#settingsSection').innerText()).includes('云同步权限')) throw new Error('Cloud opt-in settings unavailable');
+
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="social"]').click();
+await page.locator('#postText').fill('自动化验收动态');
+await page.locator('[data-action="publish-post"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('自动化验收动态')) throw new Error('Local social post was not published');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="calendar"]').click();
+await page.locator('[data-action="event-add"]').click();
+await page.locator('#eventTitle').fill('验收日程');
+await page.locator('#eventDate').fill('2026-12-18');
+await page.locator('#eventNote').fill('日历持久化检查');
+await page.locator('[data-action="event-save"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('验收日程')) throw new Error('Calendar event was not saved');
+
+await page.locator('#navHome').click();
+await page.locator('#navRecent').click();
+await page.locator('[data-action="split-mode"]').click();
+if (await page.locator('#splitApps iframe').count() !== 2) throw new Error('Split screen did not create two app instances');
+await page.locator('#splitRatio').fill('60');
+await page.locator('[data-action="split-swap"]').click();
+await page.locator('[data-action="close-split"]').click();
+
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="language"]').click();
+await page.locator('#languageTarget').selectOption('yue');
+await page.locator('[data-action="language-save"]').click();
+await page.locator('[data-action="settings-section"][data-id="language"]').click();
+if (await page.locator('#languageTarget').inputValue() !== 'yue') throw new Error('Language target did not persist in settings');
+await page.locator('[data-action="settings-section"][data-id="desktop"]').click();
+await page.locator('#gridCols').selectOption('5');
+await page.locator('[data-action="desktop-size-save"]').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="desktop"]').click();
+if (await page.locator('#gridCols').inputValue() !== '5') throw new Error('Desktop grid density did not persist in settings');
+await page.locator('[data-action="settings-section"][data-id="api"]').click();
+await page.locator('#apiBase').fill('https://api.example.invalid/v1');
+await page.locator('#apiKey').fill('test-secret-key');
+await page.locator('#apiModel').fill('test-model');
+await page.locator('[data-action="api-save"]').click();
+await page.locator('[data-action="settings-section"][data-id="data"]').click();
+const downloadPromise = page.waitForEvent('download');
+await page.locator('[data-action="backup-export"]').click();
+const backupDownload = await downloadPromise;
+const stream = await backupDownload.createReadStream();
+const chunks = [];
+for await (const chunk of stream) chunks.push(chunk);
+const backupText = Buffer.concat(chunks).toString('utf8');
+const backup = JSON.parse(backupText);
+if (backup.state.settings.api.key !== '') throw new Error('Portable backup leaked the API key');
+if (!backup.media || !Array.isArray(backup.media.photos) || !Array.isArray(backup.media.music) || !Array.isArray(backup.media.files)) throw new Error('Backup omitted media collections');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="social"]').click();
+await page.locator('#postText').fill('恢复前临时动态');
+await page.locator('[data-action="publish-post"]').click();
+page.once('dialog', dialog => dialog.accept());
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="data"]').click();
+await page.locator('#backupFile').setInputFiles({ name: 'jiuwo-test-backup.json', mimeType: 'application/json', buffer: Buffer.from(backupText) });
+await page.waitForFunction(() => {
+  const raw = localStorage.getItem('jiuwo_v2_data');
+  if (!raw) return false;
+  const state = JSON.parse(raw);
+  return state.settings?.api?.key === 'test-secret-key' && !(state.posts || []).some(p => p.text === '恢复前临时动态');
+});
+if (await page.locator('#homePages .photo-widget-grid.collage img').count() !== 2) throw new Error('Photo collage did not survive backup restore');
+await page.reload();
+await page.waitForSelector('#homePages .photo-widget-grid.collage img');
+if (await page.locator('#homePages .photo-widget-grid.collage img').count() !== 2) throw new Error('Photo collage did not survive a full reload');
+
+if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
+console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');
+await browser.close();

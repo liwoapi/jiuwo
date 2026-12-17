@@ -2,7 +2,11 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const app = fs.readFileSync('app.js', 'utf8');
-const start = app.indexOf('function safePhotoSource(');
+const safeStart = app.indexOf('function safePhotoSource(');
+const safeEnd = app.indexOf('\nasync function fillPhotos()', safeStart);
+assert.ok(safeStart >= 0 && safeEnd > safeStart, 'safe photo source helper must exist');
+const safePhotoSource = new Function(app.slice(safeStart, safeEnd) + ';return safePhotoSource')();
+const start = app.indexOf('function appendMediaErrorCard(');
 const end = app.indexOf('\nfunction appButton', start);
 assert.ok(start >= 0 && end > start, 'media error card and render functions must exist');
 const source = app.slice(start, end);
@@ -88,14 +92,15 @@ async function main() {
   const api = new Function(
     '$', 'state', 'mediaGet', 'galleryView', 'galleryFilter',
     'galleryRenderToken', 'videoRenderToken', 'photoUrls', 'videoUrls',
-    'URL', 'document', source + ';return {renderGallery,renderVideos}'
+    'URL', 'document', 'safePhotoSource', source + ';return {renderGallery,renderVideos}'
   )(
     id => id === 'galleryList' ? gallery : id === 'videoList' ? videoList : null,
     state,
     async id => { throw new Error('simulated IndexedDB read failure'); },
     'all', '', 0, 0, {}, {},
     { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
-    { createElement: () => node() }
+    { createElement: () => node() },
+    safePhotoSource
   );
   await api.renderGallery();
   assert.equal(gallery.children.length, 1, 'gallery must show a recoverable error card');

@@ -57,7 +57,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v58')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v59')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -68,7 +68,8 @@ const checks = [
   ['local and cloud restore operations are serialized', app.includes('restoreBusy=false') && app.includes('if(restoreBusy||cloudBackupBusy)') && app.includes('finally{restoreBusy=false}')],
   ['failed restore attempts re-render the restored previous state', app.includes('try{render()}catch(renderError){}toast(\'导入失败：\'') && app.includes('try{render()}catch(renderError){}setCloudStatus(\'云端恢复失败：\'')],
   ['media batch imports rollback partial files and state on failure', app.includes('async function importMediaBatch') && app.includes('for(let id of created.reverse())try{await mediaDelete(id)') && app.includes('state=previousState')],
-  ['video, music, gallery and file imports use transactional batch helper', app.includes("importMediaBatch(files,'videos'") && app.includes("importMediaBatch(files,'music'") && app.includes("importMediaBatch(files,'photos'") && app.includes("importMediaBatch(files,'files'")]
+  ['video, music, gallery and file imports use transactional batch helper', app.includes("importMediaBatch(files,'videos'") && app.includes("importMediaBatch(files,'music'") && app.includes("importMediaBatch(files,'photos'") && app.includes("importMediaBatch(files,'files'")],
+  ['media file inputs reset after success or failure', (app.match(/finally\(\(\)=>\{e\.target\.value=''\}\)/g)||[]).length>=4]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

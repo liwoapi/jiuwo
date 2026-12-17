@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
+const css = fs.readFileSync('app.css', 'utf8');
 const appCatalog = app.slice(0, app.indexOf('function makeInitialDesktopPages'));
 const visibleApps = [...appCatalog.matchAll(/\['([^']+)','[^']+','[^']+'\]/g)].map(x => x[1]);
 const appRoutes = new Set([...app.matchAll(/case '([^']+)':/g)].map(x => x[1]));
@@ -85,7 +86,8 @@ const checks = [
   ['data restore invalidates stale media renders and releases object URLs', (app.match(/releaseMediaObjectUrls\(\)/g)||[]).length>=4 && app.includes('photoRenderToken++;galleryRenderToken++;videoRenderToken++') && app.includes('URL.revokeObjectURL(videoUrls[key])')],
   ['media write versions advance monotonically even within one millisecond', app.includes('function nextMediaUpdatedAt') && app.includes('request.result?.updatedAt') && app.includes('nextMediaUpdatedAt(Date.now(),request.result?.updatedAt)')],
   ['deleting the active music track stops playback and revokes its object URL', app.includes('if(currentAudio===m.id)releaseCurrentAudio()') && app.includes('function releaseCurrentAudio(){') && app.includes("player.removeAttribute('src');player.load()")],
-  ['photo slots support keyboard activation without intercepting their remove buttons', app.includes("photoSlot=e.target.closest?.('[data-photo-slot]')") && app.includes("e.key==='Enter'||e.key===' '") && app.includes("!e.target.closest('[data-remove-photo]')")]
+  ['photo slots support keyboard activation without intercepting their remove buttons', app.includes("photoSlot=e.target.closest?.('[data-photo-slot]')") && app.includes("e.key==='Enter'||e.key===' '") && app.includes("!e.target.closest('[data-remove-photo]')")],
+  ['keyboard focus is visibly indicated on photo slots', css.includes('.photo-slot:focus-visible{outline:3px solid var(--lav);outline-offset:3px}')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

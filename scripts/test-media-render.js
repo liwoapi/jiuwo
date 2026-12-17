@@ -22,7 +22,7 @@ function node() {
 
 function testPhotoSourceSafety() {
   const start = app.indexOf('function safePhotoSource(');
-  const end = app.indexOf('\\nasync function fillPhotos()', start);
+  const end = app.indexOf('\nasync function fillPhotos()', start);
   assert.ok(start >= 0 && end > start, 'safe photo source helper must exist');
   const safe = new Function(app.slice(start, end) + ';return safePhotoSource')();
   assert.equal(safe('javascript:alert(1)'), '');
@@ -35,7 +35,7 @@ function testPhotoSourceSafety() {
 
 async function testPhotoSlotUsesDomProperties() {
   const start = app.indexOf('function safePhotoSource(');
-  const end = app.indexOf('\\nfunction appendMediaErrorCard', start);
+  const end = app.indexOf('\nfunction appendMediaErrorCard', start);
   assert.ok(start >= 0 && end > start, 'safe photo renderer must exist');
   const source = app.slice(start, end);
   const makeSlot = () => ({

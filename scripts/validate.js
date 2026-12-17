@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v110')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v111')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -136,7 +136,7 @@ const checks = [
   ['companion games provide distinct rules and private role prompts', app.includes('const GAME_RULES=') && app.includes("room.privateInfo[ p.roleIndex]")===false && app.includes("room.privateInfo[p.roleIndex]=secret") && app.includes('玩法规则：'+"'+rules+'")],
   ['new party formats have dedicated rules instead of generic fallback prompts', app.includes("'团队答题':'以团队积分赛形式进行") && app.includes("'间谍任务':'每位玩家获得不同任务目标") && app.includes("'法庭辩论':'分配法官、控方、辩方") && app.includes("'即兴配音':'主持人给出场景") && app.includes("'共同编剧':'全员共同创作")],
   ['undercover and werewolf games assign per-player secret information', app.includes("room.game==='谁是卧底'") && app.includes("room.game==='狼人杀'") && app.includes('room.hostPrivateInfo')],
-  ['Avalon assigns hidden loyal and evil factions and social deduction games enforce minimum players', app.includes("room.game==='阿瓦隆'&&players.length>=5") && app.includes("minimums={'谁是卧底':3,'狼人杀':4,'阿瓦隆':5}") && app.includes("'你的秘密阵营身份：'+roles[i]")],
+  ['Avalon assigns hidden loyal and evil factions and social deduction games enforce minimum players', app.includes("room.game==='阿瓦隆'&&players.length>=5") && app.includes("minimums={'谁是卧底':3,'狼人杀':4,'阿瓦隆':5,") && app.includes("'你的秘密阵营身份：'+roles[i]")],
 ];
 let failed = false;
 for (const [name, ok] of checks) {

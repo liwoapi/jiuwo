@@ -18,7 +18,7 @@ const initialState = () => ({
     cloudSync: { enabled: false, lastBackupAt: null, conflictPolicy: "ask" }
   },
   roles: [], personas: [], worlds: [], lorebooks: [], memories: [], sessions: [], groups: [],
-  messages: [], posts: [], contacts: [], circles: [], notifications: [],
+  messages: [], posts: [], contacts: [], circles: [], notifications: [], gallery: [], musicLibrary: [],
   callLogs: [], notes: [], files: [], bookmarks: [], calendarEvents: [],
   alarms: [], wallet: { balance: 0, ledger: [] }, market: { cart: {}, orders: [] },
   games: { saves: {}, history: [] }, themes: [], migration: { completed: false, sources: [] }
@@ -81,7 +81,7 @@ function mergeState(base, incoming) {
   for (const key of ["desktop","settings","iconSettings","wallet","market","games","migration"]) {
     if (incoming[key] && typeof incoming[key] === "object") next[key] = { ...base[key], ...incoming[key] };
   }
-  for (const key of ["roles","personas","worlds","lorebooks","memories","sessions","groups","messages","posts","contacts","circles","notifications","callLogs","notes","files","bookmarks","calendarEvents","alarms","themes"]) {
+  for (const key of ["roles","personas","worlds","lorebooks","memories","sessions","groups","messages","posts","contacts","circles","notifications","callLogs","notes","files","bookmarks","calendarEvents","alarms","themes","gallery","musicLibrary"]) {
     if (!Array.isArray(incoming[key])) next[key] = base[key];
   }
   return next;
@@ -98,6 +98,7 @@ function normalizeRole(role) {
     worldTreeIds: role.worldTreeIds || [],
     lorebookIds: role.lorebookIds || [],
     memories: Array.isArray(role.memories) ? role.memories : [],
+    messages: Array.isArray(role.messages) ? role.messages.map(m => ({ id:m.id || uid(), role:m.role || (m.sender === "我" ? "user" : "assistant"), content:m.content || "", createdAt:m.createdAt || m.at || new Date().toISOString() })) : [],
     createdAt: role.createdAt || new Date().toISOString(),
     updatedAt: role.updatedAt || new Date().toISOString()
   };
@@ -107,6 +108,12 @@ function legacyToV3(old, source) {
   state.migration.sources.push(source);
   const roles = Array.isArray(old.roles) ? old.roles : [];
   state.roles = roles.map(normalizeRole);
+  for (const role of state.roles) {
+    if (role.messages.length) state.sessions.push({
+      id: uid(), type: "direct", title: role.name, characterIds: [role.id],
+      messages: role.messages, settings: {}, createdAt: role.messages[0]?.createdAt || new Date().toISOString()
+    });
+  }
   state.posts = Array.isArray(old.posts) ? old.posts.map(p => ({
     id: p.id || uid(), author: p.author || (p.ownerType === "user" ? "我" : "角色"),
     authorId: p.authorCharacterId || p.roleId || null, content: p.content || p.text || "",
@@ -130,6 +137,14 @@ function legacyToV3(old, source) {
   if (old.settings) state.settings = { ...state.settings, ...old.settings, apiProfiles: [] };
   state.settings.wallpaper = old.wallpaper || state.settings.wallpaper || null;
   state.desktop.legacyPhotoSlots = old.desktopPhotos || old.desktopPhotoWidgets || null;
+  const legacyApi = old.settings?.api || old.api || null;
+  if (legacyApi && (legacyApi.base || legacyApi.key || legacyApi.model || legacyApi.routing?.private)) {
+    state.settings.apiProfiles = [{
+      id: uid(), name: "旧版 API 配置", protocol: legacyApi.protocol || "openai",
+      baseUrl: legacyApi.base || "", apiKey: legacyApi.key || "",
+      model: legacyApi.model || legacyApi.routing?.private || ""
+    }];
+  }
   return state;
 }
 
@@ -144,7 +159,16 @@ async function importLegacyAssets(oldState, oldV2) {
     imported.push({ id, name: item.name || "旧相册照片", kind: "image", size: blob.size, createdAt: item.createdAt || new Date().toISOString() });
   }
   for (const dbName of ["jiuwo-media-library", "jiuwo_v2_media"]) {
-    const rows = await readLegacyMusicDB(dbName);
+    const photoRows = await readLegacyStore(dbName, "photos");
+    for (const row of photoRows) {
+      const blob = row.blob instanceof Blob ? row.blob : (row.data ? dataUrlToBlob(row.data) : null);
+      if (!blob) continue;
+      const id = String(row.id || uid());
+      if (await hasAsset(id)) continue;
+      await putIn("assets", { id, kind:"image", name:row.name || "旧相册照片", mime:blob.type || "image/jpeg", size:blob.size, blob, createdAt:row.createdAt || new Date().toISOString() });
+      imported.push({ id, name:row.name || "旧相册照片", kind:"image", size:blob.size, createdAt:row.createdAt || new Date().toISOString() });
+    }
+    const rows = await readLegacyStore(dbName, "music");
     for (const row of rows) {
       const blob = row.file || row.blob;
       if (!(blob instanceof Blob)) continue;
@@ -156,7 +180,7 @@ async function importLegacyAssets(oldState, oldV2) {
   }
   return imported;
 }
-async function readLegacyMusicDB(name) {
+async function readLegacyStore(name, storeName) {
   try {
     const db = await new Promise((resolve, reject) => {
       const req = indexedDB.open(name);
@@ -164,8 +188,8 @@ async function readLegacyMusicDB(name) {
       req.onerror = () => reject(req.error);
       req.onupgradeneeded = () => { req.transaction.abort(); reject(new Error("not found")); };
     });
-    if (!db.objectStoreNames.contains("music")) return [];
-    const rows = await requestResult(db.transaction("music","readonly").objectStore("music").getAll());
+    if (!db.objectStoreNames.contains(storeName)) return [];
+    const rows = await requestResult(db.transaction(storeName,"readonly").objectStore(storeName).getAll());
     db.close();
     return rows || [];
   } catch { return []; }
@@ -206,13 +230,25 @@ export async function loadState() {
   const assets = await importLegacyAssets(v1 || old, v2);
   state.gallery = assets.filter(a => a.kind === "image");
   state.musicLibrary = assets.filter(a => a.kind === "audio");
+  const legacySlots = old.desktopPhotos || old.desktopPhotoWidgets || {};
+  ["one","two","three"].forEach((slot,i) => {
+    const oldId = legacySlots[slot];
+    const page = state.desktop.pages[i];
+    const widget = page?.items.find(x => x.type === "widget" && x.widget === "photo");
+    if (!widget || !oldId) return;
+    const photo = state.gallery.find(x => x.id === oldId);
+    if (photo) widget.photoId = oldId;
+  });
+  const legacyNote = old.noteText || old.notesText || localStorage.getItem("jiuwo_note_v2") || localStorage.getItem("jiuwo_notes");
+  if (legacyNote && typeof legacyNote === "string") state.notes.push({ id:uid(), title:"旧版备忘录", content:legacyNote, updatedAt:new Date().toISOString() });
   const walletBalance = Number(localStorage.getItem("jiuwo_wallet_balance") || 0);
   state.wallet.balance = Number.isFinite(walletBalance) ? walletBalance : 0;
   state.wallet.ledger = safeParse(localStorage.getItem("jiuwo_wallet_ledger")) || [];
   state.market.cart = safeParse(localStorage.getItem("jiuwo_market_cart")) || {};
   state.market.orders = safeParse(localStorage.getItem("jiuwo_market_orders")) || [];
   const installed = safeParse(localStorage.getItem("jiuwo_installed_apps"));
-  if (Array.isArray(installed)) state.installedApps = [...new Set([...state.installedApps, ...installed])];
+  if (Array.isArray(installed)) const ids = installed.map(id => ({chat:"messages",world:"worldtree",lore:"lorebook",apps:"appstore",api:"api"}[id] || id));
+    state.installedApps = [...new Set([...state.installedApps, ...ids])];
   const gameSave = safeParse(localStorage.getItem("jiuwo_game_state"));
   if (gameSave) state.games.legacy = gameSave;
   state.migration.completed = true;

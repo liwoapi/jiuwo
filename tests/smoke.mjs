@@ -105,6 +105,7 @@ await page.locator('[data-action="online-game-create"]').click();
 await page.waitForSelector('.online-room-head');
 const roomCodeText = await page.locator('.online-room-head b').innerText();
 if (!/房间 [A-Z0-9]{10}/.test(roomCodeText)) throw new Error('Online game room did not generate an invite code');
+if (await page.locator('[data-action="online-game-copy"]').count() !== 1) throw new Error('Online game room is missing copy invite code action');
 if (await page.locator('.online-tic-grid button:enabled').count() !== 9) throw new Error('Online game did not start after second player presence');
 await page.locator('.online-tic-grid button').nth(0).click();
 if ((await page.locator('.online-tic-grid').innerText()).trim().charAt(0) !== 'X') throw new Error('Online Tic Tac Toe move was not applied');

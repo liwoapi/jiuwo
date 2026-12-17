@@ -60,6 +60,11 @@ await page.locator('[data-action="widget-choice"][data-id="clock"]').click();
 await page.locator('[data-action="add-widget"]').first().click();
 await page.locator('[data-action="widget-choice"][data-id="calendar"]').click();
 if (await page.locator('#homePages .home-page').first().locator('.widget').count() < 2) throw new Error('Multiple desktop widgets did not render');
+await page.locator('#homePages .home-page').first().locator('[data-widget]').first().locator('[data-action="edit-widget"]').click();
+await page.locator('#widgetSize').selectOption('wide');
+await page.locator('[data-action="widget-save"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.widget.wide-widget').count() < 1) throw new Error('Desktop widget width preset did not apply');
+
 
 await page.locator('.profile-dot').first().click();
 await page.waitForSelector('#appDrawer');

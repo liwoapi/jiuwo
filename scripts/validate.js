@@ -107,6 +107,9 @@ const checks = [
   ['notification center supports all/unread filters and accurate unread counts', app.includes('data-notification-filter=\"all\"') && app.includes('data-notification-filter=\"unread\"') && app.includes("未读 '+unread")],
   ['notifications can be deleted individually and malformed timestamps render safely', app.includes('data-delete-notification=') && app.includes("n.at!==null&&n.at!==undefined&&n.at!==''&&Number.isFinite(Number(n.at))") && app.includes('时间未知')],
   ['notification bulk actions disable when there is nothing to update or clear', app.includes('id=\"markAllNotifications\"') && app.includes(\"'+(!unread?'disabled':'')\") && app.includes('id=\"clearNotifications\"') && app.includes(\"'+(!ns.length?'disabled':'')\")],
+  ['game catalog distinguishes rule-based games from companion text rooms', app.includes("routes[x]?'规则已实现':'角色陪玩文字房间'")],
+  ['Gomoku ends and locks the board after an AI win or draw', app.includes("if(win(gomokuBoard,'O')){$('gomokuStatus').textContent='电脑获胜';document.querySelectorAll('[data-gomoku]').forEach(x=>x.disabled=true)}else if(gomokuBoard.every(Boolean))")],
+  ['four-in-a-row disables all cells on a draw', app.includes("else if(connectBoard.every(Boolean)){$('connectStatus').textContent='平局';document.querySelectorAll('[data-connect]').forEach(x=>x.disabled=true)}")],
 ];
 let failed = false;
 for (const [name, ok] of checks) {

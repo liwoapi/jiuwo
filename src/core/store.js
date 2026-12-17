@@ -10,7 +10,7 @@ const initialState = () => ({
   installedApps: APP_REGISTRY.filter(a => a.defaultInstalled).map(a => a.id),
   dock: [...DEFAULT_DOCK],
   customApps: {},
-  iconSettings: { size: 42, labelSize: 9, radius: 15, gridColumns: 4 },
+  iconSettings: { size: 38, labelSize: 9, radius: 13, gridColumns: 4 },
   settings: {
     theme: "lavender", wallpaperId: null, wallpaper: null,
     reduceMotion: false, language: "zh-CN", apiProfiles: [], modelRouting: {},

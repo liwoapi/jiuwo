@@ -85,6 +85,7 @@ await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();
 await page.locator('#appDrawer [data-app="characters"]').click();
 await page.locator('[data-action="open-role"]').first().click();
+await page.waitForSelector('[data-action="role-persona-access"]');
 await page.locator('[data-action="role-persona-access"]').click();
 await page.locator('#personaAccessEnabled').check();
 await page.locator('#personaAccessFields').selectOption(['nickname']);

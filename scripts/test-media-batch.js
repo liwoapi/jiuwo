@@ -180,7 +180,7 @@ function testSnapshotNormalization() {
   const initial = {
     installedApps: ['phone'], desktopPages: [['phone']], settings: {},
     wallet: { balance: 100, records: [] },
-    contacts: [], cart: [], orders: [], products: [], music: [],
+    contacts: [], cart: [], orders: [], products: [{id:'p1',name:'P1',price:1,icon:'◇'}], music: [],
     musicQueue: [], musicFavorites: [], musicRecent: [], notes: [], posts: [],
     calls: [], messages: [], groups: [], roles: [], photos: [], reminders: [],
     events: [], books: [], podcastFeeds: [], videos: [], recordings: [],
@@ -195,7 +195,7 @@ function testSnapshotNormalization() {
     desktopPages: [[null, 9, 'phone', ['messages'], {}, ['unknown-app']]],
     wallet: { balance: 'not-a-number', records: [null, {}, 'invalid', { title: '有效记录', delta: '2.5', at: '123' }, { title: '无效金额', delta: 'bad' }] },
     orders: [null, {}, { id: 'bad-items', items: 'bad', total: 10 }, { id: 'order-1', items: [null, { id: 'p1', qty: 2 }, { id: 'p2', qty: 0 }], total: '12.5', at: '123', status: '已付款' }],
-    cart: [null, 'invalid', { id: 'p1', qty: 2 }, { id: 3, qty: 1 }, { id: 'p2', qty: 0 }],
+    cart: [null, 'invalid', { id: 'p1', qty: 2 }, { id: 'missing-product', qty: 1 }, { id: 3, qty: 1 }, { id: 'p2', qty: 0 }],
     music: [null, 'invalid', { id: 'track-1', name: 'Track' }, { name: 'missing-id' }],
     musicQueue: ['track-1', 'missing-track', null, 'track-1'],
     musicFavorites: ['missing-track', 'track-1', 3],
@@ -210,6 +210,8 @@ function testSnapshotNormalization() {
   assert.deepEqual(result.wallet.records, [{ title: '有效记录', delta: 2.5, at: 123 }]);
   assert.deepEqual(result.orders.map(o => ({ id: o.id, items: o.items, total: o.total, at: o.at, status: o.status })), [{ id: 'order-1', items: [{ id: 'p1', qty: 2 }], total: 12.5, at: 123, status: '已付款' }]);
   assert.deepEqual(result.cart, [{ id: 'p1', qty: 2 }]);
+  assert.ok(result.products.some(p => p.id === 'p1'), 'valid catalog products must remain available');
+  assert.ok(!result.cart.some(item => item.id === 'missing-product'), 'cart references to missing products must be discarded');
   assert.deepEqual(result.music.map(x => x.id), ['track-1']);
   assert.deepEqual(result.musicQueue, ['track-1']);
   assert.deepEqual(result.musicFavorites, ['track-1']);

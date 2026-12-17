@@ -247,8 +247,10 @@ export async function loadState() {
   state.market.cart = safeParse(localStorage.getItem("jiuwo_market_cart")) || {};
   state.market.orders = safeParse(localStorage.getItem("jiuwo_market_orders")) || [];
   const installed = safeParse(localStorage.getItem("jiuwo_installed_apps"));
-  if (Array.isArray(installed)) const ids = installed.map(id => ({chat:"messages",world:"worldtree",lore:"lorebook",apps:"appstore",api:"api"}[id] || id));
+  if (Array.isArray(installed)) {
+    const ids = installed.map(id => ({chat:"messages",world:"worldtree",lore:"lorebook",apps:"appstore",api:"api"}[id] || id));
     state.installedApps = [...new Set([...state.installedApps, ...ids])];
+  }
   const gameSave = safeParse(localStorage.getItem("jiuwo_game_state"));
   if (gameSave) state.games.legacy = gameSave;
   state.migration.completed = true;

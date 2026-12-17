@@ -416,13 +416,7 @@ checks.push(['memory center exposes lock-safe pin, merge and split actions and p
 checks.push(['relationship-change and boundary memories have explicit types, structured metadata, scoped prompt injection and boundary instructions',app.includes("['relationship_change','关系变化']")&&app.includes("['boundary','负面/边界记忆']")&&app.includes("memoryType:$('memoryType')?.value||'event'")&&app.includes("memoryType:item.memoryType||'event'")&&app.includes("if(h.memoryType!==undefined)item.memoryType=h.memoryType")&&app.includes("relationshipMemories:chatMemory.filter(x=>typeof x==='object'&&['relationship_change','promise'].includes(x.memoryType)&&memoryVisibleToCharacter(x,m.chatType||'private'))")&&app.includes("boundaryMemories:chatMemory.filter(x=>typeof x==='object'&&x.memoryType==='boundary'&&x.boundaryActive!==false&&memoryVisibleToCharacter(x,m.chatType||'private'))")&&app.includes("relationshipAxis")&&app.includes("boundarySeverity")&&app.includes("boundaryAction")&&app.includes('必须优先遵守 boundaryMemories')&&app.includes('relationshipMemories 是带时间顺序的关系变化记录')&&app.includes('hard_stop 必须停止相关内容')]);
 
 let structuredRelationshipBoundaryMemoryWorks=false;try{
- const start=app.indexOf('function memoryMetaValues('),end=app.indexOf('function captureMemoryHistory(',start),fnSource=app.slice(start,end),build=fields=>{let messages=[];const getter=id=>fields[id]||{value:'',checked:false};const fn=new Function('
-for (const [name, ok] of checks) {
-  process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');
-  if (!ok) failed = true;
-}
-if (failed) process.exit(1);
-,'toast',fnSource+';return memoryMetaValues');return fn(getter,x=>messages.push(x))()};
+ const start=app.indexOf("function memoryMetaValues("),end=app.indexOf("function captureMemoryHistory(",start),fnSource=app.slice(start,end),build=fields=>{let messages=[];const getter=id=>fields[id]||{value:"",checked:false};const fn=new Function("$","toast",fnSource+";return memoryMetaValues");return fn(getter,x=>messages.push(x))()};
  const base={memoryConfidence:{value:'90'},memorySourceType:{value:'user_correction'},memorySourceRef:{value:'msg-1'},memoryTags:{value:'关系、边界'},memoryEpistemic:{value:'confirmed'},memoryPerspective:{value:'character_knows'},memoryPinned:{checked:false},memoryLocked:{checked:false}};
  const relationship=build({...base,memoryType:{value:'relationship_change'},relationshipTarget:{value:'用户'},relationshipAxis:{value:'trust'},relationshipChange:{value:'increase'},relationshipLevel:{value:'82'},relationshipContext:{value:'兑现承诺后信任提升'}});
  const invalidRelationship=build({...base,memoryType:{value:'promise'},relationshipTarget:{value:' '},relationshipLevel:{value:'50'}});

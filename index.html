@@ -1,15 +1,101 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#e8dff5"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest"><title>酒窝 · JIUWO</title><link rel="stylesheet" href="/app.css"></head><body><div class="phone"><div class="statusbar" id="statusbar"><span id="statusTime">09:41</span><span>● ◖ ▰</span></div><header class="appbar" id="appbar"><button id="backBtn">‹</button><b id="appTitle">酒窝</b><button id="moreBtn">···</button></header><main id="viewport">
-<section class="screen active" id="home"><div class="wallpaper" id="wallpaper"></div><div class="home-top"><div><small id="homeDate">私人数字空间</small><div class="clock" id="homeClock">09:41</div><p>把喜欢的世界，放进掌心。</p></div><button id="profileBtn" class="avatar">我</button></div><div class="home-pages" id="homePages"><div class="home-page"><button class="widget" data-app="weather"><small>TODAY</small><b id="weatherTemp">天气</b><span id="weatherText">轻触查看天气</span></button><button class="widget" data-app="characters"><small>MY WORLDS</small><b id="roleSummary">角色空间</b><span id="roleSummarySub">创建你的第一个角色</span></button><div class="icon-grid" id="pageOneIcons"></div></div><div class="home-page"><button class="widget photo-widget" id="photoWidget"><small>MEMORIES</small><b id="photoWidgetText">＋ 放一张喜欢的照片</b></button><div class="icon-grid" id="pageTwoIcons"></div></div><div class="home-page"><div class="widget"><small>YOUR SPACE</small><b>慢一点，也没关系。</b><span id="calendarDate"></span></div><div class="icon-grid" id="pageThreeIcons"></div></div></div><div class="home-footer"><div id="pageDots" class="dots">● ○ ○</div><div id="dock" class="dock"></div></div></section>
-<section class="screen" id="appscreen"><h1>应用抽屉</h1><input id="appSearch" placeholder="搜索应用"><div id="appDrawer" class="app-drawer"></div></section>
-<section class="screen" id="characters"><h1>角色空间</h1><p class="muted">每个角色，都有独立的世界与记忆。</p><button class="primary wide" id="newRoleBtn">＋ 创建角色</button><div id="roleList" class="stack"></div></section><section class="screen" id="role"><div id="roleContent"></div></section><section class="screen" id="chat"><div id="chatContent"></div></section><section class="screen" id="world"><div id="worldContent"></div></section><section class="screen" id="lore"><div id="loreContent"></div></section><section class="screen" id="memory"><div id="memoryContent"></div></section>
-<section class="screen" id="social"><h1>社交空间</h1><textarea id="postInput" placeholder="记录一点此刻的想法…"></textarea><button class="primary" id="postBtn">发布</button><div id="postList" class="stack"></div></section>
-<section class="screen" id="gallery"><h1>相册</h1><label class="primary wide upload">＋ 添加照片<input id="photoInput" type="file" accept="image/*" multiple hidden></label><div id="photoGrid" class="photo-grid"></div></section>
-<section class="screen" id="music"><h1>音乐</h1><label class="primary wide upload">＋ 导入音乐<input id="musicInput" type="file" accept="audio/*" multiple hidden></label><audio id="audioPlayer" controls></audio><div id="musicList" class="stack"></div></section>
-<section class="screen" id="notes"><h1>备忘录</h1><textarea id="noteEditor" class="note-editor" placeholder="写点什么…"></textarea><small id="noteStatus">已保存</small></section>
-<section class="screen" id="settings"><h1>设置</h1><div class="settings-list"><button data-setting="api">⌘　模型与 API　›</button><button data-setting="appearance">✧　外观与壁纸　›</button><button data-setting="data">▤　数据管理　›</button><button data-setting="about">♡　关于酒窝　›</button></div><div id="settingsDetail"></div></section>
-<section class="screen" id="calculator"><h1>计算器</h1><div class="calc"><div id="calcDisplay">0</div><div id="calcKeys"></div></div></section>
-<section class="screen" id="weather"><h1>天气</h1><div class="weather-card"><b id="weatherBig">—°</b><p id="weatherDescription">需要授权定位</p><button class="primary" id="weatherRefresh">获取本地天气</button></div></section>
-<section class="screen" id="games"><h1>游戏中心 · 2048</h1><div id="gameScore">0</div><div id="gameBoard" class="game-board"></div><button id="newGame" class="primary wide">重新开始</button></section>
-<section class="screen" id="browser"><h1>浏览器</h1><div class="browser-row"><input id="browserUrl" placeholder="输入网址或搜索"><button class="primary" id="browserGo">前往</button></div><p class="muted">外部网页将在新标签页打开。</p></section></main>
-<nav class="system-nav"><button id="navHome">━</button><button id="navRecent">○</button></nav>
-<div class="shade" id="shade"><div class="shade-handle"></div><div class="shade-head"><b>控制中心</b><button id="shadeClose">完成</button></div><div class="toggle-grid"><button data-toggle="wifi" class="active">⌁<small>Wi-Fi</small></button><button data-toggle="bluetooth">ᛒ<small>蓝牙</small></button><button data-toggle="dnd">☾<small>勿扰</small></button><button data-toggle="airplane">✈<small>飞行模式</small></button></div><div class="shade-card"><b>通知</b><p id="notifications">暂无新通知</p></div><button id="clearNotifications">清除通知</button></div><div class="overlay" id="overlay"><div class="dialog" id="dialog"></div></div><div id="toast" class="toast"></div></div><script src="/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#eee6f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>酒窝 · JIUWO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="device" id="device">
+  <div class="statusbar" id="statusbar">
+    <span id="status-time">09:41</span>
+    <span class="status-symbols"><span id="status-network">◉</span><span>5G</span><span id="status-battery">▰ 100%</span></span>
+  </div>
+  <header class="topbar" id="topbar">
+    <button class="topbar-icon" id="back-button" aria-label="返回">‹</button>
+    <div class="topbar-title"><b id="topbar-title">酒窝</b><small id="topbar-subtitle">JIUWO · YOUR LITTLE WORLD</small></div>
+    <button class="topbar-icon" id="topbar-more" aria-label="更多">···</button>
+  </header>
+
+  <main id="viewport">
+    <section class="view home-view active" id="home-view">
+      <div class="wallpaper-layer" id="wallpaper-layer"></div>
+      <div class="home-heading">
+        <div><div class="date-line" id="home-date">12月17日 星期四</div><div class="home-clock" id="home-clock">09:41</div><p>把喜欢的世界，放进掌心。</p></div>
+        <button class="profile-chip" data-open-app="settings">我</button>
+      </div>
+      <div class="desktop-toolbar">
+        <span id="desktop-label">桌面 1</span>
+        <div class="toolbar-actions">
+          <button data-system-action="search">⌕ 搜索</button>
+          <button data-system-action="widgets">＋ 组件</button>
+          <button data-system-action="edit-desktop">编辑</button>
+        </div>
+      </div>
+      <div class="desktop-viewport" id="desktop-viewport">
+        <div class="desktop-track" id="desktop-track"></div>
+      </div>
+      <div class="desktop-pager">
+        <button class="pager-add" id="add-desktop-page" title="添加桌面">＋</button>
+        <div class="page-dots" id="page-dots"></div>
+        <button class="pager-manage" id="manage-desktop-pages">分页管理</button>
+      </div>
+      <div class="dock-wrap"><div class="dock" id="dock"></div></div>
+    </section>
+
+    <section class="view app-view" id="app-view">
+      <div class="app-view-inner" id="app-view-inner"></div>
+    </section>
+
+    <section class="view drawer-view" id="drawer-view">
+      <div class="drawer-heading"><div><small>JIUWO APPLICATIONS</small><h1>应用抽屉</h1></div><button class="round-button" data-system-action="close-drawer">×</button></div>
+      <input id="app-search" class="search-field" placeholder="搜索应用、功能或分类">
+      <div class="category-pills" id="drawer-categories"></div>
+      <div class="app-grid drawer-grid" id="drawer-grid"></div>
+    </section>
+  </main>
+
+  <nav class="system-nav" aria-label="系统导航">
+    <button id="system-home" aria-label="桌面"><span class="nav-pill"></span></button>
+    <button id="system-recents" aria-label="最近任务"><span class="nav-circle"></span></button>
+  </nav>
+
+  <div class="shade" id="shade" aria-hidden="true">
+    <div class="shade-handle"></div>
+    <div class="shade-title-row"><div><small>JIUWO SYSTEM</small><h2>控制中心</h2></div><button id="shade-close">完成</button></div>
+    <div class="shade-clock" id="shade-clock">09:41</div>
+    <div class="quick-grid" id="quick-grid">
+      <button data-quick="wifi" class="quick-tile active"><span>⌁</span><b>Wi-Fi</b></button>
+      <button data-quick="bluetooth" class="quick-tile"><span>ᛒ</span><b>蓝牙</b></button>
+      <button data-quick="dnd" class="quick-tile"><span>☾</span><b>勿扰</b></button>
+      <button data-quick="airplane" class="quick-tile"><span>✈</span><b>飞行模式</b></button>
+      <button data-quick="night" class="quick-tile"><span>☼</span><b>夜间模式</b></button>
+      <button data-quick="lock" class="quick-tile"><span>⌑</span><b>隐私锁</b></button>
+    </div>
+    <div class="notification-head"><b>通知</b><button id="clear-notifications">清除通知</button></div>
+    <div class="notification-list" id="notification-list"></div>
+    <button class="shade-settings" data-open-app="settings">系统设置　›</button>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true"><div class="overlay-panel" id="overlay-panel"></div></div>
+  <div class="context-menu" id="context-menu" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="lockscreen" id="lockscreen" aria-hidden="true">
+    <div class="lock-status" id="lock-date">12月17日 星期四</div>
+    <div class="lock-time" id="lock-time">09:41</div>
+    <div class="lock-notifications" id="lock-notifications"></div>
+    <button id="unlock-button">向上滑动解锁</button>
+  </div>
+</div>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>

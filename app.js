@@ -298,10 +298,14 @@ function prepareCompanionGame(room){
   let pairs=[['奶茶','咖啡'],['玫瑰','牡丹'],['飞机','火车'],['手机','平板'],['饺子','馄饨'],['太阳','月亮'],['钢琴','小提琴'],['雪糕','冰淇淋']];
   let pair=pairs[Math.floor(Math.random()*pairs.length)],odd=Math.floor(Math.random()*players.length);
   players.forEach((p,i)=>{let secret='你的秘密词语：'+(i===odd?pair[1]:pair[0])+'。请只用间接描述，不可直接说出词语。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
- }else if(room.game==='狼人杀'&&players.length>=2){
-  let roles=players.map((_,i)=>i===0?'村民':'村民');let order=shuffle(players.map((_,i)=>i));
-  roles[order[0]]='狼人';if(order.length>=3)roles[order[1]]='预言家';if(order.length>=5)roles[order[2]]='女巫';
+ }else if(room.game==='狼人杀'&&players.length>=4){
+  let roles=players.map(()=>'村民'),order=shuffle(players.map((_,i)=>i));
+  roles[order[0]]='狼人';if(order.length>=5)roles[order[1]]='预言家';if(order.length>=6)roles[order[2]]='女巫';
   players.forEach((p,i)=>{let secret='你的秘密身份：'+roles[i]+'。请遵守身份能力并隐藏身份，不得在公开发言中直接泄露。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
+ }else if(room.game==='阿瓦隆'&&players.length>=5){
+  let roles=players.map(()=>'忠臣'),order=shuffle(players.map((_,i)=>i)),evilCount=Math.ceil(players.length/3);
+  order.slice(0,evilCount).forEach((i,n)=>roles[i]=n===0?'刺客':'莫德雷德阵营');
+  players.forEach((p,i)=>{let secret='你的秘密阵营身份：'+roles[i]+'。忠臣需要完成任务，邪恶阵营需要暗中破坏任务。隐藏身份，不得公开泄露队友或阵营信息。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
  }
  room.messages=room.messages||[];
  room.messages.push({from:'system',text:'玩法说明：'+(GAME_RULES[room.game]||'按照游戏主题轮流行动。每位角色都要有独立贡献，回应前面玩家的具体内容，保持规则、局面和角色性格一致。')+' 本局参与者：你、'+(ids.map(i=>state.roles[i]?.name||'角色').join('、')||'暂无受邀角色')+'。',at:Date.now()});
@@ -580,7 +584,7 @@ if(e.target.id==='blackjackHit')bjHit();
 if(e.target.id==='blackjackStand')bjStand();
 if(e.target.id==='blackjackRestart')bjStart();
 if(e.target.id==='highCardDraw')highCardDraw();
-if(e.target.id==='startMiniGame'){let game=$('gameSelect')?.value||stack[stack.length-1].sub,roleIndices=[...document.querySelectorAll('[data-game-role]:checked')].map(o=>Number(o.value)).filter(i=>Number.isInteger(i)&&state.roles[i]),room={id:'gm-'+Date.now().toString(36),game,roleIndex:roleIndices[0]??-1,roleIndices,turnOrder:roleIndices.slice().sort(()=>Math.random()-.5),playerCount:roleIndices.length+1,status:'active',createdAt:Date.now(),messages:[]};prepareCompanionGame(room);room.messages.unshift({from:'system',text:'房间已创建。玩家：你'+(roleIndices.length?'、'+roleIndices.map(i=>state.roles[i].name).join('、'):'')+'。每轮受邀角色将依随机顺序参与。',at:Date.now()});state.gameRooms=state.gameRooms||[];state.gameRooms.push(room);save();open('games','room-'+room.id)}
+if(e.target.id==='startMiniGame'){let game=$('gameSelect')?.value||stack[stack.length-1].sub,roleIndices=[...document.querySelectorAll('[data-game-role]:checked')].map(o=>Number(o.value)).filter(i=>Number.isInteger(i)&&state.roles[i]),minimums={'谁是卧底':3,'狼人杀':4,'阿瓦隆':5};if(minimums[game]&&roleIndices.length+1<minimums[game])return toast(game+'至少需要'+minimums[game]+'位玩家（含你）');let room={id:'gm-'+Date.now().toString(36),game,roleIndex:roleIndices[0]??-1,roleIndices,turnOrder:roleIndices.slice().sort(()=>Math.random()-.5),playerCount:roleIndices.length+1,status:'active',createdAt:Date.now(),messages:[]};prepareCompanionGame(room);room.messages.unshift({from:'system',text:'房间已创建。玩家：你'+(roleIndices.length?'、'+roleIndices.map(i=>state.roles[i].name).join('、'):'')+'。每轮受邀角色将依随机顺序参与。',at:Date.now()});state.gameRooms=state.gameRooms||[];state.gameRooms.push(room);save();open('games','room-'+room.id)}
 if(e.target.id==='sendMiniGameMessage')sendMiniGameMessage(e.target.dataset.room);
 if(e.target.id==='endMiniGame'){let room=state.gameRooms.find(x=>x.id===e.target.dataset.room);if(room){room.status='finished';save();open('games','main')}}
 if(e.target.id==='addWorldNode'){let i=Number(e.target.dataset.index),r=state.roles[i],opts='<option value="">作为根节点</option>'+(r.world||[]).map(x=>'<option value="'+x.id+'">'+esc(x.title||x.name||'节点')+'</option>').join('');openModal('添加世界树节点','<input class="field" id="worldNodeTitle" placeholder="节点名称"><select class="field" id="worldNodeType">'+['人物','地点','组织','事件','物品','设定'].map(x=>'<option>'+x+'</option>').join('')+'</select><select class="field" id="worldNodeParent">'+opts+'</select><textarea class="field" id="worldNodeContent" rows="4" placeholder="描述、事实与关联背景"></textarea>',()=>{captureRoleVersion(r,'修改前自动快照');r.world=r.world||[];r.world.push({id:'world-'+Date.now().toString(36),title:$('worldNodeTitle').value.trim()||'未命名节点',type:$('worldNodeType').value,parentId:$('worldNodeParent').value||null,content:$('worldNodeContent').value,enabled:true});r.activeVersionId=null;save();render()})}

@@ -203,6 +203,10 @@ checks.push(['proactive messages are generated from each character profile and p
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='original_translation'") && app.includes("mode==='translation'") && app.includes("mode==='original'")]);
 checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v131")]);
+checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
+checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
+checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
+checks.push(['proactive message language follows per-chat overrides before character defaults', app.includes("chosen=ts.language&&ts.language!=='follow'?ts.language:(p.language||'zh-CN')") && app.includes("displayMode:ts.displayMode||p.displayMode||'original_translation'")]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

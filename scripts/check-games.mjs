@@ -24,4 +24,8 @@ assert.ok(source.includes("case 'ttt':{let b=state.game.ttt||Array(9).fill('');"
 assert.ok(source.includes("state.game.tttStatus='你获胜'"), 'tic-tac-toe must detect a player win');
 assert.ok(source.includes('function game2048CanMove(b)'), '2048 must detect terminal boards');
 assert.ok(source.includes('state.game.game2048Over=!game2048CanMove(b)'), '2048 must persist game-over state');
+assert.ok(source.includes("state.game.connectWinner=3;state.game.connectStatus='平局'"), 'Connect Four draw must be terminal');
+assert.ok(source.includes("state.game.memoryPending=token"), 'memory mismatch timeout must be cancellable');
+assert.ok(source.includes("currentGame==='memory'"), 'memory timeout must not redraw over another game');
+assert.ok(source.includes("g.turn=0;g.status='你获得额外回合'") || source.includes("g.status='你获得额外回合'"), 'UNO player skip/reverse must preserve their turn');
 console.log('Game catalog and core rule checks passed: ' + entries.length + ' unique games.');

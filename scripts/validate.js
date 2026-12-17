@@ -55,6 +55,7 @@ const checks = [
   ['story workshop supports chapters and nested scenes', app.includes('function storyWorkshopHome(i)') && app.includes("act==='addChapter'") && app.includes("act==='addScene'")],
   ['story workshop supports tasks and branch selection', app.includes("act==='addTask'") && app.includes("act==='addBranch'") && app.includes("act==='selectBranch'")],
   ['story workshop supports checkpoint save and restore', app.includes("act==='createCheckpoint'") && app.includes("act==='restoreCheckpoint'")],
+  ['mainline story state machine tracks a current chapter, explicit active/paused/done/failed states, bounded transition history and safe latest-checkpoint rollback', app.includes('id="storyCurrentChapter"') && app.includes('id="storyCurrentChapterStatus"') && app.includes("act==='saveStoryState'") && app.includes("act==='rollbackLatestCheckpoint'") && app.includes("p.stateHistory=p.stateHistory.slice(-100)") && app.includes("status==='failed'") && app.includes('stateHistory:project.stateHistory||[]') && app.includes('currentChapterId:project.currentChapterId||null')],
   ['story project is included in role version snapshots', app.includes("'storyProject'")],
   ['mainline chat receives structured chapter, scene, branch and task context', app.includes('storyContext=storyProject?') && app.includes('activeBranch:storyProject.branches.find(x=>x.selected)') && app.includes('openTasks:storyProject.tasks.filter(t=>!t.done)')],
   ['private chat is explicitly isolated from automatic mainline progression', app.includes('私人聊天，不要擅自推进主线剧情')],

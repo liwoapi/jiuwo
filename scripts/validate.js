@@ -57,7 +57,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v64')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v65')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -78,7 +78,8 @@ const checks = [
   ['cloud backup only updates local media flags after remote commit', app.includes('setMediaCloudFlag(item.id,false,cloudData)') && app.indexOf("from('device_settings').upsert") < app.indexOf('for(let item of manifest)setMediaCloudFlag(item.id,false)')],
   ['cloud restore validates media ownership, paths, ids, size and MIME type', app.includes('function validateCloudMediaEntry') && app.includes('item.path.startsWith(userId+\'/backup-media/\')') && app.includes('item.size>20*1024*1024') && app.includes('data.size!==item.size')],
   ['cloud backup marks unsupported photos as local-only and excludes them from payload', app.includes("if(id.startsWith('photo_'))") && app.includes("['files','music','recordings','videos','photos']")],
-  ['same-account cloud restore preserves local-only photo media and photo records', app.includes("localOnly.photos.map(x=>'photo_'+x.key)") && app.includes('mergeLocalOnlyPhotos(nextState,localOnly.photos)')]
+  ['same-account cloud restore preserves local-only photo media and photo records', app.includes("localOnly.photos.map(x=>'photo_'+x.key)") && app.includes('mergeLocalOnlyPhotos(nextState,localOnly.photos)')],
+  ['local backup import validates media ids, base64 data and declared sizes', app.includes('function validateBackupMediaEntry') && app.includes('备份媒体大小与清单不一致：') && app.includes('dataUrlBlob(m.data,m.type)')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

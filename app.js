@@ -371,7 +371,7 @@ if(e.target.id==='playlistImport'){let f=e.target.files[0];if(f){let text=await 
 if(e.target.id==='wallpaperInput'){let f=e.target.files[0];if(f)compressPhoto(f).then(src=>{state.settings.wallpaper=src;save();applyTheme()}).catch(err=>toast(err.message))}
 if(e.target.id==='galleryImport'||e.target.id==='cameraInput'){(async()=>{for(let f of Array.from(e.target.files)){let key='gallery_'+Date.now()+Math.random().toString(36).slice(2,6),blob=await compressPhotoBlob(f);await mediaPut('photo_'+key,blob);state.photos.push({key,name:f.name,media:true})}save();render()})().catch(err=>toast('照片导入失败：'+err.message))}
 if(e.target.id==='downloadImport'){(async()=>{state.files=state.files||[];for(let f of Array.from(e.target.files)){let id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await mediaPut('file_'+id,f);state.files.push({id,name:f.name,size:(f.size/1024).toFixed(1)+' KB',type:f.type||'文件'})}save();render()})().catch(err=>toast('文件导入失败：'+err.message))}
-if(e.target.id==='videoImport'){let el=$('videoList');el.innerHTML=Array.from(e.target.files).map(f=>{let u=URL.createObjectURL(f);return '<div class="card"><b>'+esc(f.name)+'</b><video controls playsinline style="width:100%;margin-top:8px" src="'+u+'"></video></div>'}).join('')}
+
 });
 document.addEventListener('input',e=>{
 if(e.target.id==='drawerSearch'){let q=e.target.value.toLowerCase();document.querySelectorAll('#drawerResults .app-icon').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'flex':'none')}

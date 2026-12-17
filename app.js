@@ -69,7 +69,8 @@ case 'phone': body=sub==='main'?head+phoneHome():sub==='dial'?head+phoneDial():s
 case 'contacts': body=sub==='main'?head+contactsHome():head+contactDetail(sub);break;
 case 'messages': body=head+messagesHome(sub);break;
 case 'wallet': body=sub==='main'?head+walletHome():head+walletAction(sub);break;
-case 'shop': body=sub==='main'?head+shopHome():sub==='cart'?head+cartHome():sub==='orders'?head+ordersHome():head+productDetail(sub);break;\ncase 'taobao': body=head+'<div class="card"><h2>淘宝</h2><p class="muted">打开淘宝官方网页。账号登录、支付和订单均由淘宝官方服务处理，酒窝不会读取真实账号或支付信息。</p><button class="btn btn-block" data-url="https://www.taobao.com/">打开淘宝官网</button></div>';break;
+case 'shop': body=sub==='main'?head+shopHome():sub==='cart'?head+cartHome():sub==='orders'?head+ordersHome():head+productDetail(sub);break;
+case 'taobao': body=head+'<div class="card"><h2>淘宝</h2><p class="muted">打开淘宝官方网页。账号登录、支付和订单均由淘宝官方服务处理，酒窝不会读取真实账号或支付信息。</p><button class="btn btn-block" data-url="https://www.taobao.com/">打开淘宝官网</button></div>';break;
 case 'music': body=sub==='main'?head+musicHome():head+musicSub(sub);break;
 case 'gallery': body=head+galleryHome();break;
 case 'camera': body=head+'<div class="card"><p>网页端相机需要浏览器授权。你可以拍摄或从设备选择照片。</p><input class="field" type="file" accept="image/*" capture="environment" id="cameraInput"><button class="btn btn-block" data-open="gallery">打开相册</button></div>';break;

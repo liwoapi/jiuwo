@@ -1,0 +1,26 @@
+const fs = require('node:fs');
+const app = fs.readFileSync('app.js', 'utf8');
+const sw = fs.readFileSync('sw.js', 'utf8');
+const checks = [
+  ['separate Phone app label', app.includes("['phone','电话','☎']")],
+  ['separate WeChat app entry', app.includes("['messages','微信','✉']")],
+  ['messages route is not aliased to phone', !app.includes("if(app==='messages')app='phone'")],
+  ['independent World Tree app', app.includes("case 'worldtree':")],
+  ['independent Lorebook app', app.includes("case 'lorebook':")],
+  ['independent Memory app', app.includes("case 'memories':")],
+  ['independent Story app', app.includes("case 'story':")],
+  ['independent Persona app', app.includes("case 'persona':")],
+  ['independent API app', app.includes("case 'api':")],
+  ['Persona consent gate', app.includes("role.sharePersona?state.profile||null:null")],
+  ['memory review candidates', app.includes("status:'pending',epistemic_status:'inferred'")],
+  ['video call is honestly marked unavailable', app.includes('视频通话尚未接入')],
+  ['call history writes back to chat', app.includes("state.messages[activeCall.threadIndex].items.push")],
+  ['music platform limitations are explicit', app.includes('未接入官方账号授权')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v20')]
+];
+let failed = false;
+for (const [name, ok] of checks) {
+  process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');
+  if (!ok) failed = true;
+}
+if (failed) process.exit(1);

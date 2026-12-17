@@ -73,13 +73,13 @@ if ((await page.locator('#calcDisplay').innerText()).trim() !== '12') throw new 
 
 await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();
-await page.locator('[data-app="games"]').click();
+await page.locator('#appDrawer [data-app="games"]').click();
 await page.locator('[data-action="start-game"][data-id="connect"]').click();
 if (await page.locator('#gameStage .game-cell').count() !== 42) throw new Error('Connect Four board did not render');
 
 await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();
-await page.locator('[data-app="settings"]').click();
+await page.locator('#appDrawer [data-app="settings"]').click();
 await page.locator('[data-action="settings-section"][data-id="cloud"]').click();
 await page.waitForSelector('#cloudEmail');
 if (!(await page.locator('#settingsSection').innerText()).includes('云同步权限')) throw new Error('Cloud opt-in settings unavailable');

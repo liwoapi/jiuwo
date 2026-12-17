@@ -70,6 +70,7 @@ const travelPersonaId = await page.locator('[data-action="persona-activate"]').n
 await page.locator('[data-action="persona-edit"][data-id="' + travelPersonaId + '"]').click();
 await page.locator('#personaPreferences').fill('喜欢热闹');
 await page.locator('[data-action="persona-save"]').click();
+await page.locator('[data-action="persona-activate"][data-id="' + travelPersonaId + '"]').click();
 await page.waitForFunction(() => document.querySelector('#appContent')?.innerText.includes('喜欢热闹'));
 await page.locator('[data-action="persona-history"][data-id="' + travelPersonaId + '"]').click();
 await page.locator('[data-action="persona-compare"][data-id="' + travelPersonaId + '"]').click();

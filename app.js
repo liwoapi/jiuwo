@@ -1,3 +1,5 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
+const supabase = createClient('https://ttrmgmlpzirozvoefqjs.supabase.co','sb_publishable_EOXYVVAfTtR_jUml-9xWWQ_X3O7rAYR',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='jiuwo_v2_data', DB='jiuwo_v2_media', APP=[
 ['chat','微信','▣','沟通'],['characters','角色','♙','AI与设定'],['social','朋友圈','♡','动态'],['contacts','联系人','♧','通讯录'],['gallery','相册','▧','照片'],['camera','相机','◉','拍摄'],['music','音乐','♫','播放器'],['files','文件','▤','文件管理'],['browser','浏览器','◎','网页'],['notes','备忘录','✎','记录'],['weather','天气','☼','天气'],['calendar','日历','▦','日程'],['clock','时钟','◷','时钟'],['calculator','计算器','＋','计算'],['translate','翻译','文','语言'],['downloads','下载','↓','下载'],['wallet','钱包','◇','账本'],['market','淘宝','袋','购物'],['appstore','应用商店','⊞','应用'],['games','游戏中心','♜','娱乐'],['story','故事工坊','✧','创作'],['settings','设置','⚙','系统']

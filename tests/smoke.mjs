@@ -75,6 +75,7 @@ await page.locator('[data-action="persona-history"][data-id="' + travelPersonaId
 await page.locator('[data-action="persona-compare"][data-id="' + travelPersonaId + '"]').click();
 if (!(await page.locator('#dialog').innerText()).includes('喜欢安静')) throw new Error('Persona version comparison did not show the previous value');
 await page.locator('[data-action="close-dialog"]').click();
+await page.locator('[data-action="persona-history"][data-id="' + travelPersonaId + '"]').click();
 await page.locator('[data-action="persona-restore"][data-id="' + travelPersonaId + '"]').click();
 await page.waitForFunction(() => document.querySelector('#appContent')?.innerText.includes('喜欢安静'));
 await page.locator('[data-action="persona-activate"][data-id="' + travelPersonaId + '"]').click();

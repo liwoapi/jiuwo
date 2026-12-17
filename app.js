@@ -13,7 +13,8 @@ function loadState(){try{let v=JSON.parse(localStorage.getItem(KEY)||'null');if(
 function save(){try{state.settings.cloud.lastLocalChange=Date.now();localStorage.setItem(KEY,JSON.stringify(state));scheduleCloudSync();return true}catch(e){toast('保存失败：本机存储空间可能不足');return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500)}
-function updateCloudStatus(){let el=$('cloudAuthStatus');if(el)el.textContent=cloudAuthStatus;let box=$('settingsSection');if(box&&cloudUser){let enabled=$('cloudEnabled');if(enabled)enabled.checked=!!state.settings.cloud.enabled}}\nfunction appName(id){return APPMAP[id]?.[1]||({roleDetail:'角色资料',roleChatView:'角色聊天',world:'世界树',lore:'世界书',memory:'角色记忆',chatroom:'聊天详情',groupRoom:'群聊',onlineChatRoom:'在线聊天'}[id]||id)}
+function updateCloudStatus(){let el=$('cloudAuthStatus');if(el)el.textContent=cloudAuthStatus;let box=$('settingsSection');if(box&&cloudUser){let enabled=$('cloudEnabled');if(enabled)enabled.checked=!!state.settings.cloud.enabled}}
+function appName(id){return APPMAP[id]?.[1]||({roleDetail:'角色资料',roleChatView:'角色聊天',world:'世界树',lore:'世界书',memory:'角色记忆',chatroom:'聊天详情',groupRoom:'群聊',onlineChatRoom:'在线聊天'}[id]||id)}
 function fmtDate(t=Date.now()){return new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function activeRoleObj(){return state.roles.find(r=>r.id===activeRole)}
 function appIcon(id,small=false){let a=APPMAP[id];if(!a)return '';let custom=state.settings.appCustom?.[id]||{};return '<button class="app-icon" draggable="true" data-app="'+id+'"><span class="glyph">'+esc(custom.glyph||a[2])+'</span><span>'+esc(custom.name||a[1])+'</span></button>'}

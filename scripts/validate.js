@@ -33,7 +33,7 @@ const checks = [
   ['browser has bookmarks and history', app.includes('function browserHome()') && app.includes('function openBrowserTarget(value)')],
   ['local mail drafts can be edited and deleted', app.includes('dataset.editMail') && app.includes('dataset.deleteMail')],
   ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots()')],
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v25')]
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v26')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

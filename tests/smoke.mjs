@@ -396,6 +396,17 @@ await page.locator('[data-action="story-session-archive"][data-id="' + mainSessi
 if (!(await page.locator('#appContent').innerText()).includes('已归档')) throw new Error('Session archive state was not saved');
 await page.locator('[data-action="story-session-archive"][data-id="' + mainSessionId + '"]').click();
 await page.locator('[data-action="story-session-readonly"][data-id="' + mainSessionId + '"]').click();
+
+for (const [type,title] of [['private','私聊会话'],['group','群聊会话'],['temporary','临时会话']]) {
+  const before = await page.locator('[data-action="story-session-open"]').count();
+  await page.locator('[data-action="story-session-add"]').click();
+  await page.locator('#storySessionTitle').fill(title);
+  await page.locator('#storySessionType').selectOption(type);
+  if (type === 'private') await page.locator('#storySessionRole').selectOption({label:'测试角色'});
+  await page.locator('[data-action="story-session-save"]').click();
+  await page.waitForFunction(count => document.querySelectorAll('[data-action="story-session-open"]').length === count + 1, before);
+}
+
 await page.locator('[data-action="story-session-open"][data-id="' + mainSessionId + '"]').click();
 if (!(await page.locator('[data-action="story-session-message-add"]').isDisabled())) throw new Error('Read-only session still allows editing');
 await page.locator('[data-action="story-session-readonly"][data-id="' + mainSessionId + '"]').click();
@@ -471,7 +482,7 @@ const backup = JSON.parse(backupText);
 if (backup.state.settings.api.key !== '') throw new Error('Portable backup leaked the API key');
 if (!backup.media || !Array.isArray(backup.media.photos) || !Array.isArray(backup.media.music) || !Array.isArray(backup.media.files)) throw new Error('Backup omitted media collections');
 const savedStory = (backup.state.stories || []).find(story => story.title === '剧情工坊验收');
-if (!savedStory || savedStory.scenes.length !== 2 || savedStory.links.length !== 2 || savedStory.tasks.length !== 2 || savedStory.events.length !== 1) throw new Error('Story graph data was omitted from portable backup');
+if (!savedStory || savedStory.scenes.length !== 2 || savedStory.links.length !== 2 || savedStory.tasks.length !== 2 || savedStory.events.length !== 1 || savedStory.sessions.length !== 5 || savedStory.worldlines.length !== 2 || savedStory.canon.length !== 1 || savedStory.checkpoints.length !== 1 || savedStory.foreshadowing.length !== 1 || savedStory.characterArcs.length !== 1) throw new Error('Story graph/session/worldline data was omitted from portable backup');
 
 await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();
@@ -499,7 +510,7 @@ await page.locator('.profile-dot').first().click();
 await page.locator('#appDrawer [data-app="story"]').click();
 await page.locator('[data-action="story-open"]').click();
 await page.waitForSelector('#storyCanvas');
-if (await page.locator('.story-node').count() !== 2 || await page.locator('#storyCanvas svg > path').count() !== 2) throw new Error('Story graph did not survive backup restore and reload');
+if (await page.locator('.story-node').count() !== 2 || await page.locator('#storyCanvas svg > path').count() !== 2 || await page.locator('[data-action="story-session-open"]').count() !== 5 || await page.locator('[data-action="story-worldline-select"]').count() !== 2) throw new Error('Story graph/session/worldline state did not survive backup restore and reload');
 
 if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
 console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');

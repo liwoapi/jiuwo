@@ -5,17 +5,17 @@ const source = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const catalog = source.match(/function renderGames\(\)\{let games=\[([\s\S]*?)\];return/);
 assert.ok(catalog, 'renderGames catalog must exist');
 const entries = [...catalog[1].matchAll(/\['([^']+)','([^']+)','([^']+)'\]/g)].map(m => ({ id: m[1], name: m[2], mode: m[3] }));
-assert.equal(entries.length, 30, \`expected 30 playable games, found \${entries.length}\`);
+assert.equal(entries.length, 30, 'expected 30 playable games, found ' + entries.length);
 assert.equal(new Set(entries.map(x => x.id)).size, entries.length, 'game IDs must be unique');
 
 const stage = source.slice(source.indexOf('function gameStage('), source.indexOf('function initConnect('));
 for (const game of entries) {
-  assert.ok(stage.includes(game.id), \`game stage missing route for \${game.id}\`);
+  assert.ok(stage.includes(game.id), 'game stage missing route for ' + game.id);
 }
 for (const id of ['rps','coin','dice','math','quiz','word','hangman','mines','reaction','slot','wheel','typing','sudoku']) {
-  assert.ok(source.includes(\`'\${id}'\`) && source.includes('function miniGameRender'), \`mini-game renderer missing \${id}\`);
+  assert.ok(source.includes("'" + id + "'") && source.includes('function miniGameRender'), 'mini-game renderer missing ' + id);
 }
-assert.ok(source.includes("case 'mini-action':miniGameAction(id,el.dataset.value||'');break;"), 'mini-game actions must be routed');
+assert.ok(source.includes("case 'mini-action':miniGameAction(id,el.dataset.value||'');break;'), 'mini-game actions must be routed');
 assert.ok(source.includes("case 'game-exit':currentGame='';"), 'leaving a game must clear active keyboard controls');
 assert.ok(source.includes("case 'g2048-new':state.game.board=Array(16).fill(0);state.game.score=0;"), '2048 reset must not erase unrelated game saves');
-console.log(\`Game catalog checks passed: \${entries.length} unique games.\`);
+console.log('Game catalog checks passed: ' + entries.length + ' unique games.');

@@ -60,7 +60,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v145')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v146')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -259,6 +259,8 @@ checks.push(['contacts normalize legacy records and persist email, address, birt
 checks.push(['contacts support tag-aware search, favorites filtering, details and editing', app.includes("...(c.tags||[])].join(' ').toLowerCase()") && app.includes("contactGroupFilter!=='favorites'||c.favorite") && app.includes('data-toggle-contact-favorite=') && app.includes('data-contact-filter=') && app.includes('id="mTags"') && app.includes('id="mEmail"') && app.includes('id="mAddress"') && app.includes('id="mBirthday"')]);
 checks.push(['wallet records normalize stable IDs and categories while preserving legacy entries', app.includes("id:typeof x.id==='string'&&x.id?x.id:'wallet-legacy-'+i") && app.includes("category:String(x.category||(Number(x.delta)>=0?'其他收入':'其他支出'))") && app.includes("function addRecord(title,delta,category)")]);
 checks.push(['wallet ledger supports income and expense filters, search, details and CSV export', app.includes('data-wallet-filter=') && app.includes('data-wallet-detail=') && app.includes('id="walletRecordSearch"') && app.includes('id="exportWalletRecords"') && app.includes("e.target.id==='exportWalletRecords'") && app.includes('jiuwo-wallet-records.csv')]);
+checks.push(['virtual shop self-purchases create persistent user inventory entries and cancellation restores them', app.includes("userInventory:[]") && app.includes("state.userInventory.push({id:p.id,name:p.name,qty:it.qty,orderId,at:Date.now()})") && app.includes("if(!o.giftTo)state.userInventory=(state.userInventory||[]).filter(x=>x.orderId!==o.id)")]);
+checks.push(['virtual shop provides order detail pages and inventory management without external payment', app.includes("sub==='inventory'?head+inventoryHome()") && app.includes("sub.startsWith('order-')?head+orderDetail(sub.slice(6))") && app.includes('data-user-item-remove=') && app.includes('data-open="shop-order-') && app.includes('酒窝虚拟商城')]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

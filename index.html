@@ -481,7 +481,7 @@ function bindTouchDesktopOrganizer(){
   el.style.touchAction='manipulation';
   el.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse'&&e.button!==0)return;
-   clear();source=el;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;
+   clear();source=el;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}
    timer=setTimeout(()=>{if(!source)return;dragging=true;source.classList.add('dragging');navigator.vibrate?.(25)},430);
   });
   el.addEventListener('pointermove',e=>{

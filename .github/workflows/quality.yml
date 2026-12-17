@@ -1,0 +1,33 @@
+name: JIUWO quality checks
+on:
+  push:
+    branches: ["rebuild/jiuwo-complete-2026-12-17"]
+  pull_request:
+    branches: ["main"]
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: node --check app.js
+      - name: Install browser test runner
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve static app
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/jiuwo-http.log 2>&1 &
+          echo $! > /tmp/jiuwo-http.pid
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/jiuwo-http.log
+          exit 1
+      - name: Run mobile browser smoke tests
+        run: node tests/smoke.mjs

@@ -313,9 +313,9 @@ if(e.target.id==='addReminder')openModal('新建提醒','<input class="field" id
 if(e.target.id==='calcRun'){let s=$('calcInput').value;if(!/^[0-9+\-*\/().%\s]+$/.test(s))return toast('表达式包含不支持的字符');try{$('calcResult').textContent=Function('"use strict";return ('+s+')')()}catch{$('calcResult').textContent='表达式错误'}}
 if(e.target.id==='savePlace'){let v=$('placeInput').value.trim();if(v){state.places=state.places||[];if(!state.places.includes(v))state.places.push(v);save();render();toast('地点已保存')}}
 if(e.target.id==='mapRoute'){let origin=$('mapOrigin').value.trim(),destination=$('mapDestination').value.trim(),mode=$('mapMode').value;if(!origin||!destination)return toast('请填写出发地和目的地');window.open('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode='+encodeURIComponent(mode),'_blank','noopener')}
-t=e.target.closest('[data-use-origin]');if(t){$('mapOrigin').value=t.dataset.useOrigin;return}
-t=e.target.closest('[data-use-destination]');if(t){$('mapDestination').value=t.dataset.useDestination;return}
-t=e.target.closest('[data-map-place]');if(t){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.dataset.mapPlace),'_blank','noopener');return}
+let mapAction=e.target.closest('[data-use-origin]');if(mapAction){$('mapOrigin').value=mapAction.dataset.useOrigin;return}
+mapAction=e.target.closest('[data-use-destination]');if(mapAction){$('mapDestination').value=mapAction.dataset.useDestination;return}
+mapAction=e.target.closest('[data-map-place]');if(mapAction){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapAction.dataset.mapPlace),'_blank','noopener');return}
 if(e.target.id==='browserGo'){let v=$('browserAddress').value.trim();if(v)window.open(/^https?:\/\//i.test(v)?v:'https://www.google.com/search?q='+encodeURIComponent(v),'_blank','noopener')}
 if(e.target.id==='weatherSearch'){let v=$('weatherCity').value.trim();if(v)window.open('https://www.google.com/search?q='+encodeURIComponent(v+' weather'),'_blank','noopener')}
 if(e.target.id==='new2048'){start2048()}

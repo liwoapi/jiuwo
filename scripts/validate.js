@@ -41,7 +41,9 @@ const checks = [
   ['story workshop supports tasks and branch selection', app.includes("act==='addTask'") && app.includes("act==='addBranch'") && app.includes("act==='selectBranch'")],
   ['story workshop supports checkpoint save and restore', app.includes("act==='createCheckpoint'") && app.includes("act==='restoreCheckpoint'")],
   ['story project is included in role version snapshots', app.includes("'storyProject'")],
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v27')]
+  ['mainline chat receives structured chapter, scene, branch and task context', app.includes('storyContext=storyProject?') && app.includes('activeBranch:storyProject.branches.find(x=>x.selected)') && app.includes('openTasks:storyProject.tasks.filter(t=>!t.done)')],
+  ['private chat is explicitly isolated from automatic mainline progression', app.includes('私人聊天，不要擅自推进主线剧情')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v28')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

@@ -93,34 +93,72 @@ main{padding:0 0 22px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
 .dock-icon{width:48px;height:48px;border-radius:16px;background:#34443b;display:grid;place-items:center;font-size:23px}
 .gesture-area{height:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#111a16}.gesture-area span{width:108px;height:4px;border-radius:10px;background:#d6ded5;opacity:.75}
 .modal{z-index:20}button,.desktop-app,.app,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(28px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(20px + env(safe-area-inset-bottom))}}</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
+@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(28px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(20px + env(safe-area-inset-bottom))}}:root{color-scheme:dark;--bg:#111317;--panel:#1b1e23;--panel2:#23272d;--line:#343941;--ink:#eef0f2;--muted:#a1a7b0;--accent:#d3d8de;--accent2:#929aa5;--radius:18px}
+html,body{height:100%;overscroll-behavior:none}body{margin:0;background:#0b0d10;color:var(--ink)}
+.device{width:min(100%,520px);height:100dvh;min-height:0;margin:0 auto;background:#111317;display:flex;flex-direction:column;overflow:hidden}
+.status{height:30px;flex:none;padding:6px 20px 0;background:#111317;color:#d9dde2;font-size:12px;letter-spacing:.15px}
+.appbar{height:50px;flex:none;display:none;align-items:center;gap:12px;padding:0 16px;background:#14171b;border-bottom:1px solid #ffffff0c}
+.appbar.visible{display:flex}.appbar #appHeader{flex:1;text-align:center;font-size:14px;font-weight:620;letter-spacing:.2px}
+.back,.app-search{width:36px;height:36px;border:1px solid #383d45;border-radius:12px;background:#20242a;color:#eef0f2;font-size:22px}
+main{flex:1;min-height:0;overflow:auto;padding:0 0 10px;scrollbar-width:none;background:#111317}main::-webkit-scrollbar{display:none}
+.screen{min-height:100%;padding:16px 18px 24px;background:#111317}
+.screen#home{display:none;flex-direction:column;gap:0;padding:0 0 18px;background:#111317}.screen#home.active{display:flex}
+.home-hero{margin:12px 16px 16px;padding:20px 18px 17px;min-height:174px;border:1px solid #343940;border-radius:20px;background:linear-gradient(145deg,#242930 0%,#1b1f24 54%,#20252b 100%);position:relative;overflow:hidden}
+.home-hero:after{content:"";position:absolute;width:210px;height:210px;right:-112px;top:-72px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 22px #ffffff04,0 0 0 46px #ffffff03;pointer-events:none}
+.hero-eyebrow{font-size:9px;letter-spacing:2.2px;color:#aab0b9;font-weight:650}.hero-title{font-size:25px;letter-spacing:.2px;font-weight:620;margin-top:28px;line-height:1.25}
+.hero-copy{font-size:11px;line-height:1.7;color:#aeb4bd;margin-top:8px;max-width:260px}.hero-foot{font-size:8px;color:#818994;letter-spacing:1.9px;margin-top:18px}
+.home-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 16px 17px}
+.shortcut{min-width:0;border:1px solid #30353d;border-radius:14px;background:#1a1e23;color:#e2e5e9;padding:11px 4px 10px;display:flex;align-items:center;flex-direction:column;gap:7px;font-size:10px}
+.shortcut-icon{width:28px;height:28px;display:grid;place-items:center;font-size:21px;color:#c6ccd4}
+.section-title{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 10px;color:#edf0f3;font-size:14px}.section-title button{border:0;background:none;color:#aab1bb;font-size:10px}
+.home-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 16px}
+.home-app{min-height:100px;border:1px solid #30353d;border-radius:17px;background:#1b1f24;color:#edf0f3;text-align:left;padding:13px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.home-app:active,.shortcut:active,.sys-nav button:active{background:#292e35;transform:scale(.985)}
+.home-app-icon{font-size:19px;color:#c4cbd3}.home-app-text{display:flex;flex-direction:column;gap:5px}.home-app-text b{font-size:12px;font-weight:620}.home-app-text small{font-size:9px;color:#9da5af}
+.recent-title{margin-top:18px}.home-recent{padding:0 16px}.home-recent .card{background:#1b1f24;border-color:#30353d}
+.card{background:#1b1f24;border:1px solid #30353d;border-radius:17px;padding:14px;margin:9px 0}
+.grid{gap:9px}.app{background:#1b1f24;border-color:#30353d;color:#edf0f3}.app i{color:#c4cbd3}
+.avatar{background:#313740;color:#e1e5ea}.avatar.alt{background:#38343a;color:#e1dce3}.avatar.blue{background:#313a44;color:#d8e1ea}
+.pill{border-color:#454b54;color:#c5ccd4}.notice{background:#1e2228;color:#aeb5be;border:1px solid #30353d}.empty{border-color:#3b414a;color:#a2aab3}
+.field{background:#15191e;border-color:#363c45;color:#eceff2}.field:focus{border-color:#87909b}
+.btn{background:#262b32;border-color:#3b424c;color:#eceff2}.btn.primary{background:#d3d8de;color:#171a1e;border-color:#d3d8de}
+.tab{background:#1b1f24;border-color:#363c45;color:#aab1bb}.tab.active{background:#30363e;color:#f0f2f4;border-color:#555d68}
+.switch{background:#454b54}.switch:checked{background:#9ca5af}.node{border-left-color:#59616c}.node:before{background:#adb5bf}
+.post{background:#1b1f24;border-color:#323840}.postfoot button{background:#282d34;color:#c6cdd5}
+.sys-nav{height:60px;flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px 3px;background:#171a1f;border-top:1px solid #30353d;z-index:6}
+.sys-nav button{border:0;background:transparent;color:#858d98;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+.sys-nav button b{font-size:19px;font-weight:400}.sys-nav button small{font-size:9px}.sys-nav button.active{color:#e3e7eb}
+.gesture-area{height:17px;flex:none;display:flex;align-items:center;justify-content:center;background:#171a1f}.gesture-area span{width:104px;height:3px;border-radius:8px;background:#e2e5e9;opacity:.72}
+.modal{z-index:20}.sheet{background:#1b1f24;border-color:#424953}
+button,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+@media(min-width:700px){.device{max-width:430px;height:min(920px,100dvh);border-left:1px solid #2a2f36;border-right:1px solid #2a2f36;box-shadow:0 0 70px #0008}}
+@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(30px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(17px + env(safe-area-inset-bottom))}}</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
 <section class="screen active" id="home">
-  <div class="wallpaper">
-    <div class="wallpaper-meta"><span>THURSDAY</span><span id="homeDate"></span></div>
-    <div class="welcome-time" id="bigClock">09:41</div>
-    <div class="welcome-line">把日常，留给自己。</div>
-    <div class="wallpaper-caption">YOUR WORLD. YOUR RULES.</div>
+  <div class="home-hero">
+    <div class="hero-eyebrow">YOUR PERSONAL SPACE</div>
+    <div class="hero-title">把世界，装进口袋。</div>
+    <div class="hero-copy">角色、故事、记忆与日常，在这里各自拥有位置。</div>
+    <div class="hero-foot">JIUWO　·　PERSONAL OS</div>
   </div>
-  <div class="desktop-icons">
-    <button class="desktop-app" onclick="nav('chat')"><span class="app-icon icon-chat">♡</span><span>消息</span></button>
-    <button class="desktop-app" onclick="nav('characters')"><span class="app-icon icon-people">♙</span><span>角色</span></button>
-    <button class="desktop-app" onclick="nav('social')"><span class="app-icon icon-social">◎</span><span>社交</span></button>
-    <button class="desktop-app" onclick="nav('world')"><span class="app-icon icon-world">⌘</span><span>世界树</span></button>
-    <button class="desktop-app" onclick="nav('lore')"><span class="app-icon icon-lore">▤</span><span>世界书</span></button>
-    <button class="desktop-app" onclick="nav('memory')"><span class="app-icon icon-memory">◉</span><span>记忆</span></button>
-    <button class="desktop-app" onclick="nav('story')"><span class="app-icon icon-story">⌁</span><span>剧情工坊</span></button>
-    <button class="desktop-app" onclick="nav('apps')"><span class="app-icon icon-apps">▦</span><span>应用抽屉</span></button>
+  <div class="home-shortcuts">
+    <button class="shortcut" onclick="nav('characters')"><span class="shortcut-icon">♙</span><span>角色</span></button>
+    <button class="shortcut" onclick="nav('chat')"><span class="shortcut-icon">♡</span><span>聊天</span></button>
+    <button class="shortcut" onclick="nav('world')"><span class="shortcut-icon">⌘</span><span>世界树</span></button>
+    <button class="shortcut" onclick="nav('social')"><span class="shortcut-icon">◎</span><span>社交</span></button>
   </div>
-  <div class="desktop-widget">
-    <div><span class="widget-eyebrow">MY LITTLE WORLD</span><b>今天也有自己的节奏。</b><small id="roleCount">尚未创建角色</small></div>
-    <button onclick="nav('characters')">管理角色　›</button>
+  <div class="section-title"><b>我的空间</b><button onclick="nav('apps')">全部应用　›</button></div>
+  <div class="home-app-grid">
+    <button class="home-app" onclick="nav('characters')"><span class="home-app-icon">♙</span><span class="home-app-text"><b>角色中心</b><small>人设 · 版本 · 偏好</small></span></button>
+    <button class="home-app" onclick="nav('world')"><span class="home-app-icon">⌘</span><span class="home-app-text"><b>世界树</b><small>独立图谱 · 关系网络</small></span></button>
+    <button class="home-app" onclick="nav('lore')"><span class="home-app-icon">▤</span><span class="home-app-text"><b>世界书</b><small>触发规则 · 设定条目</small></span></button>
+    <button class="home-app" onclick="nav('memory')"><span class="home-app-icon">◉</span><span class="home-app-text"><b>记忆中心</b><small>长期 · 事件 · 私聊</small></span></button>
+    <button class="home-app" onclick="nav('chat')"><span class="home-app-icon">♡</span><span class="home-app-text"><b>消息</b><small>私人 · 主线 · 群聊</small></span></button>
+    <button class="home-app" onclick="nav('story')"><span class="home-app-icon">⌁</span><span class="home-app-text"><b>剧情工坊</b><small>章节 · 分支 · 存档</small></span></button>
+    <button class="home-app" onclick="nav('social')"><span class="home-app-icon">◎</span><span class="home-app-text"><b>社交空间</b><small>朋友圈 · 联系人</small></span></button>
+    <button class="home-app" onclick="nav('api')"><span class="home-app-icon">⌘</span><span class="home-app-text"><b>API 中心</b><small>模型 · 服务商</small></span></button>
   </div>
-  <div class="desktop-dock">
-    <button onclick="nav('chat')"><span class="dock-icon">♡</span><small>消息</small></button>
-    <button onclick="nav('characters')"><span class="dock-icon">♙</span><small>角色</small></button>
-    <button onclick="nav('social')"><span class="dock-icon">◎</span><small>社交</small></button>
-    <button onclick="nav('settings')"><span class="dock-icon">⚙</span><small>设置</small></button>
-  </div>
+  <div class="section-title recent-title"><b>最近角色</b><button onclick="nav('characters')">管理　›</button></div>
+  <div id="homeRoles" class="home-recent"></div>
 </section>
 <section class="screen" id="characters"><div class="kicker">CHARACTER LIBRARY</div><div class="sectionhead"><b class="h1">角色中心</b><button onclick="openSheet('importSheet')">＋ 导入</button></div><div class="sub">每个人设都有独立世界树、世界书绑定、记忆池和社交身份。</div><div class="btnrow"><button class="btn primary" onclick="openSheet('newRoleSheet')">＋ 新建角色</button><button class="btn" onclick="document.getElementById('roleFile').click()">导入角色卡</button><input class="hide" type="file" id="roleFile" accept=".json,.png,.webp,.charx,.zip,image/png,image/webp" onchange="importRole(event)"></div><div id="roleList"></div></section>
 <section class="screen" id="roleDetail"><button class="textbtn" onclick="nav('characters')">‹ 返回角色中心</button><div id="roleDetailBody"></div></section>
@@ -134,7 +172,13 @@ main{padding:0 0 22px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
 <section class="screen" id="api"><div class="kicker">MODEL PROVIDERS</div><h1 class="h1">API 中心</h1><div class="notice">API 密钥不能放进公开网页源码。正式接入需要服务端安全代理和加密存储；当前页面不会收集或保存真实密钥。</div><div class="card"><b>供应商配置</b><label class="label">服务商</label><select class="field" id="provider"><option>OpenAI-compatible</option><option>OpenAI</option><option>DeepSeek</option><option>Gemini</option><option>Anthropic</option><option>OpenRouter</option><option>自定义端点</option></select><label class="label">Base URL（仅作配置草稿）</label><input class="field" placeholder="https://api.example.com/v1"><label class="label">模型名称</label><input class="field" placeholder="model-name"><button class="btn" onclick="toast('当前仅保存配置草稿，尚未连接真实 API。')">保存本机草稿</button></div><div class="card"><b>模型路由</b><p class="desc">私人聊天、主线生成、记忆整理、摘要、世界树抽取、翻译、语音和图片任务应可分别指定模型。</p></div></section>
 <section class="screen" id="apps"><div class="kicker">APPLICATIONS</div><h1 class="h1">应用抽屉</h1><div class="grid" id="appGrid"></div></section>
 <section class="screen" id="settings"><div class="kicker">SYSTEM SETTINGS</div><h1 class="h1">系统设置</h1><div class="card"><b>数据与备份</b><p class="desc">导出本机数据 JSON，或从备份恢复。</p><div class="btnrow"><button class="btn" onclick="exportData()">导出数据</button><button class="btn" onclick="document.getElementById('backupFile').click()">导入备份</button><input id="backupFile" class="hide" type="file" accept=".json" onchange="restoreData(event)"></div></div><div class="card"><b>外观</b><div class="switchrow">深色系统界面 <input class="switch" type="checkbox" checked disabled></div><div class="switchrow">减少动画 <input class="switch" type="checkbox" onchange="document.body.classList.toggle('reduce',this.checked)"></div></div><div class="card"><b>系统状态</b><p class="desc">当前为本机预览版。云同步、真实 API、推送、语音通话和多人实时联机尚未接通。</p></div></section>
-</main><div class="gesture-area"><span></span></div>
+</main><nav class="sys-nav" id="sysNav">
+ <button data-nav="home" class="active" onclick="nav('home')"><b>⌂</b><small>桌面</small></button>
+ <button data-nav="characters" onclick="nav('characters')"><b>♙</b><small>角色</small></button>
+ <button data-nav="chat" onclick="nav('chat')"><b>♡</b><small>消息</small></button>
+ <button data-nav="social" onclick="nav('social')"><b>◎</b><small>社交</small></button>
+ <button data-nav="settings" onclick="nav('settings')"><b>⚙</b><small>设置</small></button>
+ </nav><div class="gesture-area"><span></span></div>
 <div class="modal" id="newRoleSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('newRoleSheet')">×</button><h2>创建角色</h2><label class="label">角色名称</label><input id="newRoleName" class="field" placeholder="输入角色名称"><label class="label">人设简介</label><textarea id="newRoleDesc" class="field" rows="4" placeholder="身份、性格、背景、说话方式…"></textarea><button class="btn primary" onclick="createRole()">创建独立角色空间</button></div></div>
 <div class="modal" id="importSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('importSheet')">×</button><h2>导入角色卡</h2><p class="sub">支持 JSON 角色卡；PNG 会尝试读取常见 Tavern metadata。其他格式会提示兼容情况，不会静默丢弃原文件。</p><button class="btn primary" onclick="document.getElementById('roleFile').click();closeSheet('importSheet')">选择文件</button><div class="notice">CharX/ZIP、复杂脚本和部分专有字段需要后续解析器适配。未知字段应保留在原始数据中。</div></div></div>
 <div class="modal" id="nodeSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('nodeSheet')">×</button><h2>添加世界树节点</h2><label class="label">节点类型</label><select class="field" id="nodeType"><option value="person">人物</option><option value="place">地点</option><option value="organization">组织</option><option value="event">事件</option><option value="item">物品</option><option value="secret">秘密</option><option value="rule">规则</option></select><input class="field" id="nodeName" placeholder="名称"><textarea class="field" id="nodeDesc" rows="3" placeholder="描述与事实…"></textarea><label class="label">事实状态</label><select class="field" id="nodeCanon"><option value="confirmed">用户确认</option><option value="proposed">待确认</option><option value="inferred">模型推断</option></select><button class="btn primary" onclick="addNode()">保存到当前角色世界树</button></div></div>
@@ -147,7 +191,7 @@ main{padding:0 0 22px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
 <script>
 const KEY='jiuwo_os_v1';let state=load();let activeRole=state.roles[0]?.id||null,activeChat=null,chatMode='private',socialTab='feed',memoryFilter='all';
 function uid(){return 'id_'+Math.random().toString(36).slice(2)+Date.now().toString(36)}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||defaults()}catch{return defaults()}}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(!raw)return defaults();const d=defaults();return {...d,...raw,roles:Array.isArray(raw.roles)?raw.roles:[],chats:Array.isArray(raw.chats)?raw.chats:[],posts:Array.isArray(raw.posts)?raw.posts:[],social:{...d.social,...(raw.social||{}),circles:Array.isArray(raw.social?.circles)?raw.social.circles:[]}}}catch{return defaults()}}
 function defaults(){return {roles:[],groups:[],posts:[],social:{mode:'isolated',paused:true,likes:false,comments:false,auto:'manual',circles:[]},chats:[],settings:{}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function toast(s){alert(s)}
@@ -161,6 +205,8 @@ function nav(id,fromHistory=false){
  document.getElementById('main').scrollTop=0;
  document.getElementById('appbar').classList.toggle('visible',id!=='home');
  document.getElementById('appHeader').textContent=names[id]||'';
+ const tab=id==='roleDetail'?'characters':id==='world'||id==='lore'||id==='memory'||id==='story'||id==='api'||id==='apps'||id==='socialSettings'?'home':id;
+ document.querySelectorAll('#sysNav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===tab));
  if(id==='roleDetail')renderRoleDetail();
  renderAll();
 }
@@ -175,7 +221,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function renderAll(){renderHome();renderRoles();renderWorld();renderLore();renderMemories();renderChats();renderSocial();renderSocialSettings();renderStory();renderApps();renderGroupChoices()}
 function renderHome(){const count=document.getElementById('roleCount');if(count)count.textContent=state.roles.length?state.roles.length+' 个独立角色空间':'尚未创建角色';}
 function renderRoles(){document.getElementById('roleList').innerHTML=state.roles.map(r=>'<div class="card row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')"><div class="name">'+esc(r.name)+'</div><div class="desc">'+esc(r.description.slice(0,70)||'尚未填写角色简介')+'</div><div class="small">世界树 '+r.worldTrees.length+' · 世界书 '+r.lorebooks.length+' · 记忆 '+r.memories.length+'</div></div><button class="btn" onclick="activeRole=\''+r.id+'\';nav(\'roleDetail\')">管理</button></div>').join('')||'<div class="empty">没有角色资料。可以新建，也可以导入 JSON/PNG 角色卡。</div>'}
-function renderRoleDetail(){let r=current();if(!r){document.getElementById('roleDetailBody').innerHTML='<div class="empty">请先创建角色</div>';return}document.getElementById('roleDetailBody').innerHTML='<div class="row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><h1 class="h1">'+esc(r.name)+'</h1><div class="muted">独立角色空间</div></div></div><div class="card"><div class="kicker">PERSONA</div><p class="sub">'+esc(r.description||'暂无人设描述')+'</p><button class="btn" onclick="editRole()">编辑基础人设</button></div><div class="grid"><button class="app" onclick="nav(\'world\')"><i>⌘</i><b>专属世界树</b><small>'+r.worldTrees.length+' 个图谱</small></button><button class="app" onclick="nav(\'lore\')"><i>▤</i><b>专属世界书</b><small>'+r.lorebooks.length+' 本</small></button><button class="app" onclick="nav(\'memory\')"><i>◉</i><b>专属记忆</b><small>'+r.memories.length+' 条</small></button><button class="app" onclick="nav(\'social\')"><i>◎</i><b>社交身份</b><small>'+ (r.social.enabled?'已授权':'默认隔离')+'</small></button></div><div class="card"><b>角色偏好与小癖好</b><div id="prefList">'+(r.preferences.map(p=>'<div class="node">'+esc(p)+'</div>').join('')||'<p class="desc">尚未添加</p>')+'</div><input class="field" id="prefInput" placeholder="添加口头禅、习惯、喜好、雷区…"><button class="btn" onclick="addPreference()">添加偏好</button></div><div class="card"><b>世界树管理</b><p class="desc">可为同一角色建立主世界、平行世界、时期版本，独立启用或关闭。</p><button class="btn" onclick="addTree()">＋ 新建世界树</button></div><div class="btnrow"><button class="btn" onclick="openRoleChat('private')">私人聊天</button><button class="btn" onclick="openRoleChat('story')">主线剧情</button><button class="btn danger" onclick="deleteRole()">删除角色</button></div>'}
+function renderRoleDetail(){let r=current();if(!r){document.getElementById('roleDetailBody').innerHTML='<div class="empty">请先创建角色</div>';return}document.getElementById('roleDetailBody').innerHTML='<div class="row"><div class="avatar">'+esc(r.name[0])+'</div><div class="grow"><h1 class="h1">'+esc(r.name)+'</h1><div class="muted">独立角色空间</div></div></div><div class="card"><div class="kicker">PERSONA</div><p class="sub">'+esc(r.description||'暂无人设描述')+'</p><button class="btn" onclick="editRole()">编辑基础人设</button></div><div class="grid"><button class="app" onclick="nav(\'world\')"><i>⌘</i><b>专属世界树</b><small>'+r.worldTrees.length+' 个图谱</small></button><button class="app" onclick="nav(\'lore\')"><i>▤</i><b>专属世界书</b><small>'+r.lorebooks.length+' 本</small></button><button class="app" onclick="nav(\'memory\')"><i>◉</i><b>专属记忆</b><small>'+r.memories.length+' 条</small></button><button class="app" onclick="nav(\'social\')"><i>◎</i><b>社交身份</b><small>'+ (r.social.enabled?'已授权':'默认隔离')+'</small></button></div><div class="card"><b>角色偏好与小癖好</b><div id="prefList">'+(r.preferences.map(p=>'<div class="node">'+esc(p)+'</div>').join('')||'<p class="desc">尚未添加</p>')+'</div><input class="field" id="prefInput" placeholder="添加口头禅、习惯、喜好、雷区…"><button class="btn" onclick="addPreference()">添加偏好</button></div><div class="card"><b>世界树管理</b><p class="desc">可为同一角色建立主世界、平行世界、时期版本，独立启用或关闭。</p><button class="btn" onclick="addTree()">＋ 新建世界树</button></div><div class="btnrow"><button class="btn" onclick="openRoleChat(&quot;private&quot;)">私人聊天</button><button class="btn" onclick="openRoleChat(&quot;story&quot;)">主线剧情</button><button class="btn danger" onclick="deleteRole()">删除角色</button></div>'}
 function editRole(){let r=current(),d=prompt('编辑角色基础人设',r.description);if(d!==null){r.description=d;save();renderRoleDetail()}}
 function addPreference(){let v=document.getElementById('prefInput').value.trim();if(v){current().preferences.push(v);save();renderRoleDetail()}}
 function addTree(){let r=current(),n=prompt('新世界树名称（例如现代 AU / 古代主线）');if(!n)return;r.worldTrees.push({id:uid(),name:n,enabled:true,nodes:[],edges:[]});r.activeTree=r.worldTrees.length-1;save();renderRoleDetail()}

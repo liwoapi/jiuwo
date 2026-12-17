@@ -173,6 +173,50 @@ function testSnapshotMediaRecordNormalization() {
   assert.deepEqual(snapshot.files.map(x=>x.id), ['file-a','file-b']);
 }
 
+function testSnapshotNormalization() {
+  const start = app.indexOf('function normalizeSnapshot(');
+  const end = app.indexOf('\\nfunction save()', start);
+  assert.ok(start >= 0 && end > start, 'snapshot normalization helper must exist');
+  const initial = {
+    installedApps: ['phone'], desktopPages: [['phone']], settings: {},
+    wallet: { balance: 100, records: [] },
+    contacts: [], cart: [], orders: [], products: [], music: [],
+    musicQueue: [], musicFavorites: [], musicRecent: [], notes: [], posts: [],
+    calls: [], messages: [], groups: [], roles: [], photos: [], reminders: [],
+    events: [], books: [], podcastFeeds: [], videos: [], recordings: [],
+    files: [], gameRooms: [], workouts: [], healthLogs: [], mail: [],
+    places: [], browserHistory: [], browserBookmarks: [], alarms: [], notifications: []
+  };
+  const normalize = new Function('initial', 'APPS', 'structuredClone',
+    app.slice(start, end) + ';return normalizeSnapshot'
+  )(initial, [['phone'], ['messages']], structuredClone);
+  const result = normalize({
+    installedApps: ['phone', null, 'unknown-app', 'phone', 7],
+    desktopPages: [[null, 9, 'phone', ['messages'], {}, ['unknown-app']]],
+    wallet: { balance: 'not-a-number', records: [null, {}, 'invalid'] },
+    cart: [null, 'invalid', { id: 'p1', qty: 2 }, { id: 3, qty: 1 }, { id: 'p2', qty: 0 }],
+    music: [null, 'invalid', { id: 'track-1', name: 'Track' }, { name: 'missing-id' }],
+    musicQueue: ['track-1', 'missing-track', null, 'track-1'],
+    musicFavorites: ['missing-track', 'track-1', 3],
+    musicRecent: ['track-1', 'track-1', false],
+    photos: [null, { key: 'photo-1' }, []],
+    places: ['Boston', '', null, 9],
+    messages: [{ items: [null, {}, [], 'bad'] }, null]
+  });
+  assert.deepEqual(result.installedApps, ['phone']);
+  assert.deepEqual(result.desktopPages, [['phone', ['messages']]]);
+  assert.equal(result.wallet.balance, 100);
+  assert.deepEqual(result.wallet.records, [{}]);
+  assert.deepEqual(result.cart, [{ id: 'p1', qty: 2 }]);
+  assert.deepEqual(result.music.map(x => x.id), ['track-1']);
+  assert.deepEqual(result.musicQueue, ['track-1']);
+  assert.deepEqual(result.musicFavorites, ['track-1']);
+  assert.deepEqual(result.musicRecent, ['track-1']);
+  assert.deepEqual(result.photos, [{ key: 'photo-1' }]);
+  assert.deepEqual(result.places, ['Boston']);
+  assert.deepEqual(result.messages[0].items, [{}]);
+}
+
 async function main() {
   {
     const h = createHarness({ failAt: 2 });
@@ -203,6 +247,7 @@ async function main() {
   await testPhotoSlotReplacement();
   testLocalBackupMediaValidation();
   testMediaObjectUrlRelease();
+  testSnapshotNormalization();
   testSnapshotMediaRecordNormalization();
   testMediaUpdatedAtMonotonicity();
   process.stdout.write('PASS media batch, photo slot, backup validation and object URL cleanup tests\n');

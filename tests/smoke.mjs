@@ -305,6 +305,8 @@ if (!(await page.locator('[data-action="story-task-toggle"]').nth(1).isDisabled(
 await page.locator('[data-action="story-task-toggle"]').first().click();
 await page.waitForFunction(() => !document.querySelectorAll('[data-action="story-task-toggle"]')[1].disabled);
 if (await page.locator('[data-action="story-task-toggle"]').nth(1).isDisabled()) throw new Error('Dependent task did not unlock after prerequisite completion');
+await page.locator('[data-action="story-task-toggle"]').nth(1).click();
+await page.waitForFunction(() => document.querySelectorAll('[data-action="story-task-toggle"]').length === 2);
 await page.locator('[data-action="story-task-toggle"]').first().click();
 await page.waitForFunction(() => document.querySelectorAll('[data-action="story-task-toggle"]')[1]?.disabled);
 if (!(await page.locator('#appContent').innerText()).includes('等待前置任务')) throw new Error('Dependent task did not roll back when prerequisite was reopened');

@@ -1451,3 +1451,9 @@
 - R117：发送前可查看真实 Prompt 与上下文清单，展示上下文裁剪、Token 估算和剩余窗口；预览不写入消息、不发起模型请求、不触发 Lorebook 冷却。
 - 助手回复保存 raw provider response 和 parsed response，可查看原始/解析视图；流式和非流式响应均保留可检查数据。
 - Service Worker 缓存版本 v176；GitHub Actions run #1656 的 R117 专项及所有非游戏断言通过，3 项冻结游戏专项除外。
+
+
+## P108 聊天宏与 Prompt 自动化（2026-12-18）
+- R118：按会话配置快捷宏、Prompt 模板、作者注释和安全正则；内置 user/role/date/time/branch/chapter/input 变量，宏展开进入真实 Prompt。
+- 正则后处理仅改动显示回复文本，原始 provider 响应保留；Lorebook 匹配基于宏展开后的实际输入。
+- Service Worker 缓存版本 v177；GitHub Actions run #1670 的 R118 专项及所有非游戏断言通过，3 项冻结游戏专项除外。

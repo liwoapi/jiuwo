@@ -364,6 +364,8 @@ const backupText = Buffer.concat(chunks).toString('utf8');
 const backup = JSON.parse(backupText);
 if (backup.state.settings.api.key !== '') throw new Error('Portable backup leaked the API key');
 if (!backup.media || !Array.isArray(backup.media.photos) || !Array.isArray(backup.media.music) || !Array.isArray(backup.media.files)) throw new Error('Backup omitted media collections');
+const savedStory = (backup.state.stories || []).find(story => story.title === '剧情工坊验收');
+if (!savedStory || savedStory.scenes.length !== 2 || savedStory.links.length !== 2 || savedStory.tasks.length !== 2 || savedStory.events.length !== 1) throw new Error('Story graph data was omitted from portable backup');
 
 await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();
@@ -386,6 +388,12 @@ if (await page.locator('#homePages .photo-widget-grid.collage img').count() !== 
 await page.reload();
 await page.waitForSelector('#homePages .photo-widget-grid.collage img');
 if (await page.locator('#homePages .photo-widget-grid.collage img').count() !== 2) throw new Error('Photo collage did not survive a full reload');
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="story"]').click();
+await page.locator('[data-action="story-open"]').click();
+await page.waitForSelector('#storyCanvas');
+if (await page.locator('.story-node').count() !== 2 || await page.locator('#storyCanvas svg > path').count() !== 2) throw new Error('Story graph did not survive backup restore and reload');
 
 if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
 console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');

@@ -57,11 +57,11 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v67')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v68')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
-  ['IndexedDB writes and deletes handle aborted transactions', app.includes('tx.onabort=()=>reject(tx.error||Error(\'媒体写入事务已中止\'))') && app.includes('媒体删除事务已中止')],
+  ['IndexedDB writes, reads and deletes handle aborted transactions', app.includes('tx.onabort=()=>reject(tx.error||Error(\'媒体写入事务已中止\'))') && app.includes('媒体读取事务已中止') && app.includes('媒体删除事务已中止')],
   ['user media cleanup reports asynchronous deletion failures', app.includes('function cleanupMedia(id)') && app.includes('媒体清理失败')],
   ['service worker only caches same-origin resources', sw.includes('url.origin!==self.location.origin')],
   ['offline fallback only returns the app shell for navigation', sw.includes("e.request.mode==='navigate'?caches.match('/')")],

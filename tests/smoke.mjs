@@ -96,6 +96,32 @@ await page.locator('[data-action="settings-section"][data-id="cloud"]').click();
 await page.waitForSelector('#cloudEmail');
 if (!(await page.locator('#settingsSection').innerText()).includes('云同步权限')) throw new Error('Cloud opt-in settings unavailable');
 
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="social"]').click();
+await page.locator('#postText').fill('自动化验收动态');
+await page.locator('[data-action="publish-post"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('自动化验收动态')) throw new Error('Local social post was not published');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="calendar"]').click();
+await page.locator('[data-action="event-add"]').click();
+await page.locator('#eventTitle').fill('验收日程');
+await page.locator('#eventDate').fill('2026-12-18');
+await page.locator('#eventNote').fill('日历持久化检查');
+await page.locator('[data-action="event-save"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('验收日程')) throw new Error('Calendar event was not saved');
+
+await page.locator('#navHome').click();
+await page.locator('#navRecent').click();
+await page.locator('[data-action="split-mode"]').click();
+if (await page.locator('#splitApps iframe').count() !== 2) throw new Error('Split screen did not create two app instances');
+await page.locator('#splitRatio').fill('60');
+await page.locator('[data-action="split-swap"]').click();
+await page.locator('[data-action="close-split"]').click();
+
 if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
 console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');
 await browser.close();

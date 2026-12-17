@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v88')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v89')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -116,6 +116,7 @@ const checks = [
   ['four-in-a-row checks both diagonal winning lines', app.includes('wins.push([0,5,10,15],[3,6,9,12])')],
   ['companion game catalog offers diverse multi-role party and cooperative games', app.includes("'狼人杀','角色猜身份','盲盒任务'") && app.includes("'合作生存','阵营投票','故事接龙'") && app.includes("'创意拍卖','角色猜身份','盲盒任务'")],
   ['companion rooms count only real participants and randomize role speaking order', app.includes('playerCount:roleIndices.length+1') && app.includes('turnOrder:roleIndices.slice().sort')],
+  ['individual game pages also support inviting multiple roles', app.includes('邀请角色（可多选）') && !app.includes('id="gameAI"') && app.includes('data-game-role value=')],
   ['companion games provide distinct rules and private role prompts', app.includes('const GAME_RULES=') && app.includes("room.privateInfo[ p.roleIndex]")===false && app.includes("room.privateInfo[p.roleIndex]=secret") && app.includes('玩法规则：'+"'+rules+'")],
   ['undercover and werewolf games assign per-player secret information', app.includes("room.game==='谁是卧底'") && app.includes("room.game==='狼人杀'") && app.includes('room.hostPrivateInfo')],
 ];

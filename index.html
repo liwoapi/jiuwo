@@ -385,7 +385,7 @@ let screenHistory=[],screenScroll={};
 function goBack(){if(screenHistory.length)nav(screenHistory.pop(),true);else nav('home')}
 function nav(id,fromHistory=false){
  if(id==='api'){nav('settings',fromHistory);settingsPage('api');return}
- const names={home:'',wallet:'钱包',appstore:'应用商店',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'设置',apps:'应用抽屉',settings:'设置',settingsSubpage:'设置',gallery:'相册',games:'游戏中心'};
+ const names={home:'',wallet:'钱包',appstore:'应用商店',market:'商城',browser:'浏览器',files:'文件管理',contacts:'联系人',notes:'备忘录',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'设置',apps:'应用抽屉',settings:'设置',settingsSubpage:'设置',gallery:'相册',games:'游戏中心'};
  const currentId=document.querySelector('.screen.active')?.id||'home';
  const main=document.getElementById('main');if(currentId!=='home')screenScroll[currentId]=main.scrollTop;
  if(!fromHistory&&id!==currentId)screenHistory.push(currentId);

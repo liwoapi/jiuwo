@@ -63,7 +63,7 @@ if (await page.locator('#homePages .home-page').first().locator('.widget').count
 
 await page.locator('.profile-dot').first().click();
 await page.waitForSelector('#appDrawer');
-await page.locator('[data-app="calculator"]').click();
+await page.locator('#appDrawer [data-app="calculator"]').click();
 await page.waitForSelector('#calcDisplay');
 await page.locator('[data-action="calc"][data-key="7"]').click();
 await page.locator('[data-action="calc"][data-key="+"]').click();

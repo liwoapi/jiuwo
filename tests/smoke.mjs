@@ -76,6 +76,18 @@ await page.locator('.profile-dot').first().click();
 await page.locator('#appDrawer [data-app="games"]').click();
 await page.locator('[data-action="start-game"][data-id="connect"]').click();
 if (await page.locator('#gameStage .game-cell').count() !== 42) throw new Error('Connect Four board did not render');
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="uno"]').click();
+if (await page.locator('#gameStage .uno-hand button').count() !== 7) throw new Error('UNO should deal seven cards');
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="mahjong"]').click();
+if (await page.locator('#gameStage .mahjong-tile').count() !== 13) throw new Error('Mahjong practice should start with thirteen tiles');
+await page.locator('[data-action="mahjong-draw"]').click();
+if (await page.locator('#gameStage .mahjong-tile').count() !== 14) throw new Error('Mahjong draw should add a tile');
+await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="chess"]').click();
+if (await page.locator('#gameStage .xiang-square').count() !== 90) throw new Error('Xiangqi board should contain 90 points');
+
 
 await page.locator('#navHome').click();
 await page.locator('.profile-dot').first().click();

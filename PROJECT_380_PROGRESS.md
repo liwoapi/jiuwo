@@ -611,7 +611,7 @@
 - supersession 状态、关联 ID 和替代时间纳入记忆历史快照；角色版本快照同步保存。
 - GitHub Actions run #1448（commit `8af31169`）P085 专项断言通过；同一全量工作流仍有 3 项冻结游戏失败及若干旧聊天/删除回归断言待统一整理，不把这些无关失败算作 P085 失败。
 
-| P086 | 构建 Canon 七级事实优先级上下文，识别高低优先级事实冲突并要求不静默覆盖；接入私聊/群聊 prompt | R078–R085（部分） | 已实现/待测试 |
+| P086 | 构建 Canon 七级事实优先级上下文，识别高低优先级事实冲突并要求不静默覆盖；接入私聊/群聊 prompt | R078–R085 | 测试通过 |
 
 ## P086 开发记录（2026-12-18）
 - 新增 resolveCanonContext：汇总用户纠正、锁定角色字段、当前分支已确认剧情事件、当前图谱已确认节点、已确认长期记忆及未确认/推断记忆，并生成七级优先级列表。
@@ -626,3 +626,12 @@
 - 恢复操作为相关记忆保存版本快照，并记录恢复版本、被归档祖先/后继 ID；保留最多 200 条替代审计记录。
 - 已补充针对来源失效标记清理、多级替代、恢复旧版本/中间版本和唯一活动事实的动态回归断言。V8 本地语法检查与定向行为检查通过；GitHub Actions #1474 正在排队，暂不将 R077 标记为测试通过。
 - 真实设备、刷新持久化、Render 线上 SHA 尚未验收。
+
+
+| P087 | 验收 Canon 时间有效性与纠正追溯：validFrom/validUntil、分支事件、记忆 supersession 和 user_correction 最高优先级 | R088、R089 | 测试通过 |
+
+## P087 验收记录（2026-12-18）
+- Canon facts 保留来源、有效期、认知状态、视角与分支；事件按当前 branch 过滤，旧事实可因 validUntil 或 supersession 退出当前上下文而保留历史。
+- 用户纠正以最高优先级进入 canonicalContext，并保留 source message/session/role/worldline/branch/timestamp 来源链。
+- GitHub Actions run #1475 中时间有效性、branch filtering、supersession 和 user_correction priority 断言通过；R088/R089 更新为「测试通过」。
+- R086 冲突双方/来源/时间/受影响记录的可视化面板、R087 结构化决策动作仍待开发。

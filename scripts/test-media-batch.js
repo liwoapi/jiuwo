@@ -144,6 +144,8 @@ function testMediaObjectUrlRelease() {
   assert.equal(player.paused, true);
   assert.equal(player.removed, true);
   assert.equal(player.loaded, true);
+  assert.ok(source.includes('function releaseCurrentAudio()'), 'audio URL release helper must be covered');
+  assert.ok(app.includes('if(currentAudio===m.id)releaseCurrentAudio()'), 'deleting the active music track must stop and release it');
 }
 
 async function main() {

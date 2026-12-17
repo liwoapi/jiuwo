@@ -35,3 +35,5 @@ html,body{background:#101415;color:var(--ink)}.phone{background:var(--paper);box
 .calc{background:#101718}.calc-keys button{background:#354241}.calc-keys button.op{background:#718b84}.uno-table,.mahjong-discard,.ddz-table{background:#293735;color:#e5e9e4}.mahjong-rival,.ddz-opponent{background:#2b3535;color:#e5e9e4}.mahjong-tile,.ddz-card{background:#e8ece7;color:#27312e}
 .xiangqi-board{background:#b9a783}.xiang-square{background:linear-gradient(135deg,#e1d2b5,#cbb995)}
 @media(prefers-reduced-transparency:reduce){.widget,.dock,.shade,.recent{backdrop-filter:none}}
+
+.widget.tall-widget{min-height:164px}.widget.photo.tall-widget{height:218px;min-height:218px}.widget.photo.wide-widget.tall-widget{height:238px;min-height:238px}

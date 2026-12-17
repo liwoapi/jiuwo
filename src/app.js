@@ -336,7 +336,7 @@ async function handleAction(action,event){
  if(action.startsWith("place-app:")){const [,page,appId]=action.split(":");try{addAppToPage(state,Number(page),appId,save);}catch(e){toast(e.message);}closeOverlay();return;}
  if(action.startsWith("remove-desktop-item:")){const [,pageId,itemId]=action.split(":");removeDesktopItem(state,pageId,itemId,save);closeOverlay();return;}
  if(action.startsWith("customize-icon:")){customizeIcon(action.split(":")[1]);return;}
- if(action==="save-icon-custom"){const id=$("custom-app-id").value;state.customApps[id]={...(state.customApps[id]||{}),name:$("custom-icon-name").value.trim(),iconUrl:$("custom-icon-glyph").value.trim()};save();closeOverlay();renderHome();return;}
+ if(action==="save-icon-custom"){const id=$("custom-app-id").value;state.customApps[id]={...(state.customApps[id]||{}),name:$("custom-icon-name").value.trim(),iconUrl:$("custom-icon-glyph").value.trim(),...(pendingCustomIconData?{iconData:pendingCustomIconData}:{})};pendingCustomIconData=null;save();closeOverlay();renderHome();return;}
  if(action==="save-icon-settings"){state.iconSettings.size=clamp($("[data-field=iconSize]").value,30,64,38);state.iconSettings.labelSize=clamp($("[data-field=labelSize]").value,8,12,9);state.iconSettings.radius=clamp($("[data-field=iconRadius]").value,8,25,13);state.iconSettings.gridColumns=clamp($("[data-field=gridColumns]").value,3,5,4);await save();closeOverlay();renderHome();return;}
  if(action==="choose-wallpaper"){$("wallpaper-input").click();return;}
  if(action==="clear-wallpaper"){state.settings.wallpaper=null;state.settings.wallpaperAssetId=null;save();renderHome();renderAppPage("settings");return;}
@@ -373,10 +373,26 @@ async function handleAction(action,event){
  if(action==="close-drawer"){setView("home-view");return;}
  if(action==="clear-notifications"){state.notifications=[];save();renderNotifications();return;}
 }
+let pendingCustomIconData=null;
 function customizeIcon(id){
  const c=state.customApps[id]||{},app=getApp(id);
- openOverlay('<h2>自定义图标</h2><input type="hidden" id="custom-app-id" value="'+id+'">'+fieldHtml("显示名称","custom-icon-name","")+fieldHtml("图标符号或图片 URL","custom-icon-glyph","例如 ♡、花朵符号或 https://…")+buttonHtml("save-icon-custom","保存")+buttonHtml("close-overlay","取消"));
+ pendingCustomIconData=c.iconData||null;
+ openOverlay('<h2>自定义图标</h2><input type="hidden" id="custom-app-id" value="'+id+'">'+fieldHtml("显示名称","custom-icon-name","")+fieldHtml("图标符号或图片 URL","custom-icon-glyph","例如 ♡、花朵符号或 https://…")+'<label class="field-label">上传自定义图标</label><input id="custom-icon-file" class="field" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div class="overlay-actions">'+buttonHtml("save-icon-custom","保存")+buttonHtml("close-overlay","取消")+'</div>');
  $("custom-icon-name").value=c.name||app.name;$("custom-icon-glyph").value=c.iconUrl||"";
+ $("custom-icon-file").onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(!file.type.startsWith("image/")||file.size>3*1024*1024){toast("请选择 3 MB 以内的图片文件");e.target.value="";return;}
+  try{
+   if("createImageBitmap" in window){
+    const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas"),scale=Math.min(1,256/Math.max(bitmap.width,bitmap.height));
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();pendingCustomIconData=canvas.toDataURL("image/png");
+   }else{
+    pendingCustomIconData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+   }
+   toast("图标图片已载入，保存后生效");
+  }catch(err){toast("图标读取失败："+err.message);}
+ };
 }
 function clamp(value,min,max,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
 function addDesktopPage(){const page={id:uid(),name:"桌面 "+(state.desktop.pages.length+1),items:[]};state.desktop.pages.push(page);state.desktop.activePage=state.desktop.pages.length-1;save();renderHome();}

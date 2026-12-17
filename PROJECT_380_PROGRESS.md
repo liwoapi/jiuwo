@@ -635,3 +635,6 @@
 - 用户纠正以最高优先级进入 canonicalContext，并保留 source message/session/role/worldline/branch/timestamp 来源链。
 - GitHub Actions run #1475 中时间有效性、branch filtering、supersession 和 user_correction priority 断言通过；R088/R089 更新为「测试通过」。
 - R086 冲突双方/来源/时间/受影响记录的可视化面板、R087 结构化决策动作仍待开发。
+
+
+| P088 | Canon 冲突详情面板：在剧情工坊展示同名异文双方内容、优先级、来源 ID、有效期，并绑定当前选中分支 | R086（面板部分） | 本地验证通过，CI 待验收 |

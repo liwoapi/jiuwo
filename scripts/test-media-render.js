@@ -9,7 +9,10 @@ const safePhotoSource = new Function(app.slice(safeStart, safeEnd) + ';return sa
 const start = app.indexOf('function appendMediaErrorCard(');
 const end = app.indexOf('\nfunction appButton', start);
 assert.ok(start >= 0 && end > start, 'media error card and render functions must exist');
-const source = app.slice(start, end);
+const releaseStart = app.indexOf('function releaseVideoObjectUrls(');
+const releaseEnd = app.indexOf('\nfunction cleanupMedia', releaseStart);
+assert.ok(releaseStart >= 0 && releaseEnd > releaseStart, 'video URL cleanup helper must exist');
+const source = app.slice(releaseStart, releaseEnd) + '\n' + app.slice(start, end);
 
 function node() {
   const value = {
@@ -99,7 +102,7 @@ async function main() {
     async id => { throw new Error('simulated IndexedDB read failure'); },
     'all', '', 0, 0, {}, {},
     { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
-    { createElement: () => node() },
+    { createElement: () => node(), querySelectorAll: () => [] },
     safePhotoSource
   );
   await api.renderGallery();

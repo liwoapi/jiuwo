@@ -206,7 +206,8 @@ if(e.target.id==='endCall'){if(activeCall){state.calls.push({name:activeCall.nam
 if(e.target.dataset.pinApp){let id=e.target.dataset.pinApp;state.desktopPages=state.desktopPages||initial.desktopPages;if(!state.desktopPages.some(p=>p.includes(id))){let page=state.desktopPages[state.desktopPages.length-1];if(page.length>=8){page=[];state.desktopPages.push(page)}page.push(id);save();toast('已添加到桌面')}else toast('桌面已存在此应用')}
 if(e.target.dataset.removeDesktop){let id=e.target.dataset.removeDesktop;state.desktopPages=state.desktopPages.map(p=>p.filter(x=>x!==id));save();toast('已从桌面移除')}
 if(e.target.id==='saveWallpaper'){state.settings.tone=$('wallpaperTone').value;save();applyTheme();toast('外观已应用')}
-if(e.target.id==='saveNotify'){state.settings.notifyOn=$('notifyOn').checked;state.settings.soundOn=$('soundOn').checked;save();toast('通知设置已保存')}\nif(e.target.id==='requestNotifyPermission'){if(!('Notification'in window))return toast('当前浏览器不支持系统通知');Notification.requestPermission().then(p=>toast(p==='granted'?'系统通知已授权':'未获得系统通知权限'))}
+if(e.target.id==='saveNotify'){state.settings.notifyOn=$('notifyOn').checked;state.settings.soundOn=$('soundOn').checked;save();toast('通知设置已保存')}
+if(e.target.id==='requestNotifyPermission'){if(!('Notification'in window))return toast('当前浏览器不支持系统通知');Notification.requestPermission().then(p=>toast(p==='granted'?'系统通知已授权':'未获得系统通知权限'))}
 if(e.target.id==='savePhotoStyle'){document.documentElement.style.setProperty('--photo-radius',$('photoRadius').value+'px');toast('照片框样式已应用')}
 if(e.target.id==='saveMail'){state.mail.push({to:$('mailTo').value,subject:$('mailSubject').value,body:$('mailBody').value,status:'本地草稿',at:Date.now()});save();toast('已保存本地草稿');back()}
 if(e.target.id==='setAlarm')openModal('添加闹钟','<input class="field" id="alarmTime" type="time"><input class="field" id="alarmLabel" placeholder="闹钟名称">',()=>{state.alarms.push({time:$('alarmTime').value,label:$('alarmLabel').value,enabled:true});save();render()});

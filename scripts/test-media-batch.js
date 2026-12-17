@@ -34,6 +34,54 @@ function createHarness({ failAt = 0, saveResult = true } = {}) {
   return { api, deleted, stored, counts: () => ({ writes, saveCalls, renders }) };
 }
 
+function createPhotoHarness({ saveResult = true, failRenderAt = 0 } = {}) {
+  let state = { photos: [{ key: 'desktop_0', name: 'old.jpg', media: true }] };
+  let renders = 0;
+  const oldBlob = { value: 'old' };
+  const media = new Map([['photo_desktop_0', oldBlob]]);
+  const stored = [];
+  const api = new Function(
+    'structuredClone', 'state', 'mediaGet', 'mediaPut', 'save', 'render',
+    'localStorage', 'KEY', 'mediaDelete',
+    app.slice(app.indexOf('async function setPhotoSlot('), app.indexOf('async function importMediaBatch(')) +
+      ';return {run:setPhotoSlot,getState:()=>state}'
+  )(
+    structuredClone,
+    state,
+    async id => media.get(id) || null,
+    async (id, blob) => { media.set(id, blob); },
+    () => saveResult,
+    () => { renders++; if (renders === failRenderAt) throw new Error('simulated render failure'); },
+    { setItem: (key, value) => stored.push({ key, value }) },
+    'JIUWO_TEST_KEY',
+    async id => { media.delete(id); }
+  );
+  return { api, media, oldBlob, stored, renders: () => renders };
+}
+
+async function testPhotoSlotReplacement() {
+  {
+    const h = createPhotoHarness({ saveResult: false });
+    await assert.rejects(h.api.run('desktop_0', { name: 'new.jpg' }, { value: 'new' }), /照片未能保存/);
+    assert.deepEqual(h.api.getState().photos, [{ key: 'desktop_0', name: 'old.jpg', media: true }]);
+    assert.equal(h.media.get('photo_desktop_0'), h.oldBlob);
+    assert.equal(h.stored.length, 1);
+  }
+  {
+    const h = createPhotoHarness({ failRenderAt: 1 });
+    await assert.rejects(h.api.run('desktop_0', { name: 'new.jpg' }, { value: 'new' }), /simulated render failure/);
+    assert.deepEqual(h.api.getState().photos, [{ key: 'desktop_0', name: 'old.jpg', media: true }]);
+    assert.equal(h.media.get('photo_desktop_0'), h.oldBlob);
+    assert.equal(h.stored.length, 1);
+  }
+  {
+    const h = createPhotoHarness();
+    await h.api.run('desktop_0', { name: 'new.jpg' }, { value: 'new' });
+    assert.deepEqual(h.api.getState().photos, [{ key: 'desktop_0', name: 'new.jpg', media: true }]);
+    assert.equal(h.media.get('photo_desktop_0').value, 'new');
+  }
+}
+
 async function main() {
   {
     const h = createHarness({ failAt: 2 });
@@ -67,7 +115,8 @@ async function main() {
     assert.equal(await h.api.run([], 'videos', id => ({ id }), id => 'video_' + id), 0);
     assert.deepEqual(h.counts(), { writes: 0, saveCalls: 0, renders: 0 });
   }
-  process.stdout.write('PASS media batch import runtime tests (partial write rollback, quota rollback, success, empty batch)\\n');
+  await testPhotoSlotReplacement();
+  process.stdout.write('PASS media batch and photo slot runtime tests (batch rollback, quota rollback, success, empty batch, photo replace rollback)\\n');
 }
 
 main().catch(error => {

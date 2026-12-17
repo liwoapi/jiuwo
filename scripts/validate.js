@@ -394,6 +394,22 @@ checks.push(['long-term role memories and mainline plot memories remain separate
 checks.push(['private-chat memories do not enter mainline by default and require an explicit sharing switch to cross buckets',app.includes('shareMainlinePrivate')&&app.includes("m.chatType==='mainline'?")&&app.includes("m.chatType==='mainline'?'mainlineMemories':'memories'")&&app.includes('r.shareMainlinePrivate=$(')]);
 checks.push(['user Persona memory is shared with a role only after the per-role user-controlled opt-in',app.includes('id="shareRolePersona"')&&app.includes("r.sharePersona=$('shareRolePersona').checked")&&app.includes('userPersona:role.sharePersona?state.profile||null:null')&&app.includes('role.sharePersona&&state.profile')]);
 checks.push(['world facts remain in the current role/worldline graph and are not collapsed into ordinary long-term memories',app.includes('world:worldGraph.nodes.slice(-8)')&&app.includes('worldLinks:worldGraph.links.slice(-12)')&&app.includes("function worldTreeGraphForContext(role,worldlineId='default',sessionId=")&&app.includes('worldTreePromptGraph(role,new Date()')]);
+
+let memoryApprovalBehaviorWorks=false;try{
+ const start=app.indexOf("if(e.target.dataset.memoryCandidateApprove!==undefined)"),end=app.indexOf("if(e.target.dataset.memoryHistory!==undefined)",start),handler=app.slice(start,end);
+ const run=(candidate,existing=[],confirmResult=false)=>{const role={name:'测试角色',memoryCandidates:[candidate],memories:[],mainlineMemories:[],callMemories:[]};for(const [bucket,items] of Object.entries(existing))role[bucket]=items;const state={roles:[role]},events={saved:0,rendered:0,toasts:[],confirm:0},fn=new Function('e','state','save','render','toast','confirm',handler);fn({target:{dataset:{memoryCandidateApprove:candidate.id,index:'0'}}},state,()=>events.saved++,()=>events.rendered++,x=>events.toasts.push(x),()=>{events.confirm++;return confirmResult});return {role,events}};
+ const valid=run({id:'valid',targetBucket:'memories',title:' 标题 '.repeat(80),content:'正文'.repeat(11000),sourceType:'wechat_chat',sourceSessionIndex:0,sourceSessionId:'thread-1',sourceRoleName:'角色甲',epistemic_status:'explicit',confidence:1.5});
+ const invalid=run({id:'bad-bucket',targetBucket:'__proto__',content:'不应写入'});
+ const empty=run({id:'empty',targetBucket:'memories',content:'   '});
+ const metadata=run({id:'metadata',targetBucket:'callMemories',content:'电话内容',sourceType:'bad-source',sourceSessionIndex:'2',sourceSessionId:{bad:true},sourceRoleName:'甲'.repeat(150),epistemic_status:'unknown',confidence:NaN});
+ const duplicateCandidate={id:'duplicate',targetBucket:'memories',title:'重复标题',content:'这是一段长度足够用于重复判断的记忆内容。'};
+ const first=run(duplicateCandidate,{memories:[{title:'重复标题',content:'旧内容'}]});
+ const second=run({...duplicateCandidate,conflictStatus:'possible_duplicate'},{memories:[{title:'重复标题',content:'旧内容'}]},true);
+ const approved=valid.role.memories[0],safe=metadata.role.callMemories[0],confirmed=second.role.memories[0];
+ memoryApprovalBehaviorWorks=approved&&approved.title.length===200&&approved.content.length===20000&&approved.confidence===1&&approved.provenance.sourceType==='wechat_chat'&&approved.provenance.sourceSessionIndex===0&&approved.provenance.sourceSessionId==='thread-1'&&approved.epistemic_status==='explicit'&&valid.role.memoryCandidates.length===0&&invalid.role.memories.length===0&&invalid.role.memoryCandidates.length===1&&empty.role.memories.length===0&&empty.role.memoryCandidates.length===1&&safe&&safe.confidence===0.5&&safe.epistemic_status==='inferred'&&safe.provenance.sourceType==='legacy'&&safe.provenance.sourceSessionIndex===null&&safe.provenance.sourceSessionId===null&&safe.provenance.sourceRoleName.length===120&&first.role.memories.length===1&&first.role.memoryCandidates[0].conflictStatus==='possible_duplicate'&&first.events.confirm===0&&confirmed&&confirmed.conflictStatus==='confirmed_duplicate'&&second.events.confirm===1;
+}catch{}
+checks.push(['memory candidate approval behavior validates destination, rejects empty content, bounds fields, normalizes confidence/provenance and requires a second confirmation for duplicates',memoryApprovalBehaviorWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v85')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v86')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -111,6 +111,8 @@ const checks = [
   ['Gomoku ends and locks the board after an AI win or draw', app.includes("if(win(gomokuBoard,'O')){$('gomokuStatus').textContent='电脑获胜';document.querySelectorAll('[data-gomoku]').forEach(x=>x.disabled=true)}else if(gomokuBoard.every(Boolean))")],
   ['four-in-a-row disables all cells on a draw', app.includes("else if(connectBoard.every(Boolean)){$('connectStatus').textContent='平局';document.querySelectorAll('[data-connect]').forEach(x=>x.disabled=true)}")],
   ['2048 score counts merged tile values and resets for a new game', app.includes('gameScoreValue=0') && app.includes('gameScoreValue+=line[i]') && app.includes("$('gameScore').textContent=String(gameScoreValue)")],
+  ['Reversi responds after each player move and handles consecutive passes', app.includes("while(reversiMoves(reversiBoard,'W').length&&guard++<60)") && app.includes("if(reversiMoves(reversiBoard,'B').length)break") && app.includes("let blackMoves=reversiMoves(reversiBoard,'B'),whiteMoves=reversiMoves(reversiBoard,'W')")],
+  ['Minesweeper locks the board after a successful clear', app.includes("$('mineStatus').textContent='扫雷成功！';document.querySelectorAll('[data-mine]').forEach(x=>x.disabled=true)")],
 ];
 let failed = false;
 for (const [name, ok] of checks) {

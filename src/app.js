@@ -16,7 +16,7 @@ function ensureState(){
  state.settings.notifications={enabled:true,...state.settings.notifications};
  state.settings.cloudSync={enabled:false,...state.settings.cloudSync};
  state.settings.apiProfiles=state.settings.apiProfiles||[];
- state.iconSettings={size:42,labelSize:9,radius:15,gridColumns:4,...state.iconSettings};
+ state.iconSettings={size:38,labelSize:9,radius:13,gridColumns:4,...state.iconSettings};
  for(const k of ["roles","personas","worlds","lorebooks","memories","sessions","groups","messages","posts","contacts","circles","notifications","gallery","musicLibrary","files","notes","stories"])if(!Array.isArray(state[k]))state[k]=[];
  state.wallet=state.wallet||{balance:0,ledger:[]};state.market=state.market||{cart:{},orders:[]};state.games=state.games||{saves:{},history:[]};
 }
@@ -337,7 +337,7 @@ async function handleAction(action,event){
  if(action.startsWith("remove-desktop-item:")){const [,pageId,itemId]=action.split(":");removeDesktopItem(state,pageId,itemId,save);closeOverlay();return;}
  if(action.startsWith("customize-icon:")){customizeIcon(action.split(":")[1]);return;}
  if(action==="save-icon-custom"){const id=$("custom-app-id").value;state.customApps[id]={...(state.customApps[id]||{}),name:$("custom-icon-name").value.trim(),iconUrl:$("custom-icon-glyph").value.trim()};save();closeOverlay();renderHome();return;}
- if(action==="save-icon-settings"){state.iconSettings.size=clamp($("[data-field=iconSize]").value,30,64,42);state.iconSettings.labelSize=clamp($("[data-field=labelSize]").value,8,12,9);state.iconSettings.radius=clamp($("[data-field=iconRadius]").value,8,25,15);state.iconSettings.gridColumns=clamp($("[data-field=gridColumns]").value,3,5,4);await save();closeOverlay();renderHome();return;}
+ if(action==="save-icon-settings"){state.iconSettings.size=clamp($("[data-field=iconSize]").value,30,64,38);state.iconSettings.labelSize=clamp($("[data-field=labelSize]").value,8,12,9);state.iconSettings.radius=clamp($("[data-field=iconRadius]").value,8,25,13);state.iconSettings.gridColumns=clamp($("[data-field=gridColumns]").value,3,5,4);await save();closeOverlay();renderHome();return;}
  if(action==="choose-wallpaper"){$("wallpaper-input").click();return;}
  if(action==="clear-wallpaper"){state.settings.wallpaper=null;state.settings.wallpaperAssetId=null;save();renderHome();renderAppPage("settings");return;}
  if(action==="add-api-profile"){apiProfileDialog();return;}

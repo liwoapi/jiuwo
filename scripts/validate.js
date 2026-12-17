@@ -361,6 +361,21 @@ let worldTreeMultiGraphWorks=false;try{const a=app.indexOf('function worldTreeCl
 checks.push(['world tree keeps independent graph data per story worldline, preserves edits across graph switching and injects only the matching graph into prompts',worldTreeMultiGraphWorks&&app.includes('id="worldTreeGraphSelect"')&&app.includes('id="createWorldGraph"')&&app.includes('worldTreeGraphForContext(role,worldlineId)')&&app.includes("role.storyProject?.branches?.find(b=>b.selected)?.id||'default'")&&app.includes("g.worldlineId||'default'")&&app.includes('graphId:role.activeWorldGraphId')&&app.includes('id="toggleWorldGraph"')&&app.includes("if(choice==='custom')")&&app.includes('ensureStoryProject(r)')&&app.includes('g.enabled===false')]);
 checks.push(['world tree node metadata provides aliases, cover image, tags, visibility and JSON attributes',app.includes('worldNodeAliases')&&app.includes('worldNodeCoverUrl')&&app.includes('worldNodeTags')&&app.includes('worldNodeVisibility')&&app.includes('worldNodeAttributes')]);
 checks.push(['role version snapshots preserve independent world graph collections and active graph selection',app.includes("'worldGraphs','activeWorldGraphId'")&&app.includes('for(let k of ROLE_VERSION_FIELDS)if(v.profile[k]!==undefined)r[k]=structuredClone(v.profile[k])')&&app.includes('function captureRoleVersion(role,label)')]);
+{
+let roleVersionGraphBindingWorks=false;
+try{
+const fieldsStart=app.indexOf('const ROLE_VERSION_FIELDS'),fieldsEnd=app.indexOf('let worldTreeSearchText',fieldsStart),graphStart=app.indexOf('function worldTreeGraphForContext('),graphEnd=app.indexOf('function roleWorldTreeHome(',graphStart);
+const source=app.slice(fieldsStart,fieldsEnd)+app.slice(graphStart,graphEnd);
+const api=new Function('structuredClone',source+';return {captureRoleVersion,worldTreeGraphForContext}')(x=>JSON.parse(JSON.stringify(x)));
+const role={name:'测试角色',world:[{id:'main-fact'}],worldLinks:[],activeWorldGraphId:'graph-au',worldGraphLoadedId:'graph-au',worldGraphs:[{id:'graph-main',branchId:'default',primary:true,world:[{id:'main-fact'}],worldLinks:[]},{id:'graph-au',branchId:'au',world:[{id:'au-fact'}],worldLinks:[]}]};
+const version=api.captureRoleVersion(role,'AU 版本');
+const versionRole=Object.assign({},role,version.profile);
+const selected=api.worldTreeGraphForContext(versionRole,'default');
+const ordinary=api.worldTreeGraphForContext({worldGraphs:role.worldGraphs},'default');
+roleVersionGraphBindingWorks=version.profile.worldGraphId==='graph-au'&&version.profile.worldGraphs.length===2&&selected.world[0].id==='au-fact'&&ordinary.world[0].id==='main-fact'&&app.includes('data-role-version-graph-bind=')&&app.includes('v.profile.worldGraphId=graphId')&&app.includes("r.worldGraphId=v.profile?.worldGraphId");
+}catch{}
+checks.push(['character version snapshots preserve and select an independently bound world graph without cross-version leakage',roleVersionGraphBindingWorks]);
+}
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

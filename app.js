@@ -155,7 +155,7 @@ t=e.target.closest('[data-role-chat]');if(t){open('messages','role-'+t.dataset.r
 t=e.target.closest('[data-url]');if(t){window.open(t.dataset.url,'_blank','noopener');return}
 });
 document.addEventListener('click',e=>{
-if(e.target.id==='backBtn')back();
+if(e.target.id==='topMore'){$('modalLayer').innerHTML='<div class="modal"><h2>当前空间</h2><button class="btn-secondary btn-block" id="refreshCurrent">刷新此页面</button><button class="btn-secondary btn-block" id="exportBackup">导出数据备份</button><button class="btn btn-block" id="closeMore">关闭</button></div>';$('modalLayer').classList.add('open')}\nif(e.target.id==='refreshCurrent'){closeModal();render()}\nif(e.target.id==='closeMore')closeModal();\nif(e.target.id==='backBtn')back();
 if(e.target.id==='homeBtn')showHome();
 if(e.target.id==='drawerBtn'){open('drawer')}
 if(e.target.id==='recentBtn')toast('最近使用的应用：'+stack.slice(1).map(x=>appMeta(x.app)[1]).join('、'));

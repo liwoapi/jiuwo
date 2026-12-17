@@ -57,7 +57,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v71')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v72')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -84,7 +84,8 @@ const checks = [
   ['gallery and video renderers expose missing media and IndexedDB failures', app.includes('function appendMediaErrorCard') && app.includes('照片读取失败') && app.includes('视频读取失败') && app.includes('照片文件缺失') && app.includes('视频文件缺失')],
   ['data restore invalidates stale media renders and releases object URLs', (app.match(/releaseMediaObjectUrls\(\)/g)||[]).length>=4 && app.includes('photoRenderToken++;galleryRenderToken++;videoRenderToken++') && app.includes('URL.revokeObjectURL(videoUrls[key])')],
   ['media write versions advance monotonically even within one millisecond', app.includes('function nextMediaUpdatedAt') && app.includes('request.result?.updatedAt') && app.includes('nextMediaUpdatedAt(Date.now(),request.result?.updatedAt)')],
-  ['deleting the active music track stops playback and revokes its object URL', app.includes('if(currentAudio===m.id)releaseCurrentAudio()') && app.includes('function releaseCurrentAudio(){') && app.includes("player.removeAttribute('src');player.load()")]
+  ['deleting the active music track stops playback and revokes its object URL', app.includes('if(currentAudio===m.id)releaseCurrentAudio()') && app.includes('function releaseCurrentAudio(){') && app.includes("player.removeAttribute('src');player.load()")],
+  ['photo slots support keyboard activation without intercepting their remove buttons', app.includes("photoSlot=e.target.closest?.('[data-photo-slot]')") && app.includes("e.key==='Enter'||e.key===' '") && app.includes("!e.target.closest('[data-remove-photo]')")]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

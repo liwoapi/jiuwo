@@ -462,6 +462,8 @@ let memoryForgetRestoreWorks=false;try{
 }catch{}
 checks.push(['memory forgetting and history restore preserve full metadata, archive reversibly, protect locked entries, support legacy strings and permanent deletion',memoryForgetRestoreWorks]);
 
+let memoryTimelineWorks=false;try{const start=app.indexOf("function memoryTimelineMarkup("),end=app.indexOf("function forgottenMemoryMarkup(",start),fn=new Function("esc","localDateKey","memoryFilter","memoryValidityFilter",app.slice(start,end)+";return memoryTimelineMarkup")((x)=>String(x??''),()=> '2026-12-18','', 'all');const role={memories:[{id:'later',title:'后发生',content:'地点：上海',eventAt:200},{id:'earlier',title:'先发生',content:'人物：甲',eventAt:100,person:'甲'}]};const html=fn(role,'memories',0);memoryTimelineWorks=html.indexOf('先发生')<html.indexOf('后发生')&&html.includes('人物：甲')&&app.includes('id="memoryTimelineToggle"')&&app.includes('memoryTimelineMode&&isMemory');}catch{}checks.push(['memory timeline sorts by event/source time and exposes person, location and event search metadata',memoryTimelineWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

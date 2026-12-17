@@ -28,4 +28,7 @@ assert.ok(source.includes("state.game.connectWinner=3;state.game.connectStatus='
 assert.ok(source.includes("state.game.memoryPending=token"), 'memory mismatch timeout must be cancellable');
 assert.ok(source.includes("currentGame==='memory'"), 'memory timeout must not redraw over another game');
 assert.ok(source.includes("g.turn=0;g.status='你获得额外回合'") || source.includes("g.status='你获得额外回合'"), 'UNO player skip/reverse must preserve their turn');
+assert.ok(source.includes('function ddzAiCandidates(hand)'), 'landlord AI candidate generator must exist');
+assert.ok(source.includes('let seq=ranks.slice(start,end);if(seq.every(rank=>(map[rank]?.length||0)>=1))'), 'landlord AI must generate straights');
+assert.ok(source.includes('if((n===6||n===8)&&nums.some(x=>x.count===4)'), 'landlord must classify four-with-two variants');
 console.log('Game catalog and core rule checks passed: ' + entries.length + ' unique games.');

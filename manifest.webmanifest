@@ -1,0 +1,12 @@
+{
+  "name":"酒窝 JIUWO",
+  "short_name":"酒窝",
+  "description":"你的私人角色与故事空间",
+  "start_url":"/",
+  "scope":"/",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#111a16",
+  "theme_color":"#111a16",
+  "icons":[]
+}

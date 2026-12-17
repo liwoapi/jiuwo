@@ -105,6 +105,21 @@ await page.locator('[data-action="undercover-eliminate"]').click();
 if (!(await page.locator('#gameStage').innerText()).includes('剩余 3 人')) throw new Error('Undercover elimination did not update active players');
 
 await page.locator('[data-action="game-exit"]').click();
+await page.locator('[data-action="start-game"][data-id="werewolf"]').click();
+await page.locator('#partyNames').fill('甲,乙,丙,丁,戊');
+await page.locator('[data-action="role-game-start"][data-id="werewolf"]').click();
+for (let i = 0; i < 5; i++) {
+  await page.locator('[data-action="wolf-reveal"]').click();
+  if (!(await page.locator('#gameStage').innerText()).includes('你的身份是')) throw new Error('Werewolf role handoff failed');
+  await page.locator('[data-action="wolf-next"]').click();
+}
+if (!(await page.locator('#gameStage').innerText()).includes('夜')) throw new Error('Werewolf night phase did not start');
+await page.locator('[data-action="wolf-night-resolve"]').click();
+if (!(await page.locator('#gameStage').innerText()).includes('白天')) throw new Error('Werewolf day phase did not start');
+await page.locator('[data-action="wolf-day-eliminate"]').click();
+if (!(await page.locator('#gameStage').innerText()).match(/第 2 夜|游戏结束/)) throw new Error('Werewolf elimination did not advance game state');
+
+await page.locator('[data-action="game-exit"]').click();
 await page.locator('[data-action="start-game"][data-id="chess"]').click();
 if (await page.locator('#gameStage .xiang-square').count() !== 90) throw new Error('Xiangqi board should contain 90 points');
 

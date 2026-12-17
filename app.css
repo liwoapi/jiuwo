@@ -110,3 +110,5 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .alarm-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0}.alarm-days label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:10px;background:var(--surface-2);font-size:11px}
 
 .chat-time{display:block;margin-top:6px;font-size:9px;line-height:1.35;color:#91869a;text-align:right;opacity:.85}.chat-bubble.mine .chat-time{color:#81738e}.chat-edit-button{display:block;margin:5px 0 0 auto;padding:3px 8px;font-size:10px}
+
+.chat-audio-button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:11px}.chat-bubble.mine .chat-audio-button{background:#f7effa}

@@ -64,6 +64,23 @@ await page.locator('#homePages .home-page').first().locator('[data-widget]').fir
 await page.locator('#widgetSize').selectOption('wide');
 await page.locator('[data-action="widget-save"]').click();
 if (await page.locator('#homePages .home-page').first().locator('.widget.wide-widget').count() < 1) throw new Error('Desktop widget width preset did not apply');
+await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="photo"]').click();
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j0a8AAAAASUVORK5CYII=', 'base64');
+let chooser = page.waitForEvent('filechooser');
+await page.locator('#homePages .home-page').first().locator('.widget.photo [data-action="widget-photo"]').last().click();
+await (await chooser).setFiles({name:'one.png',mimeType:'image/png',buffer:png});
+await page.locator('#homePages .home-page').first().locator('.widget.photo [data-action="edit-widget"]').last().click();
+chooser = page.waitForEvent('filechooser');
+await page.locator('[data-action="widget-photo"]').click();
+await (await chooser).setFiles({name:'two.png',mimeType:'image/png',buffer:png});
+await page.locator('#homePages .home-page').first().locator('.widget.photo [data-action="edit-widget"]').last().click();
+await page.locator('#widgetPhotoIds').selectOption({label:'one.png'});
+await page.locator('#widgetPhotoIds').selectOption({label:'two.png',force:true});
+await page.locator('#widgetPhotoLayout').selectOption('collage');
+await page.locator('[data-action="widget-save"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.photo-widget-grid.collage img').count() !== 2) throw new Error('Photo collage widget did not render two images');
+
 
 
 await page.locator('.profile-dot').first().click();

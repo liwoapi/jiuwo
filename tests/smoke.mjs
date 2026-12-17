@@ -1,0 +1,89 @@
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+await page.route('https://esm.sh/**', route => route.fulfill({
+  status: 200,
+  contentType: 'text/javascript',
+  body: `
+    export function createClient() {
+      const builder = {
+        select(){ return this }, eq(){ return this }, order(){ return this }, in(){ return this },
+        maybeSingle: async()=>({data:null,error:null}), single: async()=>({data:null,error:null}),
+        insert: async()=>({data:null,error:null}), update(){return this}
+      };
+      return {
+        auth:{
+          onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},
+          getSession:async()=>({data:{session:null},error:null}),
+          signOut:async()=>({error:null}),
+          signInWithPassword:async()=>({error:new Error('mock auth')}),
+          signUp:async()=>({error:new Error('mock auth')})
+        },
+        from(){return Object.create(builder)},
+        storage:{from(){return {upload:async()=>({error:null}),list:async()=>({data:[],error:null}),download:async()=>({data:new Blob(),error:null})}}},
+        channel(){return {on(){return this},subscribe(){return this}}},
+        removeChannel(){}
+      };
+    }
+  `
+}));
+await page.route('https://fonts.googleapis.com/**', route => route.abort());
+await page.route('https://fonts.gstatic.com/**', route => route.abort());
+await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#homePages .home-page');
+
+if (await page.locator('#homePages .home-page').count() !== 3) throw new Error('Expected three initial desktop pages');
+
+await page.locator('[data-app="characters"]').first().click();
+await page.locator('[data-action="create-role"]').click();
+await page.locator('#rName').fill('测试角色');
+await page.locator('#rDesc').fill('一个用于自动化验收的角色设定。');
+await page.locator('[data-action="save-role"]').click();
+await page.waitForSelector('[data-action="role-chat-main"]');
+
+await page.locator('[data-action="role-world"]').click();
+await page.locator('[data-action="world-add"]').click();
+await page.locator('#worldTitle').fill('测试节点');
+await page.locator('#worldBody').fill('节点内容');
+await page.locator('[data-action="world-save"]').click();
+if (!(await page.locator('#appContent').innerText()).includes('测试节点')) throw new Error('World-tree node was not rendered');
+
+await page.locator('#navHome').click();
+await page.locator('[data-action="add-page"]').click();
+if (await page.locator('#homePages .home-page').count() !== 4) throw new Error('Desktop page add did not work');
+
+await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="clock"]').click();
+await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="calendar"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.widget').count() < 2) throw new Error('Multiple desktop widgets did not render');
+
+await page.locator('.profile-dot').first().click();
+await page.waitForSelector('#appDrawer');
+await page.locator('[data-app="calculator"]').click();
+await page.waitForSelector('#calcDisplay');
+await page.locator('[data-action="calc"][data-key="7"]').click();
+await page.locator('[data-action="calc"][data-key="+"]').click();
+await page.locator('[data-action="calc"][data-key="5"]').click();
+await page.locator('[data-action="calc"][data-key="="]').click();
+if ((await page.locator('#calcDisplay').innerText()).trim() !== '12') throw new Error('Calculator expected 12');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('[data-app="games"]').click();
+await page.locator('[data-action="start-game"][data-id="connect"]').click();
+if (await page.locator('#gameStage .game-cell').count() !== 42) throw new Error('Connect Four board did not render');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('[data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="cloud"]').click();
+await page.waitForSelector('#cloudEmail');
+if (!(await page.locator('#settingsSection').innerText()).includes('云同步权限')) throw new Error('Cloud opt-in settings unavailable');
+
+if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
+console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');
+await browser.close();

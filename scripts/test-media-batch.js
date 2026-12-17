@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 const app = fs.readFileSync('app.js', 'utf8');
 const start = app.indexOf('async function importMediaBatch(');
-const end = app.indexOf('\\nasync function mediaExportAll', start);
+const end = app.indexOf('\nasync function mediaExportAll', start);
 assert.ok(start >= 0 && end > start, 'media batch helper must exist');
 const helper = app.slice(start, end);
 
@@ -79,7 +79,7 @@ async function testPhotoSlotReplacement() {
 
 function testLocalBackupMediaValidation() {
   const start = app.indexOf('function validateBackupMediaEntry(');
-  const end = app.indexOf('\\n\\nfunction esc(', start);
+  const end = app.indexOf('\n\nfunction esc(', start);
   assert.ok(start >= 0 && end > start, 'local backup media validation helpers must exist');
   const helpers = new Function('atob', 'Blob', 'Uint8Array', app.slice(start, end) + ';return { validateBackupMediaEntry, dataUrlBlob }');
   const api = helpers(atob, Blob, Uint8Array);
@@ -90,7 +90,7 @@ function testLocalBackupMediaValidation() {
   assert.equal(api.dataUrlBlob(valid.data, valid.type).type, 'image/png');
   assert.throws(() => api.validateBackupMediaEntry({ ...valid, id: 'unknown_1' }, new Set()), /无效媒体记录/);
   assert.throws(() => api.validateBackupMediaEntry({ ...valid, data: 'data:image/png;base64,not valid!' }, new Set()), /无效媒体记录/);
-  assert.throws(() => api.validateBackupMediaEntry({ ...valid, type: 'image/png\\ntext/html' }, new Set()), /无效媒体记录/);
+  assert.throws(() => api.validateBackupMediaEntry({ ...valid, type: 'image/png\ntext/html' }, new Set()), /无效媒体记录/);
   assert.throws(() => api.validateBackupMediaEntry(valid, seen), /无效媒体记录/);
   assert.throws(() => {
     const blob = api.dataUrlBlob(valid.data, valid.type);
@@ -100,7 +100,7 @@ function testLocalBackupMediaValidation() {
 
 function testMediaObjectUrlRelease() {
   const at = app.indexOf('function releaseMediaObjectUrls(');
-  const end = app.indexOf('\\nasync function setPhotoSlot(', at);
+  const end = app.indexOf('\nasync function setPhotoSlot(', at);
   assert.ok(at >= 0 && end > at, 'object URL cleanup helper must exist');
   const source = app.slice(at, end);
   const revoked = [];
@@ -165,10 +165,10 @@ async function main() {
   await testPhotoSlotReplacement();
   testLocalBackupMediaValidation();
   testMediaObjectUrlRelease();
-  process.stdout.write('PASS media batch, photo slot, backup validation and object URL cleanup tests\\n');
+  process.stdout.write('PASS media batch, photo slot, backup validation and object URL cleanup tests\n');
 }
 
 main().catch(error => {
-  process.stderr.write(error.stack + '\\n');
+  process.stderr.write(error.stack + '\n');
   process.exitCode = 1;
 });

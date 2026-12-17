@@ -17,10 +17,10 @@ const initialState = () => ({
     privacyLock: { enabled: false, pinHash: "" }, notifications: { enabled: true, quietHours: null },
     cloudSync: { enabled: false, lastBackupAt: null, conflictPolicy: "ask" }
   },
-  roles: [], personas: [], worlds: [], lorebooks: [], memories: [], sessions: [], groups: [],
+  roles: [], personas: [], worlds: [], lorebooks: [], memories: [], sessions: [], groups: [], stories: [],
   messages: [], posts: [], contacts: [], circles: [], notifications: [], gallery: [], musicLibrary: [],
   callLogs: [], notes: [], files: [], bookmarks: [], calendarEvents: [],
-  alarms: [], wallet: { balance: 0, ledger: [] }, market: { cart: {}, orders: [] },
+  alarms: [], ui: { activeRoleId:null, activeSessionId:null, activeNoteId:null, currentApp:"home" }, wallet: { balance: 0, ledger: [] }, market: { cart: {}, orders: [] },
   games: { saves: {}, history: [] }, themes: [], migration: { completed: false, sources: [] }
 });
 
@@ -78,10 +78,10 @@ function uid() {
 }
 function mergeState(base, incoming) {
   const next = { ...base, ...incoming, version: 3 };
-  for (const key of ["desktop","settings","iconSettings","wallet","market","games","migration"]) {
+  for (const key of ["desktop","settings","iconSettings","wallet","market","games","migration","ui"]) {
     if (incoming[key] && typeof incoming[key] === "object") next[key] = { ...base[key], ...incoming[key] };
   }
-  for (const key of ["roles","personas","worlds","lorebooks","memories","sessions","groups","messages","posts","contacts","circles","notifications","callLogs","notes","files","bookmarks","calendarEvents","alarms","themes","gallery","musicLibrary"]) {
+  for (const key of ["roles","personas","worlds","lorebooks","memories","sessions","groups","messages","posts","contacts","circles","notifications","callLogs","notes","files","bookmarks","calendarEvents","alarms","themes","gallery","musicLibrary","stories"]) {
     if (!Array.isArray(incoming[key])) next[key] = base[key];
   }
   return next;

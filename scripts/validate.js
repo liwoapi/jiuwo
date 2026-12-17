@@ -219,6 +219,9 @@ checks.push(['social feed supports likes, comments, nested replies and character
 checks.push(['social post visibility is validated and synchronized with only the associated character memory', app.includes('function syncSocialPostMemory(post)') && app.includes("if(scope==='角色可见'&&roleValue==='')") && app.includes("p.scope==='自己'") && app.includes("p.scope=next;syncSocialPostMemory(p)")]);
 checks.push(['deleting social posts removes associated media, notifications and role memories while editing preserves comments', app.includes('async function deleteSocialPost(i)') && app.includes('await mediaDelete(id)') && app.includes('state.notifications=(state.notifications||[]).filter(n=>n.postId!==post.id)') && !app.includes('p.comments=[]')]);
 checks.push(['snapshot normalization validates social post visibility, image references, nested replies and role likes', app.includes("s.posts=s.posts.map((p,i)=>") && app.includes("scope==='角色可见'&&roleIndex===undefined?'自己':scope") && app.includes('images,comments,likedByMe:p.likedByMe===true') && app.includes('likedByRoles:[...new Set(')]);
+checks.push(['tic-tac-toe AI takes winning moves, blocks immediate losses, and prefers center and corners', app.includes("best=empty.find(k=>{tttBoard[k]='O'") && app.includes("best=empty.find(k=>{tttBoard[k]='X'") && app.includes("tttBoard[4]===''") && app.includes("[0,2,6,8]")]);
+checks.push(['Gomoku AI prioritizes immediate wins, blocks five-in-a-row threats, and plays near existing stones', app.includes("j=tactical('O');if(j<0)j=tactical('X')") && app.includes("let nearby=empty.filter(k=>") && app.includes("Math.max(0,r-2)")]);
+checks.push(['memory game mismatch timers cannot reset cards in a newly opened round', app.includes('memoryToken=0') && app.includes("if(s==='memory'){memoryToken++") && app.includes('if(token!==memoryToken)return')]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

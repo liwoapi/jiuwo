@@ -96,6 +96,25 @@ function testCloudMediaManifestValidation() {
   assert.throws(() => validator({ ...valid, id: 'photo_gallery_2' }, 'user', new Set(), duplicatePath), /无效、越权或重复/);
 }
 
+function testLegacyCloudPhotoRecovery() {
+  const start = app.indexOf('function collectLocalOnlyPhotos(');
+  const end = app.indexOf('\nfunction mergeLocalOnlyPhotos(', start);
+  assert.ok(start >= 0 && end > start, 'legacy local photo collector must exist');
+  const collect = new Function(app.slice(start, end) + ';return collectLocalOnlyPhotos')();
+  const photos = [
+    { key: 'gallery_old', name: 'old-large.jpg', media: true },
+    { key: 'gallery_synced', name: 'synced.jpg', media: true },
+    { key: 'gallery_flagged', name: 'flagged.jpg', media: true, cloudLocalOnly: true }
+  ];
+  const records = [
+    { id: 'photo_gallery_old' },
+    { id: 'photo_gallery_synced' }
+  ];
+  const remote = [{ id: 'photo_gallery_synced' }];
+  const preserved = collect(photos, records, remote);
+  assert.deepEqual(preserved.map(x => x.key), ['gallery_old', 'gallery_flagged']);
+}
+
 function testLocalOnlyPhotoPreservation() {
   const start = app.indexOf('function mergeLocalOnlyPhotos(');
   const end = app.indexOf('\nasync function cloudBackupNow(', start);
@@ -143,7 +162,8 @@ async function main() {
   }
   testCloudMediaManifestValidation();
   testLocalOnlyPhotoPreservation();
-  process.stdout.write('PASS cloud backup and restore tests (atomic commit, manifest validation, local-only photo preservation)\\n');
+  testLegacyCloudPhotoRecovery();
+  process.stdout.write('PASS cloud backup and restore tests (atomic commit, manifest validation, local-only and legacy photo preservation)\\n');
 }
 
 main().catch(error => {

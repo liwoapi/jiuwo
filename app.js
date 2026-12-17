@@ -642,14 +642,14 @@ const rawNodes=Array.isArray(graph?.world)?graph.world:Array.isArray(graph?.node
 const rawLinks=Array.isArray(graph?.worldLinks)?graph.worldLinks:Array.isArray(graph?.edges)?graph.edges:[];
 if(!rawNodes)throw Error('不支持的世界树图谱格式');
 if(rawNodes.length>2000||rawLinks.length>5000)throw Error('图谱超出导入上限（节点 2000、关系 5000）');
-const existing=new Set((role.world||[]).map(x=>x?.id).filter(Boolean)),sourceIds=new Set(),idMap=new Map();
+const existing=new Set((role.world||[]).map(x=>x?.id).filter(Boolean)),sourceIds=new Set(),idMap=new Map(),generatedIds=[];
 for(let index=0;index<rawNodes.length;index++){
 const source=rawNodes[index],oldId=String(source&&typeof source==='object'?(source.id??source.uid??''):'');
 if(oldId&&sourceIds.has(oldId))throw Error('导入图谱存在重复节点 ID，无法安全映射关系');
 if(oldId)sourceIds.add(oldId);
 let base=(oldId||('world-import-'+roleIndex+'-'+index)).slice(0,140),id=base,suffix=2;
 while(existing.has(id))id=base+'-'+suffix++;
-existing.add(id);
+existing.add(id);generatedIds.push(id);
 if(oldId)idMap.set(oldId,id);
 }
 const nodes=rawNodes.map((source,index)=>{
@@ -666,7 +666,7 @@ const validFrom=String(x.validFrom||'').slice(0,10),validUntil=String(x.validUnt
 if(validFrom&&!/^\d{4}-\d{2}-\d{2}$/.test(validFrom)||validUntil&&!/^\d{4}-\d{2}-\d{2}$/.test(validUntil)||validFrom&&validUntil&&validUntil<validFrom)throw Error('第 '+(index+1)+' 个节点有效期无效');
 const parentSource=String(x.parentId||'');
 if(parentSource&&!idMap.has(parentSource))throw Error('第 '+(index+1)+' 个节点的父节点不在导入图谱中');
-return{id:idMap.get(String(x.id??x.uid??''))||[...idMap.values()][index]||('world-import-'+roleIndex+'-'+index),title,content:String(x.content??x.description??'').slice(0,20000),type:String(x.type||'设定').slice(0,40),parentId:parentSource?idMap.get(parentSource):null,enabled:x.enabled!==false,locked:x.locked===true,canonStatus:['candidate','confirmed','rejected','conflict'].includes(x.canonStatus)?x.canonStatus:'candidate',sourceType:String(x.sourceType||'imported').slice(0,40),sourceRef:String(x.sourceRef||'').slice(0,500),evidence:String(x.evidence||'').slice(0,3000),confidence:Math.max(0,Math.min(100,Number.isFinite(Number(x.confidence))?Number(x.confidence):50)),validFrom,validUntil,eventDate:String(x.eventDate||'').slice(0,10),coverUrl,aliases:Array.isArray(x.aliases)?[...new Set(x.aliases.map(v=>String(v||'').trim().slice(0,100)).filter(Boolean))].slice(0,30):[],tags:Array.isArray(x.tags)?[...new Set(x.tags.map(v=>String(v||'').trim().slice(0,80)).filter(Boolean))].slice(0,50):[],visibility:['private','shared','public'].includes(x.visibility)?x.visibility:'private',attributes,createdAt:Number(x.createdAt)||Date.now(),updatedAt:Date.now()};
+return{id:generatedIds[index],title,content:String(x.content??x.description??'').slice(0,20000),type:String(x.type||'设定').slice(0,40),parentId:parentSource?idMap.get(parentSource):null,enabled:x.enabled!==false,locked:x.locked===true,canonStatus:['candidate','confirmed','rejected','conflict'].includes(x.canonStatus)?x.canonStatus:'candidate',sourceType:String(x.sourceType||'imported').slice(0,40),sourceRef:String(x.sourceRef||'').slice(0,500),evidence:String(x.evidence||'').slice(0,3000),confidence:Math.max(0,Math.min(100,Number.isFinite(Number(x.confidence))?Number(x.confidence):50)),validFrom,validUntil,eventDate:String(x.eventDate||'').slice(0,10),coverUrl,aliases:Array.isArray(x.aliases)?[...new Set(x.aliases.map(v=>String(v||'').trim().slice(0,100)).filter(Boolean))].slice(0,30):[],tags:Array.isArray(x.tags)?[...new Set(x.tags.map(v=>String(v||'').trim().slice(0,80)).filter(Boolean))].slice(0,50):[],visibility:['private','shared','public'].includes(x.visibility)?x.visibility:'private',attributes,createdAt:Number(x.createdAt)||Date.now(),updatedAt:Date.now()};
 });
 const nodeIds=new Set(nodes.map(x=>x.id));
 for(const node of nodes){let parent=node.parentId,seen=new Set([node.id]);while(parent){if(seen.has(parent))throw Error('导入图谱包含父子循环');seen.add(parent);parent=nodes.find(x=>x.id===parent)?.parentId||null}}

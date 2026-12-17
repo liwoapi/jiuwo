@@ -1457,3 +1457,8 @@
 - R118：按会话配置快捷宏、Prompt 模板、作者注释和安全正则；内置 user/role/date/time/branch/chapter/input 变量，宏展开进入真实 Prompt。
 - 正则后处理仅改动显示回复文本，原始 provider 响应保留；Lorebook 匹配基于宏展开后的实际输入。
 - Service Worker 缓存版本 v177；GitHub Actions run #1670 的 R118 专项及所有非游戏断言通过，3 项冻结游戏专项除外。
+
+
+## P109 流式聊天与中断恢复（2026-12-18）
+- R119：SSE 逐段更新助手消息，支持用户停止生成、超时清理、429 Retry-After 退避、备用模型、失败重试；部分输出保留并可见。
+- Service Worker 缓存版本 v179；GitHub Actions run #1683 的 R119 专项和全部非游戏断言通过，3 项冻结游戏专项除外。

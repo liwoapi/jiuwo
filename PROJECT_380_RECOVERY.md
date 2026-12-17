@@ -390,7 +390,7 @@
 - P077 完成 R074 来源链：记忆候选保留 sourceMessageId、sourceEventId、sourceRoleId、sourceWorldlineId、sourceBranchId、sourceSessionId、sourceSessionIndex、sourceTimestamp；确认写入后随 provenance 与历史快照保存。
 - P078 加固 R064 边界：all/conversation/roleplay/content scope 精确匹配；边界跨角色记忆分区按 scope 读取，inactive/过期/contradicted 不注入；private_to_user 等非角色已知边界作为静默用户约束，禁止宣称角色知晓。
 - GitHub Actions run #1370（commit `29bee7e3`）P077/P078 及全部非游戏断言通过；仅 3 项冻结游戏专项失败。
-- R074 更新为「测试通过」；R064 保持「测试通过」。当前 R 状态：81 项部分实现、23 项测试通过、249 项待逐项核验、14 项游戏冻结、13 项全局约束。P001–P078 已建立初步映射。
+- R074 更新为「测试通过」；R064 保持「测试通过」。当前 R 状态：81 项部分实现、23 项测试通过、249 项待逐项核验、14 项游戏冻结、13 项全局约束。P001–P080 已建立初步映射。
 - 下一入口：R065 自动候选写入策略，R066 遗忘/恢复闭环，R067 语义冲突检测；游戏继续冻结，Render live SHA 与真机部署仍未验收。
 
 

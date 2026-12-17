@@ -92,3 +92,5 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .wallet-order-total{display:flex;align-items:center;justify-content:space-between;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}.wallet-order-total strong{font-size:20px}.wallet-detail{overflow-wrap:anywhere}
 
 .calculator-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.calculator-keys button{min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font-weight:600}.calculator-keys button:active{transform:scale(.97)}
+
+.file-folder-tabs,.reminder-categories,.calendar-view-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.file-folder-tabs button,.reminder-categories button,.calendar-view-tabs button{font-size:11px;padding:8px 11px;max-width:100%}.reminder-meta{gap:6px;margin:7px 0}.reminder-meta .pill{font-size:10px}

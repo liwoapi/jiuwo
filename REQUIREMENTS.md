@@ -128,3 +128,12 @@
 - NOT TESTED：真实 API 供应商请求、双账户 RLS 隔离、真实 Supabase 云上传/恢复、真实设备相机/麦克风权限、关闭网页后的 Web Push。
 - NOT ACCEPTED YET：角色社交自治的长期运行、狼人杀/阿瓦隆/剧本杀完整规则深度、照片组件自由拖拽拼贴定位、分屏中应用状态隔离的真机长时间运行。
 - DEPLOYMENT：当前 Render 正式服务仍指向 main，自动部署开启；重建分支尚未发布到正式网址，避免半成品覆盖正式站。
+
+
+## 14. 扩展验收补充（2026-12-17）
+- PASS：再次运行 Playwright 移动端浏览器测试，完整 workflow run 成功。
+- PASS：验证本地朋友圈发布和日历日程创建。
+- PASS：验证分屏双 iframe 实例创建、比例变更、交换与关闭。
+- PASS：导出备份包含 photos/music/files 三类媒体集合。
+- PASS：导出备份中的 API Key 为空，不会泄漏测试密钥。
+- PASS：将备份导入后，快照之后新建的动态被正确回滚；本机 API Key 保持不变。

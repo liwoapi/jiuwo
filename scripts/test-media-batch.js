@@ -219,6 +219,32 @@ function testSnapshotNormalization() {
   assert.deepEqual(result.messages[0].items, [{}]);
 }
 
+function testVideoObjectUrlRelease() {
+  const start = app.indexOf('function releaseVideoObjectUrls()');
+  const end = app.indexOf('function cleanupMedia(', start);
+  assert.ok(start >= 0 && end > start, 'video object URL cleanup helper must exist');
+  const source = app.slice(start, end);
+  const revoked = [];
+  const player = {
+    paused: false, removed: false, loaded: false,
+    pause() { this.paused = true; },
+    removeAttribute(name) { if (name === 'src') this.removed = true; },
+    load() { this.loaded = true; }
+  };
+  const videoUrls = { videoA: 'blob:video-a', videoB: 'blob:video-b' };
+  const release = new Function('document','URL','videoUrls',source+';return releaseVideoObjectUrls')(
+    { querySelectorAll: selector => selector === '#videoList video' ? [player] : [] },
+    { revokeObjectURL: url => revoked.push(url) },
+    videoUrls
+  );
+  release();
+  assert.deepEqual(revoked.sort(), ['blob:video-a','blob:video-b'].sort());
+  assert.deepEqual(videoUrls, {});
+  assert.equal(player.paused, true);
+  assert.equal(player.removed, true);
+  assert.equal(player.loaded, true);
+}
+
 async function main() {
   {
     const h = createHarness({ failAt: 2 });
@@ -249,6 +275,7 @@ async function main() {
   await testPhotoSlotReplacement();
   testLocalBackupMediaValidation();
   testMediaObjectUrlRelease();
+  testVideoObjectUrlRelease();
   testSnapshotNormalization();
   testSnapshotMediaRecordNormalization();
   testMediaUpdatedAtMonotonicity();

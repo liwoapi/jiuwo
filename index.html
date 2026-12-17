@@ -315,7 +315,7 @@ body,.device,main,.screen{background:#fbf9fd;color:#393044}
 .browser-body{background:#fff}
 #jiuwoToastHost .jiuwo-toast{background:#554765;border-color:#75628a;color:#fff}
 @media(max-width:380px){.app-icon{width:49px;height:49px;border-radius:16px}.home-icons{gap:17px 5px}}
-</style></head><body><div class="device"><div class="status" id="systemStatus" onclick="toggleQuickPanel(true)" title="打开控制中心"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
+ .desktop-reordering,.desktop-reordering *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;cursor:grabbing!important}.desktop-icon.dragging{opacity:.55;transform:scale(.94)}.desktop-icon.drop-target{outline:2px solid var(--accent);outline-offset:4px;border-radius:18px}</style></head><body><div class="device"><div class="status" id="systemStatus" onclick="toggleQuickPanel(true)" title="打开控制中心"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
 <section class="screen active" id="home"><div class="phone-home"><div class="home-pages" id="homePages">
 <div class="home-page home-page-one"><div class="home-topline"><span id="homeDate">星期四 · 12月17日</span><button class="weather-chip" onclick="openPhoneOverlay('notificationPanel')">☼　通知</button></div><div class="home-clock"><span id="bigClock">14:47</span><small>把喜欢的生活，放在桌面上。</small></div><div class="widget-row"><button class="photo-widget photo-widget-large" onclick="nav('gallery')"><span class="widget-caption">照片回忆</span><div id="homePhotoPreview"><div class="photo-empty">＋ 添加照片</div></div></button><button class="mini-widget" onclick="nav('notes')"><b>12月</b><strong>17</strong><small>星期四</small><span>日历</span></button></div><div class="home-icons desktop-page-icons" id="desktopPageOne">
 <button class="desktop-icon" onclick="nav('chat')"><i class="app-icon app-chat">♡</i><span>消息</span></button><button class="desktop-icon" onclick="nav('gallery')"><i class="app-icon app-gallery">▧</i><span>相册</span></button><button class="desktop-icon" onclick="nav('market')"><i class="app-icon app-market">购</i><span>购物</span></button><button class="desktop-icon" onclick="nav('social')"><i class="app-icon app-social">◎</i><span>朋友圈</span></button><button class="desktop-icon" onclick="nav('browser')"><i class="app-icon app-browser">◉</i><span>浏览器</span></button><button class="desktop-icon" onclick="nav('files')"><i class="app-icon app-files">▰</i><span>文件</span></button><button class="desktop-icon" onclick="nav('characters')"><i class="app-icon app-roles">♙</i><span>角色</span></button><button class="desktop-icon" onclick="nav('games')"><i class="app-icon app-games">♟</i><span>游戏</span></button></div><div class="home-dots"><b class="active"></b><b></b><b></b></div></div>
@@ -595,14 +595,28 @@ function bindDesktopOrganizer(){
  });
 }
 function bindTouchDesktopOrganizer(){
- let timer=null,source=null,pointerId=null,startX=0,startY=0,dragging=false;
- const clear=()=>{clearTimeout(timer);timer=null;document.querySelectorAll('.dragging,.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));source=null;pointerId=null;dragging=false};
+ let timer=null,source=null,pointerId=null,startX=0,startY=0,dragging=false,lastEdge=0;
+ const pages=document.getElementById('homePages');
+ const clear=()=>{
+  clearTimeout(timer);timer=null;
+  document.querySelectorAll('.dragging,.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));
+  document.body.classList.remove('desktop-reordering');
+  source=null;pointerId=null;dragging=false;lastEdge=0;
+ };
  document.querySelectorAll('.desktop-icon').forEach(el=>{
-  el.style.touchAction='manipulation';
+  if(el.dataset.dragBound==='1')return;
+  el.dataset.dragBound='1';el.style.touchAction='none';
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('dragstart',e=>e.preventDefault());
   el.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse'&&e.button!==0)return;
-   clear();source=el;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}
-   timer=setTimeout(()=>{if(!source)return;dragging=true;source.classList.add('dragging');navigator.vibrate?.(25)},430);
+   clear();source=el;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   timer=setTimeout(()=>{
+    if(!source)return;
+    dragging=true;source.classList.add('dragging');document.body.classList.add('desktop-reordering');
+    if(navigator.vibrate)navigator.vibrate(25);
+   },430);
   });
   el.addEventListener('pointermove',e=>{
    if(!source||e.pointerId!==pointerId)return;
@@ -613,6 +627,15 @@ function bindTouchDesktopOrganizer(){
    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.desktop-icon');
    document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));
    if(target&&target!==source)target.classList.add('drop-target');
+   if(pages){
+    const r=pages.getBoundingClientRect(),edge=42;
+    let direction=e.clientX<r.left+edge?-1:e.clientX>r.right-edge?1:0;
+    if(direction&&direction!==lastEdge){
+     const current=Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth));
+     const next=Math.max(0,Math.min(2,current+direction));
+     if(next!==current){lastEdge=direction;pages.scrollTo({left:next*pages.clientWidth,behavior:'smooth'});}
+    }else if(!direction)lastEdge=0;
+   }
   });
   el.addEventListener('pointerup',e=>{
    if(!source||e.pointerId!==pointerId)return;
@@ -620,8 +643,14 @@ function bindTouchDesktopOrganizer(){
    if(dragging){
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.desktop-icon');
     if(target&&target!==source){
-     const parent=target.parentNode,after=target.nextSibling;
-     parent.insertBefore(source,target);parent.insertBefore(target,after);
+     const sourceParent=source.parentNode,targetParent=target.parentNode;
+     const sourceNext=source.nextSibling,targetNext=target.nextSibling;
+     if(sourceParent===targetParent){
+      sourceParent.insertBefore(target,source);
+     }else{
+      targetParent.insertBefore(source,target);
+      sourceParent.insertBefore(target,sourceNext);
+     }
      saveDesktopLayout();
     }
     e.preventDefault();

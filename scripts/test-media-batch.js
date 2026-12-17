@@ -148,6 +148,31 @@ function testMediaObjectUrlRelease() {
   assert.ok(app.includes('if(currentAudio===m.id)releaseCurrentAudio()'), 'deleting the active music track must stop and release it');
 }
 
+function testSnapshotMediaRecordNormalization() {
+  const start = app.indexOf('function normalizeSnapshot(');
+  const end = app.indexOf('\\n\\nfunction save()', start);
+  assert.ok(start >= 0 && end > start, 'snapshot normalizer must exist');
+  const keys = ['contacts','cart','orders','products','music','musicQueue','musicFavorites','musicRecent','notes','posts','calls','messages','groups','roles','photos','reminders','events','books','podcastFeeds','videos','recordings','files','gameRooms','workouts','healthLogs','mail','places','browserHistory','browserBookmarks','alarms','notifications'];
+  const initial = Object.fromEntries(keys.map(key => [key, []]));
+  initial.settings = { desktopPhotoOrder: [0,1,2] };
+  initial.wallet = { records: [] };
+  initial.desktopPages = [[]];
+  initial.installedApps = [];
+  const normalize = new Function('structuredClone','initial','APPS',app.slice(start,end)+';return normalizeSnapshot')(structuredClone,initial,[]);
+  const snapshot = normalize({
+    photos: [null,{key:'slot-a',name:'first'},{key:'slot-a',name:'duplicate'},[],{name:'missing-key'},{key:'slot-b'}],
+    videos: [null,{id:'video-a'},{id:'video-a',name:'duplicate'},[],{name:'missing-id'},{id:'video-b'}],
+    music: [null,{id:'track-a'},{id:'track-a',name:'duplicate'},[],{id:'track-b'}],
+    recordings: [null,{id:'record-a'},{id:'record-a'},[],{id:'record-b'}],
+    files: [null,{id:'file-a'},{id:'file-a'},[],{id:'file-b'}]
+  });
+  assert.deepEqual(snapshot.photos.map(x=>x.key), ['slot-a','slot-b']);
+  assert.deepEqual(snapshot.videos.map(x=>x.id), ['video-a','video-b']);
+  assert.deepEqual(snapshot.music.map(x=>x.id), ['track-a','track-b']);
+  assert.deepEqual(snapshot.recordings.map(x=>x.id), ['record-a','record-b']);
+  assert.deepEqual(snapshot.files.map(x=>x.id), ['file-a','file-b']);
+}
+
 async function main() {
   {
     const h = createHarness({ failAt: 2 });
@@ -178,6 +203,7 @@ async function main() {
   await testPhotoSlotReplacement();
   testLocalBackupMediaValidation();
   testMediaObjectUrlRelease();
+  testSnapshotMediaRecordNormalization();
   testMediaUpdatedAtMonotonicity();
   process.stdout.write('PASS media batch, photo slot, backup validation and object URL cleanup tests\n');
 }

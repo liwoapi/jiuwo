@@ -1,0 +1,20 @@
+name: JIUWO game checks
+on:
+  push:
+    branches:
+      - 'rebuild/jiuwo-complete-*'
+  pull_request:
+    branches:
+      - 'rebuild/jiuwo-complete-*'
+jobs:
+  game-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check game catalog and action wiring
+        run: node scripts/check-games.mjs

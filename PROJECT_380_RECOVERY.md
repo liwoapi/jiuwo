@@ -448,3 +448,11 @@
 - GitHub Actions run #1427（commit `4e7fd14c`）所有非游戏断言通过，仅 3 项冻结游戏断言失败。
 - R070 更新为「测试通过」。下一入口 R077：新事实替代旧事实的显式 supersede 状态、审计历史和恢复闭环；游戏继续冻结，线上 Render live SHA 与真机部署未验收。
 - 当前 R 状态：78 项部分实现、29 项测试通过、246 项待逐项核验、14 项游戏冻结、13 项全局约束。P001–P084 已建立初步映射。
+
+
+## P085 群聊消息删除联动恢复点（2026-12-18）
+- 群消息在显示/发送时生成稳定 ID；`deleteGroupMessage` 先快照群聊与全部角色，再处理关联记忆、候选、剧情时间线和世界树节点，写入群聊删除审计；保存失败时回滚。
+- 私聊/主线/群聊来源记忆删除后标记 `sourceDeleted=true`、`enabled=false`、`epistemic_status='uncertain'`，不再注入；用户可通过“确认独立保留”清除来源失效标记。候选标记 `source_deleted`，审批处理器拒绝直接确认。
+- 摘要仅在来源消息完整时注入；来源删除后不再注入旧摘要，也不再将旧摘要作为更新上下文。重新生成/手动保存会重建 summarySourceMessageIds。
+- 自动化：GitHub Actions run #1458（commit `fed5e8c4`）所有非游戏断言通过，仅 3 项冻结游戏断言失败。R070 全范围删除联动测试通过；未接入 embedding/vector index，因此不报告索引删除能力。
+- 下一入口：继续核验 R077 canonical supersede 的完整状态流转，再进入后续记忆/角色模块；游戏保持冻结。

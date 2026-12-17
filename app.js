@@ -439,12 +439,12 @@ async function requestGameModel(cfg,messages){let controller=new AbortController
  room.voteResult={round:room.round,phase:engine.phase.label,tally,labels,winnerIds:winners.map(c=>c.id),tied:winners.length>1,totalVotes:room.votes.filter(v=>v.round===room.round).length,abstentionCount:room.abstentions.filter(v=>v.round===room.round).length,abstentions:room.abstentions.filter(v=>v.round===room.round).map(v=>({roleIndex:v.roleIndex,reason:v.reason})),at:Date.now()};
  let chosen=winners.length===1?winners[0].id:null,secret=chosen?engine.secretAssignments?.[chosen]:null;
  if(isAvalon&&engine.phase.label==='队伍表决'){
-  let passed=(tally.approve||0)>(tally.reject||0);
+  let requiredApprovals=Math.floor((Number(room.playerCount)||((room.roleIndices||[]).length+1))/2)+1,passed=(tally.approve||0)>=requiredApprovals;
   if(passed){engine.failedProposals=0;engine.phaseIndex=2;engine.phase=gamePhase(room);room.messages.push({from:'system',text:'任务队伍表决通过，进入任务执行投票。',at:Date.now(),round:room.round})}
   else{engine.failedProposals++;engine.missionTeam=[];engine.phaseIndex=0;engine.phase=gamePhase(room);let result='任务队伍未获通过，重新提名。';if(engine.failedProposals>=5){engine.status='failed';engine.gameOutcome='连续五次任务队伍被否决，邪恶阵营获胜。';result=engine.gameOutcome}room.messages.push({from:'system',text:result,at:Date.now(),round:room.round})}
   room.votes=[];room.voteRound=null;
  }else if(isAvalonMission){
-  let failVotes=Number(tally.fail)||0,requiredFail=room.playerCount>=7&&engine.missionRound===4?2:1,success=failVotes<requiredFail;
+  let failVotes=Number(tally.fail)||0,abstainVotes=room.abstentions.filter(v=>v.round===room.round).length,requiredFail=room.playerCount>=7&&engine.missionRound===4?2:1,success=failVotes+abstainVotes<requiredFail;
   if(success)engine.missionSuccesses++;else engine.missionFailures++;
   engine.missionResults.push({mission:engine.missionRound,team:(engine.missionTeam||[]).slice(),success,successVotes:Number(tally.success)||0,failVotes,at:Date.now()});
   let result='第 '+engine.missionRound+' 次任务'+(success?'成功':'失败')+'。忠臣成功 '+engine.missionSuccesses+' 次，邪恶破坏 '+engine.missionFailures+' 次。';

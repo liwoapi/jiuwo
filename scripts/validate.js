@@ -72,7 +72,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v163')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v164')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -225,7 +225,7 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'?esc(x.originalText||x.text)") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('value="original_translation"')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v163")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v164")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
@@ -304,6 +304,7 @@ checks.push(['private chats can record voice notes through browser microphone pe
 checks.push(['chat voice notes have playback controls and read audio blobs from the chat media store', app.includes("x.type==='audio'") && app.includes("data-chat-audio=") && app.includes("mediaGet('chat_'+chatAudio.dataset.chatAudio)") && app.includes("audio.play().catch")]);
 checks.push(['active chat voice recording stops when the user navigates away from its conversation', app.includes("function stopChatVoiceRecording()") && app.includes("stopChatVoiceRecording();stack.push") && app.includes("stopChatVoiceRecording();stack.pop()") && app.includes("if(chatVoiceRecorder?.state==='recording')stopChatVoiceRecording()")]);
 checks.push(['phone call history supports text search and role/contact filters without changing saved call records', app.includes("let phoneLogFilter='all',phoneLogSearch=''") && app.includes('function phoneLogRows()') && app.includes('id="phoneLogSearch"') && app.includes('data-phone-log-filter="role"') && app.includes('data-phone-log-filter="contact"') && app.includes("query.includes(phoneLogSearch.toLowerCase())") && app.includes("if(e.target.id==='phoneLogSearch')")]);
+checks.push(['phone call details show timestamped transcripts and link back to the matching private chat', app.includes("chatTimeLabel(x)") && app.includes("chatTimeLabel(m)") && app.includes("state.messages.findIndex(m=>m.roleIndex===x.roleIndex&&m.chatType==='private')") && app.includes('data-open="messages-thread-') && app.includes("本次通话没有保存文字内容。")]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

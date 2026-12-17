@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="device" id="device">
-  <div class="statusbar"><span id="statusTime">09:41</span><span id="statusIndicators">● ◖ ▰</span></div>
+  <div class="statusbar" id="statusbar" role="button" aria-label="打开控制中心"><span id="statusTime">09:41</span><span id="statusIndicators">● ◖ ▰</span></div>
   <header class="topbar" id="topbar"><button id="backBtn" aria-label="返回">‹</button><div><b id="pageTitle">酒窝</b><small id="pageSubtitle">JIUWO PHONE</small></div><button id="topMore">···</button></header>
   <main id="stage" aria-live="polite">
     <section id="homeScreen" class="view active">
@@ -20,6 +20,8 @@
     <section id="drawerScreen" class="view"></section>
     <section id="searchScreen" class="view"></section>
   </main>
+  <section class="system-overlay" id="systemPanel" aria-hidden="true"></section>
+  <section class="lock-overlay" id="lockScreen" aria-hidden="true"></section>
   <nav class="systembar"><button id="homeBtn" aria-label="桌面">⌂</button><button id="recentBtn" aria-label="最近应用">▢</button><button id="drawerBtn" aria-label="应用抽屉">⠿</button></nav>
   <div class="toast" id="toast"></div>
   <div class="modal-layer" id="modalLayer"></div>

@@ -100,7 +100,8 @@ function testLocalBackupMediaValidation() {
 
 function testMediaObjectUrlRelease() {
   const at = app.indexOf('function releaseMediaObjectUrls(');
-  const end = app.indexOf('\nasync function setPhotoSlot(', at);
+  const end = app.indexOf('
+async function setPhotoSlot(', at);
   assert.ok(at >= 0 && end > at, 'object URL cleanup helper must exist');
   const source = app.slice(at, end);
   const revoked = [];

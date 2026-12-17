@@ -108,3 +108,23 @@
 - Supabase 项目当前 security/performance/health advisor 返回无 warning 级 issues；这不替代应用层双账户隔离测试。
 - 已有 Edge Function jiuwo 的 HTML 内容是旧的极简展示壳，不应将它作为当前 Render 静态站入口或覆盖当前前端。
 - 视觉仍需按深色低饱和方向统一；本次开始调整深色主题，但仍需真机验收。
+
+
+## 13. 自动化验收记录（2026-12-17）
+- PASS：GitHub Actions Node syntax check。
+- PASS：移动端 Chromium Playwright smoke test。
+- PASS：初始桌面三页、动态新增分页。
+- PASS：多个桌面组件同页显示。
+- PASS：创建角色、创建世界树节点并验证渲染。
+- PASS：计算器交互与结果校验。
+- PASS：四子棋棋盘、UNO 发牌、麻将摸牌、象棋棋盘渲染。
+- PASS：云同步设置入口可见；本次使用 mock Supabase，不代表真实账号/云上传测试。
+- PASS：本地朋友圈发布、日历事件保存。
+- PASS：分屏创建两个 iframe 应用实例、比例调整、交换与退出。
+- PASS：185 个唯一 data-action 均能在 action switch 中找到处理分支（静态检查）。
+- PASS：app.js 语法检查；当前静态资源引用无缺失。
+- PASS：深色主题 CSS 与 PWA theme/background 色值统一；Service Worker 缓存版本已升级，避免旧主题资源残留。
+- PASS：完整备份导出不再携带 API Key；导入保留当前设备的 API Key，跨设备需要重新录入密钥。
+- NOT TESTED：真实 API 供应商请求、双账户 RLS 隔离、真实 Supabase 云上传/恢复、真实设备相机/麦克风权限、关闭网页后的 Web Push。
+- NOT ACCEPTED YET：角色社交自治的长期运行、狼人杀/阿瓦隆/剧本杀完整规则深度、照片组件自由拖拽拼贴定位、分屏中应用状态隔离的真机长时间运行。
+- DEPLOYMENT：当前 Render 正式服务仍指向 main，自动部署开启；重建分支尚未发布到正式网址，避免半成品覆盖正式站。

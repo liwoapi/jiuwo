@@ -469,7 +469,7 @@ function saveDesktopLayout(){
 }
 function bindDesktopOrganizer(){
  document.querySelectorAll('.desktop-icon').forEach((el,i)=>{
-  el.dataset.app=el.getAttribute('onclick')?.match(/nav\\('([^']+)'/)?.[1]||String(i);
+  el.dataset.app=el.getAttribute('onclick')?.match(/nav\('([^']+)'/)?.[1]||String(i);
   el.setAttribute('draggable','false');
   el.addEventListener('contextmenu',e=>e.preventDefault());
  });

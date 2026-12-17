@@ -937,7 +937,7 @@ if(e.target.id==='memorySearch'){memoryFilter=e.target.value.toLowerCase();docum
 if(e.target.id==='messageSearch'){messageFilter=e.target.value;let list=$('messageSessionList');if(list)list.innerHTML=messageSessionList()}
 if(e.target.id==='reminderSearch'){reminderFilter=e.target.value;let list=$('reminderList');if(list)list.innerHTML=reminderList()}
 if(e.target.id==='fileSearch'){fileFilter=e.target.value;let list=$('fileList');if(list)list.innerHTML=fileList()}
-if(e.target.id==='browserSearch'){let q=e.target.value.toLowerCase();document.querySelectorAll('[data-browser-bookmark-row]').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none');document.querySelectorAll('[data-browser-history-row]').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none')}
+if(e.target.id==='browserSearch'){browserFilter=e.target.value;let q=e.target.value.toLowerCase();document.querySelectorAll('[data-browser-bookmark-row]').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none');document.querySelectorAll('[data-browser-history-row]').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none')}
 if(e.target.id==='gallerySearch'){galleryFilter=e.target.value;renderGallery()}
 if(e.target.id==='noteSearch'){let q=e.target.value.toLowerCase();document.querySelectorAll('#noteList .card').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none')}
 if(e.target.id==='contactSearch'){contactFilter=e.target.value;let list=$('contactList');if(list)list.innerHTML=contactList()}

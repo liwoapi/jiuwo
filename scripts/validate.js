@@ -48,8 +48,13 @@ const checks = [
   ['story graph cleans links when chapters or scenes are deleted', app.includes('p.links=p.links.filter(x=>!removed.includes(x.from)&&!removed.includes(x.to))')],
   ['story timeline events are stored and sorted by story date', app.includes('p.timeline=Array.isArray(p.timeline)?p.timeline:[]') && app.includes("act==='addTimeline'") && app.includes("(a.date||'').localeCompare(b.date||'')")],
   ['story tasks support dependencies and prevent premature completion', app.includes('t.dependsOn=Array.isArray(t.dependsOn)?t.dependsOn:[]') && app.includes("act==='editTask'") && app.includes('前置任务尚未完成')],
+  ['story task dependency cycles are rejected', app.includes('依赖关系不能形成循环')],
+  ['story branches support declarative variable conditions', app.includes('p.variables=Array.isArray(p.variables)?p.variables:[]') && app.includes("act==='addVariable'") && app.includes("act==='editVariable'") && app.includes("act==='selectBranch'") && app.includes('storyConditionOperator')],
+  ['story branch conditions are evaluated without dynamic code execution', app.includes("c.operator==='eq'") && app.includes("c.operator==='neq'") && app.includes("c.operator==='gt'") && !app.includes('eval(')],
+  ['story variables and timeline enter mainline context', app.includes('variables:storyProject.variables||[]') && app.includes('timeline:storyProject.timeline||[]')],
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v29')]
+
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v30')]
 ];
 let failed = false;
 for (const [name, ok] of checks) {

@@ -443,7 +443,26 @@ let notesAutosaveTimer=null;
 function bindNotesAutosave(){const el=document.getElementById('notesText');if(!el||el.dataset.autosave)return;el.dataset.autosave='1';el.addEventListener('input',()=>{clearTimeout(notesAutosaveTimer);notesAutosaveTimer=setTimeout(()=>{try{localStorage.setItem('jiuwo_notes',el.value);const status=document.getElementById('notesSaveStatus');if(status)status.textContent='已自动保存'}catch(e){toast('自动保存失败：设备存储空间可能已满。')}},500)})}
 function deleteRole(){let r=current();if(!confirm('删除角色 '+r.name+' 及本机预览中的独立数据？'))return;state.roles=state.roles.filter(x=>x.id!==r.id);state.chats=state.chats.filter(c=>!c.roleIds.includes(r.id));activeRole=state.roles[0]?.id||null;save();nav('characters')}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jiuwo-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function restoreData(e){let f=e.target.files?.[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!d.roles||!d.social)throw Error('备份格式不正确');if(!confirm('恢复备份将替换当前本机预览数据，是否继续？'))return;state=d;activeRole=state.roles[0]?.id||null;save();toast('恢复完成')}catch(err){toast(err.message)} };rd.readAsText(f)}
+function restoreData(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data||!Array.isArray(data.roles)||!Array.isArray(data.chats)||!Array.isArray(data.posts)||!data.social||typeof data.social!=='object')throw Error('备份文件结构不完整，未执行恢复。');
+   if(data.roles.some(r=>!r||typeof r!=='object'||!r.id||!r.name))throw Error('角色数据存在缺失字段，未执行恢复。');
+   if(!confirm('恢复备份将替换当前本机预览数据，是否继续？'))return;
+   const previous=localStorage.getItem(KEY),oldState=state,oldRole=activeRole;
+   state={...defaults(),...data,roles:data.roles,chats:data.chats,posts:data.posts,notifications:Array.isArray(data.notifications)?data.notifications:[],gallery:Array.isArray(data.gallery)?data.gallery:[],social:{...defaults().social,...data.social}};
+   activeRole=state.roles[0]?.id||null;
+   if(!save()){state=oldState;activeRole=oldRole;if(previous===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previous);renderAll();throw Error('设备存储空间不足，恢复已回滚，原数据未更改。')}
+   toast('恢复完成');
+  }catch(err){toast(err.message||'备份恢复失败')}
+  finally{e.target.value=''}
+ };
+ reader.onerror=()=>toast('无法读取备份文件。');
+ reader.readAsText(file);
+}
 function doSearch(q){let el=document.getElementById('searchResults');let s=q.toLowerCase();let a=state.roles.filter(r=>r.name.toLowerCase().includes(s)||r.description.toLowerCase().includes(s)).map(r=>'角色：'+r.name);el.innerHTML=a.map(x=>'<div class="card">'+esc(x)+'</div>').join('')||'<div class="empty">没有匹配结果</div>'}
 function renderChatsAfterRoleChange(){renderChats()}
 function renderRolePickerAll(){}
@@ -617,5 +636,28 @@ function addCart(id){if(!MARKET_PRODUCTS.some(p=>p.id===id))return;marketCart[id
 function toggleCart(force){const panel=document.getElementById('marketCartPanel');if(!panel)return;const show=force===undefined?panel.classList.contains('hide'):!!force;panel.classList.toggle('hide',!show);if(show)panel.scrollIntoView({behavior:'smooth',block:'nearest'});renderCart()}
 function renderCart(){const box=document.getElementById('marketCartItems');if(!box)return;const rows=Object.entries(marketCart).filter(([id,q])=>q>0&&MARKET_PRODUCTS.some(p=>p.id===id));box.innerHTML=rows.map(([id,q])=>{const p=MARKET_PRODUCTS.find(x=>x.id===id);return '<div class="cart-line"><span>'+p.icon+'</span><div class="grow"><b>'+p.name+'</b><small>¥'+p.price.toFixed(2)+' / 件</small></div><div class="cart-qty"><button onclick="changeCart(\''+id+'\',-1)">−</button><b>'+q+'</b><button onclick="changeCart(\''+id+'\',1)">＋</button></div></div>'}).join('')||'<div class="empty">购物车还是空的，先挑选几件喜欢的商品。</div>';const total=document.getElementById('cartTotal');if(total)total.textContent='¥'+cartTotalValue().toFixed(2)}
 function changeCart(id,delta){const n=(marketCart[id]||0)+delta;if(n<=0)delete marketCart[id];else marketCart[id]=n;localStorage.setItem('jiuwo_market_cart',JSON.stringify(marketCart));renderMarket()}
-function checkoutCart(){const entries=Object.entries(marketCart).filter(([id,q])=>q>0&&MARKET_PRODUCTS.some(p=>p.id===id));if(!entries.length)return toast('购物车还是空的');const total=cartTotalValue();if(walletBalance()<total)return toast('余额不足。当前余额 ¥'+walletBalance().toFixed(2)+'，本次需支付 ¥'+total.toFixed(2)+'。请先到钱包进行模拟充值。');const lines=entries.map(([id,q])=>{const p=MARKET_PRODUCTS.find(x=>x.id===id);return {id,name:p.name,price:p.price,quantity:q}});const order={id:'JW'+Date.now().toString().slice(-10),items:lines,total,createdAt:new Date().toISOString(),status:'已完成（模拟）'};const orders=(()=>{try{return JSON.parse(localStorage.getItem('jiuwo_market_orders')||'[]')}catch(e){return []}})();orders.unshift(order);walletSetBalance(Number((walletBalance()-total).toFixed(2)),'商城消费','订单 '+order.id);localStorage.setItem('jiuwo_market_orders',JSON.stringify(orders.slice(0,100)));marketCart={};localStorage.removeItem('jiuwo_market_cart');renderMarket();renderWallet();toggleCart(false);toast('下单成功：'+order.id+'\n已从模拟钱包扣除 ¥'+total.toFixed(2))}
+function checkoutCart(){
+ const entries=Object.entries(marketCart).filter(([id,q])=>Number.isInteger(q)&&q>0&&MARKET_PRODUCTS.some(p=>p.id===id));
+ if(!entries.length)return toast('购物车还是空的');
+ const total=entries.reduce((sum,[id,q])=>sum+MARKET_PRODUCTS.find(p=>p.id===id).price*q,0);
+ if(!Number.isFinite(total)||total<=0)return toast('订单金额无效，未扣款。');
+ if(walletBalance()<total)return toast('余额不足。当前余额 ¥'+walletBalance().toFixed(2)+'，本次需支付 ¥'+total.toFixed(2)+'。请先到钱包进行模拟充值。');
+ const lines=entries.map(([id,q])=>{const p=MARKET_PRODUCTS.find(x=>x.id===id);return {id,name:p.name,price:p.price,quantity:q}});
+ const order={id:'JW'+Date.now().toString().slice(-10),items:lines,total,createdAt:new Date().toISOString(),status:'已完成（模拟）'};
+ const keys=[KEY,'jiuwo_wallet_balance','jiuwo_wallet_ledger','jiuwo_market_orders','jiuwo_market_cart'];
+ const before=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+ try{
+  const orders=(()=>{try{const x=JSON.parse(localStorage.getItem('jiuwo_market_orders')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+  orders.unshift(order);
+  walletSetBalance(Number((walletBalance()-total).toFixed(2)),'商城消费','订单 '+order.id);
+  localStorage.setItem('jiuwo_market_orders',JSON.stringify(orders.slice(0,100)));
+  localStorage.removeItem('jiuwo_market_cart');marketCart={};
+  renderMarket();renderWallet();toggleCart(false);
+  toast('下单成功：'+order.id+'\n已从模拟钱包扣除 ¥'+total.toFixed(2));
+ }catch(err){
+  for(const key of keys){try{const value=before[key];if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(_){}}
+  try{marketCart=JSON.parse(before.jiuwo_market_cart||'{}')}catch(_){marketCart={}}
+  renderMarket();renderWallet();toast('结算失败，已回滚本次订单和扣款。请检查设备存储空间。');
+ }
+}
 </script></body></html>

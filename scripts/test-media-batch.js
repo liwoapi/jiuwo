@@ -204,7 +204,7 @@ function testSnapshotNormalization() {
     messages: [{ items: [null, {}, [], 'bad'] }, null]
   });
   assert.deepEqual(result.installedApps, ['phone']);
-  assert.deepEqual(result.desktopPages, [['phone', ['messages']]]);
+  assert.deepEqual(result.desktopPages, [['phone', ['messages']], [], []]);
   assert.equal(result.wallet.balance, 100);
   assert.deepEqual(result.wallet.records, [{}]);
   assert.deepEqual(result.cart, [{ id: 'p1', qty: 2 }]);

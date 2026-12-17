@@ -769,12 +769,17 @@ function restoreSupersededMemory(role,bucket,index){
  }
  if(!descendants.length&&old.supersededBy){let direct=items.find(x=>x&&x.id===old.supersededBy);if(direct&&!seen.has(direct.id))descendants.push(direct)}
  if(!descendants.length)return false;
+ let ancestors=[],parentId=old.supersedesId,ancestorSeen=new Set([old.id]);
+ while(parentId&&ancestors.length<200&&!ancestorSeen.has(parentId)){
+  ancestorSeen.add(parentId);let parent=items.find(x=>x&&x.id===parentId);
+  if(!parent)break;ancestors.push(parent);parentId=parent.supersedesId;
+ }
  let now=Date.now();captureMemoryHistory(old);
- for(let item of descendants)captureMemoryHistory(item);
+ for(let item of [...ancestors,...descendants])captureMemoryHistory(item);
  old.lifecycleStatus='active';old.supersededBy=null;old.supersededAt=null;old.supersededReason=null;old.version=(Number(old.version)||1)+1;old.updatedAt=now;
- for(let item of descendants){item.lifecycleStatus='superseded';item.supersededBy=old.id;item.supersededAt=now;item.supersededReason='supersession_reverted';item.version=(Number(item.version)||1)+1;item.updatedAt=now}
+ for(let item of [...ancestors,...descendants]){item.lifecycleStatus='superseded';item.supersededBy=old.id;item.supersededAt=now;item.supersededReason='supersession_reverted';item.version=(Number(item.version)||1)+1;item.updatedAt=now}
  role.memorySupersedeHistory=Array.isArray(role.memorySupersedeHistory)?role.memorySupersedeHistory:[];
- role.memorySupersedeHistory.push({oldMemoryId:old.id,newMemoryId:descendants[descendants.length-1].id,bucket,at:now,action:'restore_previous_fact',supersededMemoryIds:descendants.map(x=>x.id)});
+ role.memorySupersedeHistory.push({oldMemoryId:old.id,newMemoryId:descendants[descendants.length-1].id,bucket,at:now,action:'restore_previous_fact',supersededMemoryIds:descendants.map(x=>x.id),supersededAncestorIds:ancestors.map(x=>x.id)});
  role.memorySupersedeHistory=role.memorySupersedeHistory.slice(-200);return true
 }
 function memoryVisibleToCharacter(item,contextType='private'){if(typeof item==='string')return true;if(!item||item.enabled===false||item.sourceDeleted===true||item.lifecycleStatus==='superseded'||!memoryIsCurrent(item))return false;if(item.epistemic_status==='contradicted')return false;let perspective=item.perspective||'character_knows';return perspective==='character_knows'}function memoryBoundaryApplies(item,contextType='private'){if(!item||item.boundaryActive===false)return false;let scope=item.boundaryScope||'all';if(scope==='all')return true;if(scope==='content')return contextType==='content';if(scope==='conversation')return ['private','group','call'].includes(contextType);if(scope==='roleplay')return ['private','mainline','group','call'].includes(contextType);return false}

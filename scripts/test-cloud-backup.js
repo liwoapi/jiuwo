@@ -72,6 +72,30 @@ function createHarness({ failUpsert = false, matchingOldMedia = false } = {}) {
   return { run: api, calls, statuses, stored, oldPath };
 }
 
+function testCloudMediaManifestValidation() {
+  const start = app.indexOf('function validateCloudMediaEntry(');
+  const end = app.indexOf('\nasync function restoreCloudPayload(', start);
+  assert.ok(start >= 0 && end > start, 'cloud media validator must exist');
+  const validator = new Function('Error', app.slice(start, end) + ';return validateCloudMediaEntry')(Error);
+  const ids = new Set();
+  const paths = new Set();
+  const valid = {
+    id: 'photo_gallery_1',
+    path: 'user/backup-media/photo_1_123',
+    size: 3,
+    type: 'image/jpeg'
+  };
+  assert.equal(validator({ ...valid }, 'user', ids, paths).id, valid.id);
+  assert.throws(() => validator({ ...valid, id: 'video_2', path: 'other/backup-media/file' }, 'user', new Set(), new Set()), /无效、越权或重复/);
+  assert.throws(() => validator({ ...valid, path: 'user/backup-media/../private' }, 'user', new Set(), new Set()), /无效、越权或重复/);
+  assert.throws(() => validator({ ...valid, id: 'unknown_2' }, 'user', new Set(), new Set()), /无效、越权或重复/);
+  assert.throws(() => validator({ ...valid, type: 'application/x-executable' }, 'user', new Set(), new Set()), /无效、越权或重复/);
+  assert.throws(() => validator({ ...valid, size: 20 * 1024 * 1024 + 1 }, 'user', new Set(), new Set()), /无效、越权或重复/);
+  assert.throws(() => validator({ ...valid }, 'user', ids, paths), /无效、越权或重复/);
+  const duplicatePath = new Set();
+  assert.throws(() => validator({ ...valid, id: 'photo_gallery_2' }, 'user', new Set(), duplicatePath), /无效、越权或重复/);
+}
+
 async function main() {
   {
     const h = createHarness();
@@ -101,7 +125,8 @@ async function main() {
     assert.equal(commit.value.settings.media[0].path, h.oldPath);
     assert.equal(h.calls.filter(x => x.op === 'remove').length, 0);
   }
-  process.stdout.write('PASS cloud backup runtime tests (commit ordering, failed commit rollback, unchanged media reuse)\\n');
+  testCloudMediaManifestValidation();
+  process.stdout.write('PASS cloud backup and restore manifest tests (commit ordering, failed commit rollback, unchanged media reuse, path and metadata validation)\\n');
 }
 
 main().catch(error => {

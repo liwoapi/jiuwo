@@ -33,6 +33,9 @@ const checks = [
   ['browser has bookmarks and history', app.includes('function browserHome()') && app.includes('function openBrowserTarget(value)')],
   ['local mail drafts can be edited and deleted', app.includes('dataset.editMail') && app.includes('dataset.deleteMail')],
   ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots()')],
+  ['memory candidates record source, confidence and validity metadata', app.includes("sourceType:'wechat_chat'") && app.includes("sourceType:'phone_call'") && app.includes('confidence:0.55') && app.includes('validUntil:null')],
+  ['memory approval preserves provenance and version metadata', app.includes("provenance:{sourceType:candidate.sourceType||'legacy'") && app.includes('confirmedAt:Date.now()') && app.includes('version:1')],
+  ['memory review UI displays source and confidence', app.includes('置信度：') && app.includes('来源未核验')],
   ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v26')]
 ];
 let failed = false;

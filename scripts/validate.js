@@ -222,6 +222,8 @@ checks.push(['snapshot normalization validates social post visibility, image ref
 checks.push(['tic-tac-toe AI takes winning moves, blocks immediate losses, and prefers center and corners', app.includes("best=empty.find(k=>{tttBoard[k]='O'") && app.includes("best=empty.find(k=>{tttBoard[k]='X'") && app.includes("tttBoard[4]===''") && app.includes("[0,2,6,8]")]);
 checks.push(['Gomoku AI prioritizes immediate wins, blocks five-in-a-row threats, and plays near existing stones', app.includes("j=tactical('O');if(j<0)j=tactical('X')") && app.includes("let nearby=empty.filter(k=>") && app.includes("Math.max(0,r-2)")]);
 checks.push(['memory game mismatch timers cannot reset cards in a newly opened round', app.includes('memoryToken=0') && app.includes("if(s==='memory'){memoryToken++") && app.includes('if(token!==memoryToken)return')]);
+checks.push(['characters only publish social posts after explicit user invitation and the generated author is tracked', app.includes("id=\"roleCreatePost\"") && app.includes("async function createRoleSocialPost()") && app.includes("author:'role',authorRoleIndex:ri") && app.includes("p.author==='role'?'role':'user'")]);
+checks.push(['social post photos participate in cloud backup, restore validation and same-account local-only recovery', app.includes("id.startsWith('postimg_')") && app.includes("prefixes=['photo_','video_','music_','file_','record_','chat_','postimg_']") && app.includes('collectLocalOnlyPostMedia') && app.includes('mergeLocalOnlyPostMedia(nextState,localOnly.postImages)') && app.includes('cloudData.posts=(cloudData.posts||[]).map'));
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

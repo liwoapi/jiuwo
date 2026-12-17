@@ -12,6 +12,26 @@ let photoAssets = [];
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+function reflowPage(page) {
+  const occupied = new Set();
+  const fits = (col,row,cols,rows) => {
+    if(col<1||col+cols>5||row<1)return false;
+    for(let y=row;y<row+rows;y++)for(let x=col;x<col+cols;x++)if(occupied.has(y+":"+x))return false;
+    return true;
+  };
+  for(const item of page.items){
+    const cols=Math.max(1,Math.min(4,Number(item.colSpan)||1));
+    const rows=Math.max(1,Math.min(5,Number(item.rowSpan)||1));
+    let col=Math.max(1,Math.min(4-cols+1,Number(item.col)||1));
+    let row=Math.max(1,Number(item.row)||1);
+    if(!fits(col,row,cols,rows)){
+      let found=false;
+      for(let y=1;y<80&&!found;y++)for(let x=1;x<=5-cols;x++)if(fits(x,y,cols,rows)){col=x;row=y;found=true;break;}
+    }
+    item.col=col;item.row=row;item.colSpan=cols;item.rowSpan=rows;
+    for(let y=row;y<row+rows;y++)for(let x=col;x<col+cols;x++)occupied.add(y+":"+x);
+  }
+}
 function ensureDesktop(state) {
   if (!state.desktop || !Array.isArray(state.desktop.pages)) state.desktop = { activePage:0, pages:[] };
   if (!state.desktop.pages.length) state.desktop.pages.push({ id:crypto.randomUUID(), name:"主屏", items:[] });
@@ -111,7 +131,7 @@ export function addPhotoWidget(state,pageIndex,assetId,save) {
   if(!page)throw new Error("桌面分页不存在");
   const count=page.items.filter(x=>x.type==="widget"&&x.widget==="photo").length;
   page.items.push({id:crypto.randomUUID(),type:"widget",widget:"photo",assetId:assetId||null,title:"",col:count%2?3:1,row:Math.max(1,Math.ceil((page.items.length+1)/4)),colSpan:2,rowSpan:2,fit:"cover",frame:"rounded"});
-  save();renderDesktop(state,{openApp:appOpen,action:desktopAction});
+  reflowPage(page);save();renderDesktop(state,{openApp:appOpen,action:desktopAction});
 }
 export function addAppToPage(state,pageIndex,appId,save) {
   const app=getApp(appId);
@@ -121,7 +141,7 @@ export function addAppToPage(state,pageIndex,appId,save) {
   if(page.items.some(x=>x.type==="app"&&x.app===appId))return;
   const index=page.items.length;
   page.items.push({id:crypto.randomUUID(),type:"app",app:appId,col:index%4+1,row:Math.floor(index/4)+1,colSpan:1,rowSpan:1});
-  save();renderDesktop(state,{openApp:appOpen,action:desktopAction});
+  reflowPage(page);save();renderDesktop(state,{openApp:appOpen,action:desktopAction});
 }
 export function removeDesktopItem(state,pageId,itemId,save) {
   const page=state.desktop.pages.find(p=>p.id===pageId);
@@ -140,7 +160,7 @@ export function moveDesktopItem(state,fromPageId,toPageId,itemId,targetId,save) 
     const t=to.items.findIndex(i=>i.id===targetId);
     to.items.splice(t<0?to.items.length:t,0,item);
   } else to.items.push(item);
-  to.items.forEach((it,n)=>{if(it.type==="app"){it.col=n%4+1;it.row=Math.floor(n/4)+1;}});
+  reflowPage(from);if(to!==from)reflowPage(to);
   save();renderDesktop(state,{openApp:appOpen,action:desktopAction});
 }
 export function setWidgetPhoto(state,itemId,assetId,save) {

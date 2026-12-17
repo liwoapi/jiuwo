@@ -284,7 +284,7 @@ checks.push(['users can edit their own sent text messages without editing incomi
 checks.push(['alarms support weekday recurrence, editing, validation and legacy daily defaults', app.includes('data-alarm-day=') && app.includes('data-edit-alarm=') && app.includes('alarmDaysLabel(x.days)') && app.includes('a.days.includes(now.getDay())') && app.includes("days:Array.isArray(a.days)?")]);
 checks.push(['group chats mark role replies read when opened and clear their unread counter', app.includes("item.from==='role'&&!item.readAt") && app.includes("g.unread=0") && app.includes("g.lastReadAt=Date.now()")]);
 checks.push(['group role replies arriving after leaving the room increment that group unread count', app.includes("groupThreadOpen=current().app==='messages'&&current().sub===groupThreadIndex") && app.includes("if(!groupThreadOpen)g.unread=Number(g.unread||0)+1") && app.includes("g.unread?'<span class=\"pill\">'+g.unread+' 条未读</span>'")]);
-checks.push(['group messages display timestamps and allow editing only the user's own messages', app.includes("data-edit-group-item") && app.includes("chatTimeLabel(m)") && app.includes("item.from!=='user'") && app.includes("item.editedAt=Date.now()")]);
+checks.push(['group messages display timestamps and allow editing only the sender's own messages', app.includes("data-edit-group-item") && app.includes("chatTimeLabel(m)") && app.includes("item.from!=='user'") && app.includes("item.editedAt=Date.now()")]);
 checks.push(['message search scans all direct and group chat messages, not only the latest preview', app.includes("m.items||[]).map(x=>[x.text,x.originalText,x.translatedText,x.name]") && app.includes("(g.messages||[]).map(m=>m.text||'').join(' ')")]);
 let failed = false;
 for (const [name, ok] of checks) {

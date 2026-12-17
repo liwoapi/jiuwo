@@ -227,6 +227,7 @@ await page.waitForFunction(() => {
   const state = JSON.parse(raw);
   return state.settings?.api?.key === 'test-secret-key' && !(state.posts || []).some(p => p.text === '恢复前临时动态');
 });
+if (await page.locator('#homePages .photo-widget-grid.collage img').count() !== 2) throw new Error('Photo collage did not survive backup restore');
 
 if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
 console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');

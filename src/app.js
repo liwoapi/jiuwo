@@ -10,7 +10,7 @@ const openApps=new Set(["home"]);
 const fmt=v=>new Date(v||Date.now()).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 function toast(message){const el=$("toast");if(!el)return;el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
 function ensureState(){
- state.ui=state.ui||{activeRoleId:null,activeSessionId:null,activeNoteId:null,currentApp:"home"};
+ state.ui=state.ui||{activeRoleId:null,activeSessionId:null,activeNoteId:null,currentApp:"home"};recentApps=Array.isArray(state.ui.recentApps)?state.ui.recentApps.filter(id=>getApp(id)):[];
  state.desktop=state.desktop||{activePage:0,pages:[]};
  state.settings=state.settings||{};
  state.settings.notifications={enabled:true,...state.settings.notifications};
@@ -21,8 +21,8 @@ function ensureState(){
  state.wallet=state.wallet||{balance:0,ledger:[]};state.market=state.market||{cart:{},orders:[]};state.games=state.games||{saves:{},history:[]};
 }
 async function save(){try{await saveState(state);return true;}catch(e){toast(e.message);return false;}}
-function setView(id){activeView=id;splitApps=null;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));$("topbar").classList.toggle("visible",id!=="home-view");$("topbar-title").textContent=id==="home-view"?"酒窝":id==="drawer-view"?"应用抽屉":getApp(state.ui.currentApp)?.name||"酒窝";$("topbar-subtitle").textContent=id==="home-view"?"JIUWO · YOUR LITTLE WORLD":"JIUWO";$("viewport").scrollTop=0;}
-function pushRecent(id){if(id==="home"||id==="drawer")return;recentApps=recentApps.filter(x=>x!==id);recentApps.unshift(id);recentApps=recentApps.slice(0,10);}
+function setView(id){activeView=id;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));$("topbar").classList.toggle("visible",id!=="home-view");$("topbar-title").textContent=id==="home-view"?"酒窝":id==="drawer-view"?"应用抽屉":getApp(state.ui.currentApp)?.name||"酒窝";$("topbar-subtitle").textContent=id==="home-view"?"JIUWO · YOUR LITTLE WORLD":"JIUWO";$("viewport").scrollTop=0;}
+function pushRecent(id){if(id==="home"||id==="drawer")return;recentApps=recentApps.filter(x=>x!==id);recentApps.unshift(id);recentApps=recentApps.slice(0,12);if(state?.ui)state.ui.recentApps=[...recentApps];}
 async function renderHome(){await renderDesktop(state,{openApp,action:desktopAction});const d=new Date();$("status-time").textContent=d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});$("home-clock").textContent=$("status-time").textContent;$("home-date").textContent=d.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});const wall=state.settings.wallpaper;const layer=$("wallpaper-layer");if(wall){layer.style.backgroundImage='url("'+wall+'")';layer.classList.add("has-wallpaper");}else if(state.settings.wallpaperAssetId){const url=await assetUrl(state.settings.wallpaperAssetId);layer.style.backgroundImage=url?'url("'+url+'")':"";layer.classList.toggle("has-wallpaper",!!url);}else{layer.style.backgroundImage="";layer.classList.remove("has-wallpaper");}}
 async function renderDrawerView(){const cats=["全部",...new Set(APP_REGISTRY.filter(a=>state.installedApps.includes(a.id)).map(a=>a.category))];$("drawer-categories").innerHTML=cats.map(c=>'<button class="'+((state.ui.drawerCategory||"全部")===c?"active":"")+'" data-drawer-category="'+esc(c)+'">'+esc(c)+'</button>').join("");$("drawer-grid").innerHTML=drawer(state,$("app-search").value||"",state.ui.drawerCategory||"全部");}
 async function openApp(id){
@@ -286,6 +286,8 @@ async function bind(){
 }
 async function handleAction(action,event){
  if(action.startsWith("recent-open:")||action.startsWith("split-from:")||action.startsWith("start-split:")||action==="exit-split"){await handleRecentSplit(action);return;}
+ if(action.startsWith("close-recent:")){const id=action.split(":")[1];recentApps=recentApps.filter(x=>x!==id);state.ui.recentApps=[...recentApps];await save();showRecentTasks();return;}
+ if(action==="close-all-recents"){recentApps=[];state.ui.recentApps=[];await save();showRecentTasks();return;}
  if(action==="close-overlay"){closeOverlay();return;}
  if(action==="open-app:api"){closeOverlay();openApp("api");return;}
  if(action.startsWith("open-app:")){closeOverlay();openApp(action.split(":")[1]);return;}
@@ -434,8 +436,8 @@ async function handleFiles(inputId,kind){
  if(kind==="file")await renderAppPage("files");
 }
 function showRecentTasks(){
- const apps=recentApps.map(id=>{const app=getApp(id);return app?'<div class="recent-card"><b>'+esc(app.name)+'</b><div class="row">'+buttonHtml("recent-open:"+id,"返回")+buttonHtml("split-from:"+id,"分屏搭配")+'</div></div>':"";}).join("");
- openOverlay('<h2>最近任务</h2><p class="hint">选择应用返回，或选择“分屏搭配”再选另一个应用。</p>'+ (apps||empty("目前没有最近打开的应用。"))+buttonHtml("close-overlay","关闭"));
+ const apps=recentApps.map(id=>{const app=getApp(id);return app?'<div class="recent-card"><b>'+esc(app.name)+'</b><div class="row">'+buttonHtml("recent-open:"+id,"返回")+buttonHtml("split-from:"+id,"分屏搭配")+buttonHtml("close-recent:"+id,"关闭")+'</div></div>':"";}).join("");
+ openOverlay('<h2>最近任务</h2><p class="hint">应用状态在本机保存。可返回应用、分屏或关闭任务。</p>'+ (apps||empty("目前没有最近打开的应用。"))+'<div class="overlay-actions">'+buttonHtml("close-all-recents","关闭全部")+buttonHtml("close-overlay","完成")+'</div>');
 }
 function openSearch(){
  openOverlay('<h2>全局搜索</h2><input id="global-search" class="field" placeholder="搜索应用、角色、笔记和消息"><div id="global-results"></div>');

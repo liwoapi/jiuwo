@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appCatalog = app.slice(0, app.indexOf('function makeInitialDesktopPages'));
-const visibleApps = [...appCatalog.matchAll(/\\['([^']+)','[^']+','[^']+'\\]/g)].map(x => x[1]);
+const visibleApps = [...appCatalog.matchAll(/\['([^']+)','[^']+','[^']+'\]/g)].map(x => x[1]);
 const appRoutes = new Set([...app.matchAll(/case '([^']+)':/g)].map(x => x[1]));
 const missingRoutes = visibleApps.filter(id => !appRoutes.has(id));
 const checks = [

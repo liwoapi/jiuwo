@@ -305,6 +305,9 @@ if (!(await page.locator('[data-action="story-task-toggle"]').nth(1).isDisabled(
 await page.locator('[data-action="story-task-toggle"]').first().click();
 await page.waitForFunction(() => !document.querySelectorAll('[data-action="story-task-toggle"]')[1].disabled);
 if (await page.locator('[data-action="story-task-toggle"]').nth(1).isDisabled()) throw new Error('Dependent task did not unlock after prerequisite completion');
+await page.locator('[data-action="story-task-toggle"]').first().click();
+await page.waitForFunction(() => document.querySelectorAll('[data-action="story-task-toggle"]')[1]?.disabled);
+if (!(await page.locator('#appContent').innerText()).includes('等待前置任务')) throw new Error('Dependent task did not roll back when prerequisite was reopened');
 await page.locator('[data-action="story-event-add"]').first().click();
 await page.locator('#storyEventTitle').fill('车站相遇');
 await page.locator('#storyEventDesc').fill('主角与引路人第一次见面。');

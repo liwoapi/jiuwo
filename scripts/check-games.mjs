@@ -12,10 +12,11 @@ const stage = source.slice(source.indexOf('function gameStage('), source.indexOf
 for (const game of entries) {
   assert.ok(stage.includes(game.id), 'game stage missing route for ' + game.id);
 }
+const miniRenderer = source.slice(source.indexOf('function miniGameRender'), source.indexOf('function miniGameAction'));
 for (const id of ['rps','coin','dice','math','quiz','word','hangman','mines','reaction','slot','wheel','typing','sudoku']) {
-  assert.ok(source.includes("'" + id + "'") && source.includes('function miniGameRender'), 'mini-game renderer missing ' + id);
+  assert.ok(miniRenderer.includes("id==='" + id + "'"), 'mini-game renderer missing ' + id);
 }
-assert.ok(source.includes("case 'mini-action':miniGameAction(id,el.dataset.value||'');break;'), 'mini-game actions must be routed');
+assert.ok(source.includes("case 'mini-action':miniGameAction(id,el.dataset.value||'');break;"), 'mini-game actions must be routed');
 assert.ok(source.includes("case 'game-exit':currentGame='';"), 'leaving a game must clear active keyboard controls');
 assert.ok(source.includes("case 'g2048-new':state.game.board=Array(16).fill(0);state.game.score=0;"), '2048 reset must not erase unrelated game saves');
 console.log('Game catalog checks passed: ' + entries.length + ' unique games.');

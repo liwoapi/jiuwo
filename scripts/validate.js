@@ -59,7 +59,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v120')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v122')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -142,6 +142,7 @@ const checks = [
   ['phase advancement cycles configured phases and applies survival upkeep', app.includes('function advanceMiniGamePhase(id)') && app.includes('e.phaseIndex>=phases.length') && app.includes('e.resources.食物=Math.max(0')],
   ['room UI exposes phase, resources, action history and phase control', app.includes('function renderGameEnginePanel(room,e)') && app.includes('游戏进度') && app.includes('id="advanceMiniGamePhase"') && app.includes('renderGameEnginePanel(room,engine)')],
   ['voting games enforce their configured voting phase', app.includes("ensureGameEngine(room).phase.key!=='vote'") && app.includes("engine.phase.key!=='vote'")],
+  ['spy, court debate, and identity guessing games expose a dedicated voting phase; AI actions update shared resources', app.includes("'间谍任务':['秘密任务','公开讨论','投票识别间谍'") && app.includes("'法庭辩论':['角色分配','举证与质询','结案陈词','陪审投票'") && app.includes("'谍战潜伏':['秘密简报','潜伏行动','情报交换','投票识别潜伏者'") && app.includes("applyGameAction(room,'role:'+ri,answer)")],
   ['expanded strategy and narrative game formats are selectable with dedicated rulebooks', app.includes("'宫廷权谋':") && app.includes("'星际探索':") && app.includes("'商业谈判':") && app.includes("'密码破译':") && app.includes("'荒岛求生':") && app.includes("'侦探推理':") && app.includes("'资源争夺':") && app.includes("'谍战潜伏':") && app.includes("'宫廷权谋','星际探索','商业谈判','密码破译','荒岛求生','侦探推理','资源争夺','谍战潜伏'")],
   ['competitive multiplayer formats enforce minimum participant counts', app.includes("'商业谈判':2,'资源争夺':2,'谍战潜伏':3")],
   ['new party formats have dedicated rules instead of generic fallback prompts', app.includes("'团队答题':'以团队积分赛形式进行") && app.includes("'间谍任务':'每位玩家获得不同任务目标") && app.includes("'法庭辩论':'分配法官、控方、辩方") && app.includes("'即兴配音':'主持人给出场景") && app.includes("'共同编剧':'全员共同创作")],

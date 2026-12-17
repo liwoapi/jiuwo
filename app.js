@@ -316,7 +316,9 @@ if(e.target.id==='recordStop'&&mediaRecorder?.state==='recording'){mediaRecorder
 if(e.target.dataset.playRecord){(async()=>{let blob=await mediaGet('record_'+e.target.dataset.playRecord);if(blob){let u=URL.createObjectURL(blob),a=new Audio(u);a.play()}else toast('录音文件不存在')})()}
 if(e.target.id==='genericAction')toast('该应用的独立功能空间已建立，具体模块将继续实现');
 });
-document.addEventListener('change',async e=>{\nif(e.target.id==='availableModels'&&e.target.value)$('apiModel').value=e.target.value;\nif(e.target.id==='roleAvailableModels'&&e.target.value)$('roleApiModel').value=e.target.value;
+document.addEventListener('change',async e=>{
+if(e.target.id==='availableModels'&&e.target.value)$('apiModel').value=e.target.value;
+if(e.target.id==='roleAvailableModels'&&e.target.value)$('roleApiModel').value=e.target.value;
 if(e.target.id==='roleImport'){let f=e.target.files[0];if(f){let rd=new FileReader();rd.onload=()=>{try{let b=JSON.parse(rd.result),r=b.format==='JIUWO_ROLE_V1'?b.role:b.role||b;if(!r||!r.name)throw Error('角色文件格式不正确');r=Object.assign({memories:[],world:[],lore:[]},r);state.roles.push(r);save();toast('角色导入成功');render()}catch(err){toast('导入失败：'+err.message)}};rd.readAsText(f)}}
 if(e.target.id==='opmlImport'){let f=e.target.files[0];if(f){let xml=await f.text(),matches=[...xml.matchAll(/<outline\b[^>]*>/gi)];state.podcastFeeds=state.podcastFeeds||[];let added=0;for(let m of matches){let tag=m[0],url=(tag.match(/xmlUrl=["']([^"']+)["']/i)||[])[1],name=(tag.match(/text=["']([^"']+)["']/i)||tag.match(/title=["']([^"']+)["']/i)||[])[1];if(url&&/^https?:\/\//i.test(url)){state.podcastFeeds.push({name:name||url,url,at:Date.now()});added++}}save();render();toast('已导入 '+added+' 个订阅')}}
 if(e.target.id==='importBackup'){let f=e.target.files[0];if(f){let rd=new FileReader();rd.onload=async()=>{try{let b=JSON.parse(rd.result);if(b.format!=='JIUWO_BACKUP_V1'||!b.data)throw Error('备份格式不正确');state=Object.assign(structuredClone(initial),b.data);for(let m of (b.media||[]))await mediaPut(m.id,dataUrlBlob(m.data));save();toast('备份恢复成功，媒体文件已恢复');render()}catch(err){toast('导入失败：'+err.message)}};rd.readAsText(f)}}

@@ -108,12 +108,55 @@ function legacyToV3(old, source) {
   state.migration.sources.push(source);
   const roles = Array.isArray(old.roles) ? old.roles : [];
   state.roles = roles.map(normalizeRole);
-  for (const role of state.roles) {
+  for (let index = 0; index < roles.length; index++) {
+    const sourceRole = roles[index] || {};
+    const role = state.roles[index];
     if (role.messages.length) state.sessions.push({
       id: uid(), type: "direct", title: role.name, characterIds: [role.id],
       messages: role.messages, settings: {}, createdAt: role.messages[0]?.createdAt || new Date().toISOString()
     });
+    // V1 stored knowledge inside each role. Promote it into the V3 scoped stores.
+    const trees = sourceRole.worldTrees || sourceRole.worldTree || sourceRole.world || [];
+    for (const tree of (Array.isArray(trees) ? trees : [trees])) {
+      if (!tree || typeof tree !== "object") continue;
+      state.worlds.push({
+        id: tree.id || uid(), characterId: role.id, name: tree.name || "主世界",
+        enabled: tree.enabled !== false, nodes: Array.isArray(tree.nodes) ? tree.nodes.map(n => ({
+          ...n, id: n.id || uid(), name: n.name || n.title || "未命名节点",
+          description: n.description || n.content || "", status: n.status || "confirmed"
+        })) : [], edges: Array.isArray(tree.edges) ? tree.edges : []
+      });
+    }
+    const books = sourceRole.lorebooks || sourceRole.lorebook || [];
+    for (const book of (Array.isArray(books) ? books : [books])) {
+      if (!book || typeof book !== "object") continue;
+      state.lorebooks.push({
+        ...book, id: book.id || uid(), characterId: role.id,
+        title: book.title || book.name || "导入世界书",
+        entries: Array.isArray(book.entries) ? book.entries : [],
+        enabled: book.enabled !== false, createdAt: book.createdAt || new Date().toISOString()
+      });
+    }
+    const memories = Array.isArray(sourceRole.memories) ? sourceRole.memories : [];
+    for (const memory of memories) {
+      const item = typeof memory === "string" ? { content: memory } : memory || {};
+      if (!item.content && !item.text) continue;
+      state.memories.push({
+        ...item, id: item.id || uid(), characterId: role.id,
+        content: item.content || item.text, type: item.type || "event",
+        status: item.status || "confirmed", source: item.source || "旧版角色记忆",
+        createdAt: item.createdAt || item.at || new Date().toISOString()
+      });
+    }
+    role.socialPermissions = sourceRole.social ? { ...sourceRole.social } : role.socialPermissions || {};
   }
+  // Preserve V2 top-level stores too; role-scoped records remain attached to their owner.
+  if (Array.isArray(old.worlds)) state.worlds.push(...old.worlds.filter(Boolean));
+  if (Array.isArray(old.lorebooks)) state.lorebooks.push(...old.lorebooks.filter(Boolean));
+  if (Array.isArray(old.memories)) state.memories.push(...old.memories.filter(Boolean));
+  state.contacts = Array.isArray(old.contacts) ? old.contacts : [];
+  state.circles = Array.isArray(old.social?.circles) ? old.social.circles : Array.isArray(old.circles) ? old.circles : [];
+  state.stories = Array.isArray(old.stories) ? old.stories : Array.isArray(old.storyProjects) ? old.storyProjects : [];
   state.posts = Array.isArray(old.posts) ? old.posts.map(p => ({
     id: p.id || uid(), author: p.author || (p.ownerType === "user" ? "我" : "角色"),
     authorId: p.authorCharacterId || p.roleId || null, content: p.content || p.text || "",

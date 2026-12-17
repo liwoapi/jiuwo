@@ -59,7 +59,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v132')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v133')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -202,11 +202,13 @@ checks.push(['proactive scheduler respects enabled days, active hours, quiet hou
 checks.push(['proactive messages are generated from each character profile and private conversation history', app.includes("state.roles.forEach((_,i)=>runProactiveContact(i))") && app.includes("role.desc||''") && app.includes("history=(thread?.items||[]).slice(-12)")]);
 checks.push(['proactive message language supports Mandarin, Cantonese, English, Japanese, French and custom language', ['普通话','粤语','英语','日语','法语','自定义语言'].every(x=>app.includes(x))]);
 checks.push(['proactive original and translation are stored separately and all three display modes are supported', app.includes('originalText:original,translatedText:translation') && app.includes("mode==='translation'") && app.includes("mode==='original_translation'") && app.includes("mode==='original'") && app.includes('chatTranslationMode') && app.includes('value="original"') && app.includes('value="translation"') && app.includes('x.translatedText!==x.originalText')]);
-checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v132")]);
+checks.push(['proactive messaging cache version is refreshed', sw.includes("jiuwo-rebuild-v133")]);
 checks.push(['private chat exposes independent language and translation display settings', app.includes("id=\"chatTranslationLanguage\"") && app.includes("id=\"chatTranslationMode\"") && app.includes("id=\"saveChatTranslation\"") && app.includes("m.translationSettings")]);
 checks.push(['proactive translations are independently expandable and collapsible per message', app.includes("data-proactive-translation") && app.includes("展开译文") && app.includes("收起译文") && app.includes("translationExpanded")]);
 checks.push(['proactive reasons include missing-topic continuity and shared character events', app.includes("延续话题") && app.includes("共同事件") && app.includes("角色生活事件")]);
 checks.push(['proactive message language follows per-chat overrides before character defaults', app.includes("chosen=ts.language&&ts.language!=='follow'?ts.language:(p.language||'zh-CN')") && app.includes("displayMode:ts.displayMode||p.displayMode||'original_translation'")]);
+checks.push(['ordinary AI chat obeys per-conversation language and translation settings', app.includes("let ts=m.translationSettings||{}") && app.includes("sys+='\\\\n回复必须使用'+language") && app.includes("translatedAnswer=String(parsed.translation||'').trim()") && app.includes("originalText:translatedAnswer?answer:undefined")]);
+checks.push(['ordinary and proactive AI replies share expandable original and translation rendering', app.includes('hasTranslation=!!x.translatedText') && app.includes('data-chat-translation') && app.includes('translationExpanded')]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

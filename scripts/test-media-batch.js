@@ -205,7 +205,9 @@ function testSnapshotNormalization() {
     messages: [{ items: [null, {}, [], 'bad'] }, null]
   });
   assert.deepEqual(result.installedApps, ['phone']);
-  assert.deepEqual(result.desktopPages, [['phone', ['messages']], [], []]);
+  assert.equal(result.desktopPages.length, 3);
+  assert.deepEqual(result.desktopPages.map(page => page.filter(item => !String(item).startsWith('photo:'))), [['phone', 'messages'], [], []]);
+  assert.deepEqual(result.desktopPages.flat().filter(item => String(item).startsWith('photo:')).sort(), ['photo:desktop_0', 'photo:desktop_1', 'photo:desktop_2', 'photo:desktop_page1_0', 'photo:desktop_page1_1', 'photo:desktop_page1_2', 'photo:desktop_page2_0', 'photo:desktop_page2_1', 'photo:desktop_page2_2'].sort());
   assert.equal(result.wallet.balance, 100);
   assert.deepEqual(result.wallet.records, [{ title: '有效记录', delta: 2.5, at: 123 }]);
   assert.deepEqual(result.orders.map(o => ({ id: o.id, items: o.items, total: o.total, at: o.at, status: o.status })), [{ id: 'order-1', items: [{ id: 'p1', qty: 2 }], total: 12.5, at: 123, status: '已付款' }]);

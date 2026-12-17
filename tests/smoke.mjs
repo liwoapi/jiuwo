@@ -122,6 +122,45 @@ await page.locator('#splitRatio').fill('60');
 await page.locator('[data-action="split-swap"]').click();
 await page.locator('[data-action="close-split"]').click();
 
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="api"]').click();
+await page.locator('#apiBase').fill('https://api.example.invalid/v1');
+await page.locator('#apiKey').fill('test-secret-key');
+await page.locator('#apiModel').fill('test-model');
+await page.locator('[data-action="api-save"]').click();
+await page.locator('[data-action="settings-section"][data-id="data"]').click();
+const downloadPromise = page.waitForEvent('download');
+await page.locator('[data-action="backup-export"]').click();
+const backupDownload = await downloadPromise;
+const stream = await backupDownload.createReadStream();
+const chunks = [];
+for await (const chunk of stream) chunks.push(chunk);
+const backupText = Buffer.concat(chunks).toString('utf8');
+const backup = JSON.parse(backupText);
+if (backup.state.settings.api.key !== '') throw new Error('Portable backup leaked the API key');
+if (!backup.media || !Array.isArray(backup.media.photos) || !Array.isArray(backup.media.music) || !Array.isArray(backup.media.files)) throw new Error('Backup omitted media collections');
+
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="social"]').click();
+await page.locator('#postText').fill('恢复前临时动态');
+await page.locator('[data-action="publish-post"]').click();
+page.once('dialog', dialog => dialog.accept());
+await page.locator('#navHome').click();
+await page.locator('.profile-dot').first().click();
+await page.locator('#appDrawer [data-app="settings"]').click();
+await page.locator('[data-action="settings-section"][data-id="data"]').click();
+await page.locator('#backupFile').setInputFiles({ name: 'jiuwo-test-backup.json', mimeType: 'application/json', buffer: Buffer.from(backupText) });
+await page.waitForFunction(() => {
+  const raw = localStorage.getItem('jiuwo_v2_data');
+  if (!raw) return false;
+  const state = JSON.parse(raw);
+  return state.settings?.api?.key === 'test-secret-key' && !(state.posts || []).some(p => p.text === '恢复前临时动态');
+});
+
 if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
 console.log('JIUWO smoke test passed: desktop pages, multi-widgets, roles, world tree, calculator, games and cloud opt-in UI.');
 await browser.close();

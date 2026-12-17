@@ -7,6 +7,7 @@ import { createGame, applyGameAction, renderGame } from "./apps/games.js";
 const $=id=>document.getElementById(id);
 let state,activeView="home",recentApps=[],toastTimer=null,splitApps=null,calcValue="0",toastQueue=Promise.resolve();
 const openApps=new Set(["home"]);
+const fmt=v=>new Date(v||Date.now()).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 function toast(message){const el=$("toast");if(!el)return;el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
 function ensureState(){
  state.ui=state.ui||{activeRoleId:null,activeSessionId:null,activeNoteId:null,currentApp:"home"};
@@ -247,10 +248,11 @@ async function bind(){
  $("clear-notifications").onclick=()=>{state.notifications=[];save();renderNotifications();};
  $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeOverlay();});
  $("app-search").oninput=renderDrawerView;
- $("add-desktop-page").onclick=()=>{}; // Desktop module owns this action.
- $("desktop-toolbar").addEventListener("click",e=>{
+
+ document.querySelector(".desktop-toolbar").addEventListener("click",e=>{
   const b=e.target.closest("[data-system-action]");if(!b)return;
-  if(b.dataset.systemAction==="widgets")widgetPicker();
+  if(b.dataset.systemAction==="drawer")openDrawer();
+  else if(b.dataset.systemAction==="widgets")widgetPicker();
   else if(b.dataset.systemAction==="edit-desktop")managePages();
   else if(b.dataset.systemAction==="search")openSearch();
  });
@@ -283,6 +285,7 @@ async function bind(){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderNotifications();});
 }
 async function handleAction(action,event){
+ if(action.startsWith("recent-open:")||action.startsWith("split-from:")||action.startsWith("start-split:")||action==="exit-split"){await handleRecentSplit(action);return;}
  if(action==="close-overlay"){closeOverlay();return;}
  if(action==="open-app:api"){closeOverlay();openApp("api");return;}
  if(action.startsWith("open-app:")){closeOverlay();openApp(action.split(":")[1]);return;}
@@ -473,3 +476,23 @@ function bindActions(){
   }
  });
 }
+
+async function boot(){
+ try{
+  state=await loadState();
+  ensureState();
+  state.stories=state.stories||[];
+  await save();
+  await refreshAssetCache();
+  await renderHome();
+  bind();
+  bindInputs();
+  bindFileInputs();
+  bindDesktop(state,save,{managePages,openApp,action:desktopAction});
+  window.addEventListener("resize",()=>renderHome());
+  setInterval(()=>{const d=new Date();$("status-time").textContent=d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});$("home-clock").textContent=$("status-time").textContent;},15000);
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+  if(state.migration.completed&&state.migration.sources?.length)toast("旧版数据迁移已完成，请在诊断中心核对迁移报告。");
+ }catch(e){console.error(e);toast("酒窝初始化失败："+e.message);}
+}
+boot();

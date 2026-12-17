@@ -333,6 +333,7 @@ const GAME_RULES={
 '资源争夺':'各方争夺有限的地图区域与资源点。每轮公开行动意图，结算移动、占领、交易和冲突；记录每方资源、控制区与损失，规则对所有玩家一致。',
 '谍战潜伏':'玩家各自拥有公开身份与秘密目标，围绕情报交换、跟踪、掩护和反侦察行动。秘密信息仅供持有人使用；公开结果必须区分确认情报、传闻与诱饵，不得由模型泄露其他玩家底牌。'
 };
+function pRoleName(playerIndex){return playerIndex===0?'你':state.roles[(roomRoleIndicesForNames||[])[playerIndex-1]]?.name||'角色'}
 function prepareCompanionGame(room){
  const ids=room.roleIndices||[],players=[{roleIndex:null},...ids.map(roleIndex=>({roleIndex}))];
  room.privateInfo={};room.hostPrivateInfo='';room.engine=ensureGameEngine(room);room.engine.secretAssignments={};
@@ -346,8 +347,8 @@ function prepareCompanionGame(room){
   roles[order[0]]='狼人';if(order.length>=5)roles[order[1]]='预言家';if(order.length>=6)roles[order[2]]='女巫';
   players.forEach((p,i)=>{let pid=p.roleIndex===null?'user':'role:'+p.roleIndex;room.engine.secretAssignments[pid]={role:roles[i]};let secret='你的秘密身份：'+roles[i]+'。请遵守身份能力并隐藏身份，不得在公开发言中直接泄露。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
  }else if(room.game==='阿瓦隆'&&players.length>=5){
-  let roles=players.map(()=>'忠臣'),order=shuffle(players.map((_,i)=>i)),evilCount=players.length>=10?4:players.length>=7?3:2,evilRoles=['刺客','莫甘娜','莫德雷德','奥伯伦'];order.slice(0,evilCount).forEach((i,n)=>roles[i]=evilRoles[n]);let good=order.slice(evilCount);if(good[0]!==undefined)roles[good[0]]='梅林';if(good[1]!==undefined)roles[good[1]]='派西维尔';
-  players.forEach((p,i)=>{let pid=p.roleIndex===null?'user':'role:'+p.roleIndex;room.engine.secretAssignments[pid]={role:roles[i]};let secret='你的秘密阵营身份：'+roles[i]+'。忠臣需要完成任务，邪恶阵营需要暗中破坏任务。隐藏身份，不得公开泄露队友或阵营信息。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
+  let roles=players.map(()=>'忠臣'),order=shuffle(players.map((_,i)=>i)),evilCount=players.length>=10?4:players.length>=7?3:2,evilRoles=['刺客','莫甘娜','莫德雷德','奥伯伦'];order.slice(0,evilCount).forEach((i,n)=>roles[i]=evilRoles[n]);let good=order.slice(evilCount);if(good[0]!==undefined)roles[good[0]]='梅林';if(good[1]!==undefined)roles[good[1]]='派西维尔';let merlin=roles.indexOf('梅林'),morgana=roles.indexOf('莫甘娜'),evilKnown=roles.map((r,i)=>({r,i})).filter(x=>['刺客','莫甘娜','莫德雷德'].includes(x.r)).map(x=>x.i),percyCandidates=[merlin,morgana].filter(i=>i>=0);
+  players.forEach((p,i)=>{let pid=p.roleIndex===null?'user':'role:'+p.roleIndex;room.engine.secretAssignments[pid]={role:roles[i]};let extra=roles[i]==='梅林'?'你能辨认邪恶阵营成员，但看不见莫德雷德与奥伯伦。已知邪恶成员：'+evilKnown.filter(n=>n!==i).map(n=>pRoleName(n)).join('、')+'。':roles[i]==='派西维尔'?'你知道以下候选者中一位是梅林、一位是莫甘娜，但无法分辨：'+percyCandidates.map(n=>pRoleName(n)).join('、')+'。':['刺客','莫甘娜','莫德雷德'].includes(roles[i])?'你知道其他邪恶阵营成员（奥伯伦除外）：'+evilKnown.filter(n=>n!==i).map(n=>pRoleName(n)).join('、')+'。':'';let secret='你的秘密阵营身份：'+roles[i]+'。忠臣需要完成任务，邪恶阵营需要暗中破坏任务。'+extra+'隐藏身份，不得公开泄露队友或阵营信息。';if(p.roleIndex===null)room.hostPrivateInfo=secret;else room.privateInfo[p.roleIndex]=secret});
 
  }else if(room.game==='谍战潜伏'&&players.length>=3){
   const infiltrator=Math.floor(Math.random()*players.length),objectives=shuffle([

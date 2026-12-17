@@ -315,7 +315,39 @@ body,.device,main,.screen{background:#fbf9fd;color:#393044}
 .browser-body{background:#fff}
 #jiuwoToastHost .jiuwo-toast{background:#554765;border-color:#75628a;color:#fff}
 @media(max-width:380px){.app-icon{width:49px;height:49px;border-radius:16px}.home-icons{gap:17px 5px}}
- .desktop-reordering,.desktop-reordering *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;cursor:grabbing!important}.desktop-icon.dragging{opacity:.55;transform:scale(.94)}.desktop-icon.drop-target{outline:2px solid var(--accent);outline-offset:4px;border-radius:18px}</style></head><body><div class="device"><div class="status" id="systemStatus" onclick="toggleQuickPanel(true)" title="打开控制中心"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
+ .desktop-reordering,.desktop-reordering *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;cursor:grabbing!important}.desktop-icon.dragging{opacity:.55;transform:scale(.94)}.desktop-icon.drop-target{outline:2px solid var(--accent);outline-offset:4px;border-radius:18px}/* Final visual tokens: muted lilac and mist pink */
+:root{--bg:#17151c;--panel:#24212b;--panel2:#302b38;--line:#494150;--ink:#f3eff5;--muted:#b5aebb;--accent:#d8c8e2;--accent2:#b8a4c7;--danger:#d99cae}
+body,.device{background:#17151c;color:var(--ink)}
+.status,.top,.appbar,.gesture-area{background:#1b1821;color:#eee8f1}
+main,.screen:not(#home){background:#191720}
+.card,.app,.post,.sheet{background:#26222d;border-color:#494050}
+.field{background:#1d1a24;border-color:#4b4252;color:#f3eff5}
+.field:focus{border-color:#c8afd8}
+.btn{background:#302a37;border-color:#51465a;color:#f1eaf4}
+.btn.primary{background:#cbb8d8;border-color:#cbb8d8;color:#241d2a}
+.pill,.tab.active{background:#45384d;border-color:#806a8d;color:#f2e8f5}
+.kicker,.muted,.desc,.sub,.small,.label{color:#b9afbd}
+#home{background:linear-gradient(180deg,#2a2230 0%,#211d28 58%,#191720 100%)}
+.home-page{background-color:#211c29}
+.home-page-one{background:radial-gradient(ellipse at 82% 12%,#66536f 0%,#3d3048 35%,#282230 76%)}
+.home-page-two,.home-page-three{background:linear-gradient(160deg,#302737,#211d28 72%)}
+.home-clock,.home-page-title{color:#f5edf7}
+.home-clock small,.home-topline,.home-page-title small{color:#d1c2d8}
+.desktop-icon{color:#f4edf5}
+.desktop-icon .app-icon{box-shadow:0 6px 18px #09070d66;border-color:#ffffff24}
+.photo-widget,.mini-widget,.desktop-widget{background:#ffffff12;border-color:#ffffff20;color:#f5edf7}
+.phone-dock{background:#302a37e8;border-color:#ffffff20}
+.app-icon.app-chat,.icon-chat{background:linear-gradient(145deg,#bd9ec8,#785b88)}
+.app-icon.app-gallery,.icon-people{background:linear-gradient(145deg,#d5aebf,#986d8a)}
+.app-icon.app-market,.icon-apps{background:linear-gradient(145deg,#d8bd9f,#9a7862)}
+.app-icon.app-social,.icon-social{background:linear-gradient(145deg,#a7b7c9,#647c98)}
+.app-icon.app-browser,.icon-world{background:linear-gradient(145deg,#b9a8cf,#76628f)}
+.app-icon.app-files,.icon-lore{background:linear-gradient(145deg,#a9b8b0,#627e70)}
+.app-icon.app-roles,.icon-memory{background:linear-gradient(145deg,#d5aab3,#986b79)}
+.app-icon.app-games,.icon-story{background:linear-gradient(145deg,#b8a5d0,#76618e)}
+.desktop-icon.dragging{opacity:.5}
+.desktop-icon.drop-target{outline:2px solid #e3c9ed;outline-offset:4px}
+</style></head><body><div class="device"><div class="status" id="systemStatus" onclick="toggleQuickPanel(true)" title="打开控制中心"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
 <section class="screen active" id="home"><div class="phone-home"><div class="home-pages" id="homePages">
 <div class="home-page home-page-one"><div class="home-topline"><span id="homeDate">星期四 · 12月17日</span><button class="weather-chip" onclick="openPhoneOverlay('notificationPanel')">☼　通知</button></div><div class="home-clock"><span id="bigClock">14:47</span><small>把喜欢的生活，放在桌面上。</small></div><div class="widget-row"><button class="photo-widget photo-widget-large" onclick="nav('gallery')"><span class="widget-caption">照片回忆</span><div id="homePhotoPreview"><div class="photo-empty">＋ 添加照片</div></div></button><button class="mini-widget" onclick="nav('notes')"><b>12月</b><strong>17</strong><small>星期四</small><span>日历</span></button></div><div class="home-icons desktop-page-icons" id="desktopPageOne">
 <button class="desktop-icon" onclick="nav('chat')"><i class="app-icon app-chat">♡</i><span>消息</span></button><button class="desktop-icon" onclick="nav('gallery')"><i class="app-icon app-gallery">▧</i><span>相册</span></button><button class="desktop-icon" onclick="nav('market')"><i class="app-icon app-market">购</i><span>购物</span></button><button class="desktop-icon" onclick="nav('social')"><i class="app-icon app-social">◎</i><span>朋友圈</span></button><button class="desktop-icon" onclick="nav('browser')"><i class="app-icon app-browser">◉</i><span>浏览器</span></button><button class="desktop-icon" onclick="nav('files')"><i class="app-icon app-files">▰</i><span>文件</span></button><button class="desktop-icon" onclick="nav('characters')"><i class="app-icon app-roles">♙</i><span>角色</span></button><button class="desktop-icon" onclick="nav('games')"><i class="app-icon app-games">♟</i><span>游戏</span></button></div><div class="home-dots"><b class="active"></b><b></b><b></b></div></div>

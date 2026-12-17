@@ -100,7 +100,7 @@ function testLocalBackupMediaValidation() {
 
 function testMediaUpdatedAtMonotonicity() {
   const start = app.indexOf('function nextMediaUpdatedAt(');
-  const end = app.indexOf('\\nasync function mediaPut(', start);
+  const end = app.indexOf('\nasync function mediaPut(', start);
   assert.ok(start >= 0 && end > start, 'media update timestamp helper must exist');
   const next = new Function(app.slice(start, end) + ';return nextMediaUpdatedAt')();
   assert.equal(next(1000, 999), 1000);
@@ -111,8 +111,7 @@ function testMediaUpdatedAtMonotonicity() {
 
 function testMediaObjectUrlRelease() {
   const at = app.indexOf('function releaseMediaObjectUrls(');
-  const end = app.indexOf('
-async function setPhotoSlot(', at);
+  const end = app.indexOf('\nasync function setPhotoSlot(', at);
   assert.ok(at >= 0 && end > at, 'object URL cleanup helper must exist');
   const source = app.slice(at, end);
   const revoked = [];

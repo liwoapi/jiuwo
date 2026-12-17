@@ -283,7 +283,7 @@ if (await page.locator('#storyCanvas svg > path').count() !== 1) throw new Error
 await page.locator('.story-node').nth(1).locator('[data-action="story-link-add"]').click();
 await page.locator('#storyLinkLabel').fill('回到起点');
 await page.locator('[data-action="story-link-save"]').click();
-await page.waitForFunction(() => document.querySelectorAll('#storyCanvas svg path').length === 2);
+await page.waitForFunction(() => document.querySelectorAll('#storyCanvas svg > path').length === 2);
 await page.locator('[data-action="story-run"]').click();
 await page.locator('[data-action="story-choice"]').click();
 await page.waitForFunction(() => document.querySelector('.story-runtime')?.innerText.includes('trust=3'));

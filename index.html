@@ -65,10 +65,38 @@ main::-webkit-scrollbar{display:none}
 .modal{position:absolute;inset:0;background:#0009;z-index:10;display:none;align-items:flex-end}.modal.open{display:flex}.sheet{width:100%;max-height:86%;overflow:auto;background:#202a24;border:1px solid #46564a;border-radius:24px 24px 0 0;padding:19px 18px 30px}
 .post{background:#1c2521;border:1px solid #344139;border-radius:17px;padding:13px;margin:10px 0}.post p{font-size:12px;line-height:1.6}.postfoot{display:flex;gap:7px}.postfoot button{background:#2b3830;border:0;color:#c7d5c5;border-radius:20px;padding:7px 10px;font-size:10px}
 .small{font-size:9px;color:#9eaaa1}.hide{display:none!important}
-</style></head><body><div class="device"><div class="status"><span id="clock">9:41</span><span>◈ 5G　▰ 88%</span></div><header class="top"><button class="iconbtn" id="headerBack" onclick="nav('home')">‹</button><div class="brand" id="appHeader">JIUWO <small>酒 窝 · YOUR LITTLE WORLD</small></div><button class="iconbtn" id="headerAction" onclick="openSheet('searchSheet')">⌕</button></header><main id="main">
+:root{--bg:#111a16;--panel:#1b2822;--panel2:#25342c;--line:#34443a;--ink:#eef1e9;--muted:#a5b1a7;--accent:#c3d2c2}
+html,body{height:100%;overscroll-behavior:none}body{background:#111a16}
+.device{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;background:#111a16}
+.status{height:28px;padding:5px 22px 0;background:#111a16;color:#e4e9e2;font-size:12px}
+.appbar{height:48px;flex:none;display:none;align-items:center;gap:12px;padding:0 16px;background:#111a16;border-bottom:1px solid #ffffff0b}
+.appbar.visible{display:flex}.appbar #appHeader{flex:1;text-align:center;font-size:14px;font-weight:650}
+.back,.app-search{width:36px;height:36px;border:1px solid #34443a;border-radius:13px;background:#1c2922;color:#edf2eb;font-size:22px}
+main{padding:0 0 22px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.screen{min-height:100%;padding:0 18px 28px}
+#home{padding:0 0 24px;display:none;flex-direction:column;background:linear-gradient(180deg,#13251c,#111a16)}
+#home.active{display:flex}
+.wallpaper{height:34vh;min-height:225px;max-height:310px;border:0;border-radius:0;padding:36px 24px 24px;background:radial-gradient(ellipse at 85% 5%,#52765e,#254b37 35%,#173325 72%,#13251c);position:relative}
+.wallpaper:after{content:"";position:absolute;right:-95px;top:-65px;width:350px;height:350px;border:1px solid #ffffff19;border-radius:50%;box-shadow:0 0 0 28px #ffffff05,0 0 0 58px #ffffff04;pointer-events:none}
+.wallpaper-meta{font-size:10px;letter-spacing:2px;color:#d2dfd2}
+.welcome-time{font-size:clamp(64px,16vw,92px);font-weight:300;letter-spacing:-4px;line-height:1.05;margin-top:20px}
+.welcome-line{font-size:17px;letter-spacing:3px;margin-top:14px}.wallpaper-caption{font-size:9px;letter-spacing:3px;color:#b8c9b9;margin-top:28px}
+.desktop-icons{margin:0;padding:24px 18px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;background:#15231c}
+.desktop-app{border:0;background:transparent;color:#edf1e9;display:flex;align-items:center;flex-direction:column;gap:8px;font-size:12px}
+.app-icon{width:62px;height:62px;border:1px solid #ffffff20;border-radius:20px;display:grid;place-items:center;font-size:29px;color:#e6eee4;box-shadow:inset 0 1px #ffffff18,0 7px 16px #0002}
+.icon-chat{background:linear-gradient(145deg,#497d68,#244c3c)}.icon-people{background:linear-gradient(145deg,#748e7b,#405d4a)}.icon-social{background:linear-gradient(145deg,#527c7a,#2b5351)}.icon-world{background:linear-gradient(145deg,#807b5d,#4c4935)}.icon-lore{background:linear-gradient(145deg,#5e7888,#354c5b)}.icon-memory{background:linear-gradient(145deg,#8c7565,#59493e)}.icon-story{background:linear-gradient(145deg,#80617e,#4d3c53)}.icon-apps{background:linear-gradient(145deg,#62816d,#344f3c)}
+.desktop-widget{margin:14px 18px 18px;padding:17px 18px;background:#1b2a22;border:1px solid #3b4c40;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:94px}
+.desktop-widget div{display:flex;flex-direction:column;gap:8px}.widget-eyebrow{font-size:9px;letter-spacing:2px;color:#aab9ac}.desktop-widget b{font-size:15px;font-weight:550}.desktop-widget small{font-size:10px;color:#a5b1a7}
+.desktop-widget button{border:0;background:none;color:#d4e0d3;white-space:nowrap;font-size:11px}
+.desktop-dock{margin:0 18px;padding:12px 10px;background:#27352e;border:1px solid #425147;border-radius:25px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.desktop-dock button{border:0;background:transparent;color:#dce5dc;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:10px}
+.dock-icon{width:48px;height:48px;border-radius:16px;background:#34443b;display:grid;place-items:center;font-size:23px}
+.gesture-area{height:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#111a16}.gesture-area span{width:108px;height:4px;border-radius:10px;background:#d6ded5;opacity:.75}
+.modal{z-index:20}button,.desktop-app,.app,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(28px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(20px + env(safe-area-inset-bottom))}}</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
 <section class="screen active" id="home">
   <div class="wallpaper">
-    <div class="wallpaper-meta"><span>JIUWO OS</span><span id="homeDate"></span></div>
+    <div class="wallpaper-meta"><span>THURSDAY</span><span id="homeDate"></span></div>
     <div class="welcome-time" id="bigClock">09:41</div>
     <div class="welcome-line">把日常，留给自己。</div>
     <div class="wallpaper-caption">YOUR WORLD. YOUR RULES.</div>
@@ -106,7 +134,7 @@ main::-webkit-scrollbar{display:none}
 <section class="screen" id="api"><div class="kicker">MODEL PROVIDERS</div><h1 class="h1">API 中心</h1><div class="notice">API 密钥不能放进公开网页源码。正式接入需要服务端安全代理和加密存储；当前页面不会收集或保存真实密钥。</div><div class="card"><b>供应商配置</b><label class="label">服务商</label><select class="field" id="provider"><option>OpenAI-compatible</option><option>OpenAI</option><option>DeepSeek</option><option>Gemini</option><option>Anthropic</option><option>OpenRouter</option><option>自定义端点</option></select><label class="label">Base URL（仅作配置草稿）</label><input class="field" placeholder="https://api.example.com/v1"><label class="label">模型名称</label><input class="field" placeholder="model-name"><button class="btn" onclick="toast('当前仅保存配置草稿，尚未连接真实 API。')">保存本机草稿</button></div><div class="card"><b>模型路由</b><p class="desc">私人聊天、主线生成、记忆整理、摘要、世界树抽取、翻译、语音和图片任务应可分别指定模型。</p></div></section>
 <section class="screen" id="apps"><div class="kicker">APPLICATIONS</div><h1 class="h1">应用抽屉</h1><div class="grid" id="appGrid"></div></section>
 <section class="screen" id="settings"><div class="kicker">SYSTEM SETTINGS</div><h1 class="h1">系统设置</h1><div class="card"><b>数据与备份</b><p class="desc">导出本机数据 JSON，或从备份恢复。</p><div class="btnrow"><button class="btn" onclick="exportData()">导出数据</button><button class="btn" onclick="document.getElementById('backupFile').click()">导入备份</button><input id="backupFile" class="hide" type="file" accept=".json" onchange="restoreData(event)"></div></div><div class="card"><b>外观</b><div class="switchrow">深色系统界面 <input class="switch" type="checkbox" checked disabled></div><div class="switchrow">减少动画 <input class="switch" type="checkbox" onchange="document.body.classList.toggle('reduce',this.checked)"></div></div><div class="card"><b>系统状态</b><p class="desc">当前为本机预览版。云同步、真实 API、推送、语音通话和多人实时联机尚未接通。</p></div></section>
-</main><nav class="dock"><button class="active" data-nav="home" onclick="nav('home')"><b>⌂</b>桌面</button><button data-nav="characters" onclick="nav('characters')"><b>♙</b>角色</button><button data-nav="chat" onclick="nav('chat')"><b>♡</b>聊天</button><button data-nav="social" onclick="nav('social')"><b>◎</b>社交</button><button data-nav="settings" onclick="nav('settings')"><b>⚙</b>设置</button></nav>
+</main><div class="gesture-area"><span></span></div>
 <div class="modal" id="newRoleSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('newRoleSheet')">×</button><h2>创建角色</h2><label class="label">角色名称</label><input id="newRoleName" class="field" placeholder="输入角色名称"><label class="label">人设简介</label><textarea id="newRoleDesc" class="field" rows="4" placeholder="身份、性格、背景、说话方式…"></textarea><button class="btn primary" onclick="createRole()">创建独立角色空间</button></div></div>
 <div class="modal" id="importSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('importSheet')">×</button><h2>导入角色卡</h2><p class="sub">支持 JSON 角色卡；PNG 会尝试读取常见 Tavern metadata。其他格式会提示兼容情况，不会静默丢弃原文件。</p><button class="btn primary" onclick="document.getElementById('roleFile').click();closeSheet('importSheet')">选择文件</button><div class="notice">CharX/ZIP、复杂脚本和部分专有字段需要后续解析器适配。未知字段应保留在原始数据中。</div></div></div>
 <div class="modal" id="nodeSheet"><div class="sheet"><button class="iconbtn close" onclick="closeSheet('nodeSheet')">×</button><h2>添加世界树节点</h2><label class="label">节点类型</label><select class="field" id="nodeType"><option value="person">人物</option><option value="place">地点</option><option value="organization">组织</option><option value="event">事件</option><option value="item">物品</option><option value="secret">秘密</option><option value="rule">规则</option></select><input class="field" id="nodeName" placeholder="名称"><textarea class="field" id="nodeDesc" rows="3" placeholder="描述与事实…"></textarea><label class="label">事实状态</label><select class="field" id="nodeCanon"><option value="confirmed">用户确认</option><option value="proposed">待确认</option><option value="inferred">模型推断</option></select><button class="btn primary" onclick="addNode()">保存到当前角色世界树</button></div></div>
@@ -123,7 +151,19 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||defaults()}cat
 function defaults(){return {roles:[],groups:[],posts:[],social:{mode:'isolated',paused:true,likes:false,comments:false,auto:'manual',circles:[]},chats:[],settings:{}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function toast(s){alert(s)}
-function nav(id){const names={home:'JIUWO',characters:'角色中心',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆中心',chat:'消息',social:'社交空间',socialSettings:'社交权限',story:'剧情工坊',api:'API 中心',apps:'应用抽屉',settings:'系统设置'};document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.getElementById('main').scrollTop=0;document.getElementById('appHeader').innerHTML=id==='home'?'JIUWO <small>酒 窝 · YOUR LITTLE WORLD</small>':esc(names[id]||'JIUWO');document.getElementById('headerBack').style.visibility=id==='home'?'hidden':'visible';document.getElementById('headerAction').style.visibility=id==='home'?'visible':'hidden';if(id==='roleDetail')renderRoleDetail();renderAll();}
+let screenHistory=[];
+function goBack(){if(screenHistory.length)nav(screenHistory.pop(),true);else nav('home')}
+function nav(id,fromHistory=false){
+ const names={home:'',characters:'角色',roleDetail:'角色资料',world:'世界树',lore:'世界书',memory:'记忆',chat:'消息',social:'社交',socialSettings:'社交权限',story:'剧情工坊',api:'API 中心',apps:'应用抽屉',settings:'设置'};
+ const currentId=document.querySelector('.screen.active')?.id||'home';
+ if(!fromHistory&&id!==currentId)screenHistory.push(currentId);
+ document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+ document.getElementById('main').scrollTop=0;
+ document.getElementById('appbar').classList.toggle('visible',id!=='home');
+ document.getElementById('appHeader').textContent=names[id]||'';
+ if(id==='roleDetail')renderRoleDetail();
+ renderAll();
+}
 function openSheet(id){document.getElementById(id).classList.add('open')}function closeSheet(id){document.getElementById(id).classList.remove('open')}
 function current(){return state.roles.find(x=>x.id===activeRole)}
 function roleDefaults(name,desc,raw={}){return {id:uid(),name,description:desc,raw,worldTrees:[{id:uid(),name:'主世界',enabled:true,nodes:[],edges:[]}],activeTree:0,lorebooks:[],memories:[],preferences:[],social:{enabled:false,view:false,like:false,comment:false,post:false,approval:'manual',circleIds:[]},createdAt:new Date().toISOString()}}

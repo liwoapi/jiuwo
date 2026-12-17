@@ -65,6 +65,13 @@ await page.locator('#widgetSize').selectOption('wide');
 await page.locator('[data-action="widget-save"]').click();
 if (await page.locator('#homePages .home-page').first().locator('.widget.wide-widget').count() < 1) throw new Error('Desktop widget width preset did not apply');
 await page.locator('[data-action="add-widget"]').first().click();
+await page.locator('[data-action="widget-choice"][data-id="note"]').click();
+await page.locator('#homePages .home-page').first().locator('.widget[data-widget]').last().locator('[data-action="edit-widget"]').click();
+await page.locator('#widgetSize').selectOption('tall');
+await page.locator('[data-action="widget-save"]').click();
+if (await page.locator('#homePages .home-page').first().locator('.widget.tall-widget').count() < 1) throw new Error('Note widget size preset did not apply');
+
+await page.locator('[data-action="add-widget"]').first().click();
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j0a8AAAAASUVORK5CYII=', 'base64');
 let chooser = page.waitForEvent('filechooser');
 await page.locator('[data-action="widget-choice"][data-id="photo"]').click();

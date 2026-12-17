@@ -132,7 +132,51 @@ main{flex:1;min-height:0;overflow:auto;padding:0 0 10px;scrollbar-width:none;bac
 .modal{z-index:20}.sheet{background:#1b1f24;border-color:#424953}
 button,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 @media(min-width:700px){.device{max-width:430px;height:min(920px,100dvh);border-left:1px solid #2a2f36;border-right:1px solid #2a2f36;box-shadow:0 0 70px #0008}}
-@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(30px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(17px + env(safe-area-inset-bottom))}}</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
+@media(display-mode:standalone){.status{padding-top:calc(env(safe-area-inset-top) + 5px);height:calc(30px + env(safe-area-inset-top))}.gesture-area{padding-bottom:env(safe-area-inset-bottom);height:calc(17px + env(safe-area-inset-bottom))}}
+/* JIUWO palette: 浅香芋紫 #d6c8ff → 淡雾粉 #fef0ff */
+:root{color-scheme:light;--bg:#fbf9fd;--panel:#ffffff;--panel2:#f7f3fb;--line:#e8e0ef;--ink:#302b38;--muted:#8d8496;--accent:#d6c8ff;--accent2:#fef0ff}
+body{background:#f7f4fa;color:#302b38}
+.device{background:#fbf9fd}
+.status{background:#fbf9fd;color:#51495c}
+.appbar{background:#fbf9fd;border-bottom:1px solid #eee8f3;color:#383140}
+.appbar #appHeader{color:#383140}
+.back,.app-search{background:#fff;border:1px solid #e8e0ef;color:#51465f}
+main,.screen{background:#fbf9fd;color:#302b38}
+.screen#home{background:#fbf9fd}
+.home-hero{background:linear-gradient(112deg,#d6c8ff 0%,#e9dcff 48%,#fef0ff 100%);border:1px solid #e9def4;color:#463b55}
+.home-hero:after{border-color:#ffffff70;box-shadow:0 0 0 22px #ffffff26,0 0 0 46px #ffffff18}
+.hero-eyebrow,.hero-foot{color:#75678d}
+.hero-title{color:#453852}.hero-copy{color:#685d77}
+.shortcut{background:#fff;border-color:#e9e2ef;color:#51465f}
+.shortcut-icon,.home-app-icon{color:#8f78bf}
+.section-title{color:#393142}.section-title button{color:#907da7}
+.home-app{background:#fff;border-color:#e9e2ef;color:#3e3548;box-shadow:0 3px 12px #51405b08}
+.home-app-text small{color:#92899b}
+.home-recent .card,.card{background:#fff;border-color:#e9e2ef;color:#3d3547}
+.sys-nav{background:#fff;border-top:1px solid #ece5f1}
+.sys-nav button{color:#a49aaf}.sys-nav button.active{color:#866db2}
+.gesture-area{background:#fff}.gesture-area span{background:#7d7487}
+.avatar{background:linear-gradient(135deg,#d6c8ff,#fef0ff);color:#66547e}
+.avatar.alt,.avatar.blue{background:#f1eafb;color:#76618f}
+.pill{border-color:#e4d9f0;color:#79688e}
+.notice{background:#f7f2fb;color:#756a81;border:1px solid #e9e0f1}
+.empty{border-color:#e6ddeb;color:#968b9f}
+.field{background:#fff;border-color:#e5dbea;color:#383140}
+.field:focus{border-color:#c2aceb;box-shadow:0 0 0 3px #d6c8ff38}
+.btn{background:#f4effa;border-color:#e4d9ef;color:#5b4b70}
+.btn.primary{background:linear-gradient(105deg,#d6c8ff,#fef0ff);border-color:#d8c9f1;color:#4b3d5c}
+.tab{background:#fff;border-color:#e8e0ef;color:#877a92}
+.tab.active{background:linear-gradient(105deg,#d6c8ff,#fef0ff);border-color:#d8c9f1;color:#4d3e60}
+.switch:checked{background:#b9a5e8}
+.node{border-left-color:#c4b1e8}.node:before{background:#b69cde}
+.post{background:#fff;border-color:#e9e2ef}
+.postfoot button{background:#f5f0fa;color:#796a8d}
+.app{background:#fff;border-color:#e9e2ef;color:#453b50}
+.app i{color:#947ab9}
+.sheet{background:#fff;border-color:#e6ddeb}
+.modal{color:#302b38}
+@media(display-mode:standalone){.status{background:#fbf9fd}.gesture-area{background:#fff}}
+</style></head><body><div class="device"><div class="status" id="systemStatus"><span id="clock">09:41</span><span>◇ 5G　▰ 88%</span></div><div class="appbar" id="appbar"><button class="back" onclick="goBack()">‹</button><span id="appHeader">应用</span><button class="app-search" onclick="openSheet('searchSheet')">⌕</button></div><main id="main">
 <section class="screen active" id="home">
   <div class="home-hero">
     <div class="hero-eyebrow">YOUR PERSONAL SPACE</div>

@@ -174,7 +174,7 @@ function widgetPicker(){
 function saveRoleFromDialog(){
  const name=$("role-name").value.trim();if(!name){toast("请填写角色名称");return;}
  const description=$("role-description").value.trim();const r={id:uid(),name,description,preferences:[],versions:[],worldTreeIds:[],lorebookIds:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
- state.roles.push(r);state.ui.activeRoleId=r.id;save();closeOverlay();openApp("characters");
+ state.roles.push(r);state.ui.activeRoleId=r.id;state.ui.characterDetailId=r.id;save();closeOverlay();openApp("characters");
 }
 function saveRoleEdit(){
  const id=$("edit-role-id").value,r=state.roles.find(x=>x.id===id);if(!r)return;
@@ -305,7 +305,7 @@ async function handleAction(action,event){
  if(action.startsWith("edit-role:")){editRole(action.split(":")[1]);return;}
  if(action==="save-role-edit"){saveRoleEdit();return;}
  if(action.startsWith("delete-role:")){const id=action.split(":")[1];state.roles=state.roles.filter(r=>r.id!==id);state.sessions=state.sessions.filter(s=>!(s.characterIds||[]).includes(id));if(state.ui.activeRoleId===id)state.ui.activeRoleId=null;save();closeOverlay();openApp("characters");return;}
- if(action==="back-roles"){state.ui.activeRoleId=null;openApp("characters");return;}
+ if(action==="back-roles"){state.ui.characterDetailId=null;state.ui.activeRoleId=null;openApp("characters");return;}
  if(action.startsWith("open-session:")){state.ui.activeSessionId=action.split(":")[1];await save();openApp("messages");return;}
  if(action==="add-world-node"){promptDialog("添加世界节点","名称\n描述\n类型", "save-world-node");return;}
  if(action==="save-world-node"){const role=selectedRole(state),parts=$("prompt-value").value.split("\n");if(!role)return;let world=state.worlds.find(w=>w.characterId===role.id);if(!world){world={id:uid(),characterId:role.id,nodes:[],edges:[]};state.worlds.push(world);}world.nodes.push({id:uid(),name:parts[0]||"未命名节点",description:parts.slice(1,-1).join("\n")||parts[1]||"",type:parts.at(-1)||"人物",status:"confirmed",createdAt:new Date().toISOString()});closeOverlay();save();renderAppPage("worldtree");return;}
@@ -468,7 +468,7 @@ function bindActions(){
  document.addEventListener("click",async e=>{
   const a=e.target.closest("[data-action]");if(!a)return;const action=a.dataset.action;
   if(action.startsWith("recent-open:")||action.startsWith("split-from:")||action.startsWith("start-split:")||action==="exit-split"){await handleRecentSplit(action);return;}
-  if(action.startsWith("open-role:")){state.ui.activeRoleId=action.split(":")[1];save();closeOverlay();openApp("characters");return;}
+  if(action.startsWith("open-role:")){state.ui.activeRoleId=action.split(":")[1];state.ui.characterDetailId=state.ui.activeRoleId;save();closeOverlay();openApp("characters");return;}
   if(action.startsWith("edit-role:")){editRole(action.split(":")[1]);return;}
   if(action.startsWith("delete-role:")||action==="create-role"||action==="save-role"||action==="save-role-edit"||action==="import-character"||action==="new-chat"||action==="confirm-new-chat"||action==="new-group"||action==="confirm-new-group"||action==="open-session:"||action==="chat-back"||action==="send-message"||action==="add-world-node"||action==="save-world-node"||action.startsWith("delete-world-node:")||action==="add-lore-entry"||action==="save-lore-entry"||action==="add-memory"||action==="save-memory"||action==="add-persona"||action==="save-persona"||action.startsWith("delete-persona:")||action==="add-story"||action==="save-story"||action==="publish-post"||action.startsWith("like-post:")||action.startsWith("comment-post:")||action.startsWith("save-comment:")||action.startsWith("delete-post:")||action==="choose-gallery-photo"||action==="choose-music"||action.startsWith("add-widget:")||action.startsWith("place-widget:")||action.startsWith("widget-photo:")||action.startsWith("resize-widget:")||action.startsWith("remove-widget:")||action==="save-icon-settings"||action==="choose-wallpaper"||action==="clear-wallpaper"||action==="add-api-profile"||action.startsWith("edit-api:")||action==="save-api-profile"||action.startsWith("delete-api:")||action==="export-backup"||action==="import-backup"||action.startsWith("install:")||action.startsWith("uninstall:")||action.startsWith("external-open:")||action==="get-weather"||action==="browser-go"||action==="choose-files"||action==="wallet-change"||action==="save-wallet"||action.startsWith("add-cart:")||action==="market-cart"||action==="checkout-market"||action.startsWith("contact-chat:")||action.startsWith("download-file:")||action.startsWith("delete-file:")||action.startsWith("delete-asset:")||action.startsWith("play-audio:")||action.startsWith("start-game:")||action==="restart-game"||action==="back-games"||action==="submit-guess"||action.startsWith("place-app:")||action.startsWith("remove-desktop-item:")||action.startsWith("customize-icon:")||action==="save-icon-custom"||action.startsWith("go-page:")||action.startsWith("rename-page:")||action.startsWith("save-page-name:")||action.startsWith("delete-page:")||action==="close-overlay"||action==="add-page"||action==="clear-notifications"){
    await handleAction(action,e);
@@ -486,7 +486,6 @@ async function boot(){
   await refreshAssetCache();
   await renderHome();
   bind();
-  bindInputs();
   bindFileInputs();
   bindDesktop(state,save,{managePages,openApp,action:desktopAction});
   window.addEventListener("resize",()=>renderHome());

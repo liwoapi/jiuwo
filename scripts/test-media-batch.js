@@ -193,7 +193,8 @@ function testSnapshotNormalization() {
   const result = normalize({
     installedApps: ['phone', null, 'unknown-app', 'phone', 7],
     desktopPages: [[null, 9, 'phone', ['messages'], {}, ['unknown-app']]],
-    wallet: { balance: 'not-a-number', records: [null, {}, 'invalid'] },
+    wallet: { balance: 'not-a-number', records: [null, {}, 'invalid', { title: '有效记录', delta: '2.5', at: '123' }, { title: '无效金额', delta: 'bad' }] },
+    orders: [null, {}, { id: 'bad-items', items: 'bad', total: 10 }, { id: 'order-1', items: [null, { id: 'p1', qty: 2 }, { id: 'p2', qty: 0 }], total: '12.5', at: '123', status: '已付款' }],
     cart: [null, 'invalid', { id: 'p1', qty: 2 }, { id: 3, qty: 1 }, { id: 'p2', qty: 0 }],
     music: [null, 'invalid', { id: 'track-1', name: 'Track' }, { name: 'missing-id' }],
     musicQueue: ['track-1', 'missing-track', null, 'track-1'],
@@ -206,7 +207,8 @@ function testSnapshotNormalization() {
   assert.deepEqual(result.installedApps, ['phone']);
   assert.deepEqual(result.desktopPages, [['phone', ['messages']], [], []]);
   assert.equal(result.wallet.balance, 100);
-  assert.deepEqual(result.wallet.records, [{}]);
+  assert.deepEqual(result.wallet.records, [{ title: '有效记录', delta: 2.5, at: 123 }]);
+  assert.deepEqual(result.orders.map(o => ({ id: o.id, items: o.items, total: o.total, at: o.at, status: o.status })), [{ id: 'order-1', items: [{ id: 'p1', qty: 2 }], total: 12.5, at: 123, status: '已付款' }]);
   assert.deepEqual(result.cart, [{ id: 'p1', qty: 2 }]);
   assert.deepEqual(result.music.map(x => x.id), ['track-1']);
   assert.deepEqual(result.musicQueue, ['track-1']);

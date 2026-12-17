@@ -60,7 +60,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v139')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v140')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -102,7 +102,7 @@ const checks = [
   ['App Store is a real catalog app and is restored in existing installs', app.includes("['appstore','应用商店','▣']") && app.includes("'api','appstore'") && !app.includes("'help','appstore','downloads'")],
   ['Taobao has one canonical desktop app entry without a duplicate legacy alias', app.includes("['shop','淘宝','◇']") && !app.includes("['taobao','淘宝'") && app.includes("case 'shop':")],
   ['App Store lists installable apps and keeps user data when uninstalling', app.includes('function appStoreHome()') && app.includes('data-install-app=') && app.includes('data-uninstall-app=') && app.includes('应用入口，不删除角色、聊天或其他本地数据')],
-  ['installing an app restores one desktop icon and avoids duplicates', app.includes('if(e.target.dataset.installApp)') && app.includes('!state.desktopPages.some(p=>p.includes(id))') && app.includes('page.push(id)')],
+  ['installing an app restores one desktop icon and avoids duplicates', app.includes('if(e.target.dataset.installApp)') && app.includes('function pinDesktopApp(id)') && app.includes('pinDesktopApp(id)') && app.includes('ensureThreeDesktopPages()')],
   ['legacy installs restore the App Store desktop icon once without overriding later user layout choices', app.includes('appStoreIconRestoredV1') && app.includes("if(!s.desktopPages.some(p=>p.includes('appstore')))s.desktopPages[2].push('appstore')")],
   ['wallpaper file selection is compressed and persisted instead of being ignored', app.includes("let file=$('wallpaperInput')?.files?.[0]") && app.includes('compressPhoto(file).then(data=>{state.settings.wallpaper=data') && app.includes('壁纸处理失败：')],
   ['desktop and lock-screen wallpapers render without a translucent white haze', app.includes(`let image='url("'+wallpaper+'")'`) && !app.includes('linear-gradient(#ffffff44,#ffffff44),url') && !app.includes('linear-gradient(#ffffff66,#ffffff66),url')],

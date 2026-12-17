@@ -1,7 +1,12 @@
 const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
+const appCatalog = app.slice(0, app.indexOf('function makeInitialDesktopPages'));
+const visibleApps = [...appCatalog.matchAll(/\\['([^']+)','[^']+','[^']+'\\]/g)].map(x => x[1]);
+const appRoutes = new Set([...app.matchAll(/case '([^']+)':/g)].map(x => x[1]));
+const missingRoutes = visibleApps.filter(id => !appRoutes.has(id));
 const checks = [
+  ['every visible app has its own route', missingRoutes.length === 0],
   ['separate Phone app label', app.includes("['phone','电话','☎']")],
   ['separate WeChat app entry', app.includes("['messages','微信','✉']")],
   ['messages route is not aliased to phone', !app.includes("if(app==='messages')app='phone'")],

@@ -58,7 +58,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v94')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v95')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -117,6 +117,7 @@ const checks = [
   ['companion game catalog offers diverse multi-role party and cooperative games', app.includes("'狼人杀','角色猜身份','盲盒任务'") && app.includes("'合作生存','阵营投票','故事接龙'") && app.includes("'创意拍卖','角色猜身份','盲盒任务'")],
   ['companion rooms count only real participants and randomize role speaking order', app.includes('playerCount:roleIndices.length+1') && app.includes('turnOrder:roleIndices.slice().sort')],
   ['individual game pages also support inviting multiple roles', app.includes('邀请角色（可多选）') && !app.includes('id="gameAI"') && app.includes('data-game-role value=')],
+  ['multi-role pickers show per-character API readiness and accurate selection guidance', app.includes('API已配置') && app.includes('未配置API') && !app.includes('按住选择多位角色')],
   ['companion room prevents overlapping turns without persisting stale locks', app.includes('activeGameRequests=new Set()') && app.includes('if(activeGameRequests.has(id))return toast') && app.includes('activeGameRequests.add(id);save();render()') && app.includes('activeGameRequests.delete(id);save();render()') && app.includes('activeGameRequests.has(room.id)')],
   ['multi-role speaking order rotates its first speaker between rounds', app.includes('if(turnOrder.length>1){let first=turnOrder.shift();turnOrder.push(first);room.turnOrder=turnOrder.slice();save()}')],
   ['companion games provide distinct rules and private role prompts', app.includes('const GAME_RULES=') && app.includes("room.privateInfo[ p.roleIndex]")===false && app.includes("room.privateInfo[p.roleIndex]=secret") && app.includes('玩法规则：'+"'+rules+'")],

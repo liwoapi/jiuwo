@@ -462,24 +462,75 @@ function bindPhoneGestures(){
  root.addEventListener('touchstart',e=>{const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});
  root.addEventListener('touchend',e=>{const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;if(Math.abs(dy)<65||Math.abs(dy)<Math.abs(dx)*1.2)return;if(sy<42&&dy>0)openPhoneOverlay('notificationPanel');else if(sy>window.innerHeight-45&&dy<0)openPhoneOverlay('recentPanel');else if(dy<0&&(document.querySelector('.screen.active')?.id==='home'))nav('apps')},{passive:true});
 }
-function bindDesktopOrganizer(){
- document.querySelectorAll('.home-app,.desktop-icon').forEach((el,i)=>{el.draggable=true;el.dataset.app=el.getAttribute('onclick')?.match(/nav\('([^']+)'/)?.[1]||String(i)});
- const grid=document.querySelectorAll('.home-app-grid');
- grid.forEach(g=>{g.addEventListener('dragstart',e=>{const b=e.target.closest('.home-app');if(!b)return;b.classList.add('dragging');e.dataTransfer.setData('text/plain',b.dataset.app)});g.addEventListener('dragend',e=>{e.target.closest('.home-app')?.classList.remove('dragging');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'))});g.addEventListener('dragover',e=>{e.preventDefault();const b=e.target.closest('.home-app');if(b)b.classList.add('drop-target')});g.addEventListener('drop',e=>{e.preventDefault();const from=document.querySelector('.home-app.dragging'),to=e.target.closest('.home-app');if(!from||!to||from===to)return;const parent=to.parentNode;const next=to.nextSibling;parent.insertBefore(from,to);parent.insertBefore(to,next);from.classList.remove('dragging');to.classList.remove('drop-target');localStorage.setItem('jiuwo_desktop_order',JSON.stringify([...document.querySelectorAll('.home-app')].map(x=>x.dataset.app)))})});
+function saveDesktopLayout(){
+ const layout={};
+ document.querySelectorAll('.home-icons').forEach((g,i)=>{layout[g.id||('page-'+i)]=[...g.querySelectorAll('.desktop-icon')].map(x=>x.dataset.app)});
+ localStorage.setItem('jiuwo_desktop_order_v2',JSON.stringify(layout));
 }
-
-function bindTouchDesktopOrganizer(){
- let timer=null,source=null,dragging=false;
- document.querySelectorAll('.home-app,.desktop-icon').forEach(el=>{
-  el.addEventListener('touchstart',e=>{source=el;dragging=false;const t=e.touches[0];const x=t.clientX,y=t.clientY;timer=setTimeout(()=>{dragging=true;source.classList.add('dragging');navigator.vibrate?.(25)},420);source.dataset.touchX=x;source.dataset.touchY=y},{passive:true});
-  el.addEventListener('touchmove',e=>{if(!source)return;const t=e.touches[0];if(!dragging&&Math.hypot(t.clientX-Number(source.dataset.touchX),t.clientY-Number(source.dataset.touchY))>12){clearTimeout(timer);timer=null}if(dragging){e.preventDefault();const target=document.elementFromPoint(t.clientX,t.clientY)?.closest('.home-app,.desktop-icon');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));if(target&&target!==source)target.classList.add('drop-target')}},{passive:false});
-  el.addEventListener('touchend',e=>{clearTimeout(timer);timer=null;if(dragging&&source){const t=e.changedTouches[0],target=document.elementFromPoint(t.clientX,t.clientY)?.closest('.home-app');if(target&&target!==source){const p=target.parentNode,n=target.nextSibling;p.insertBefore(source,target);p.insertBefore(target,n);localStorage.setItem('jiuwo_desktop_order',JSON.stringify([...document.querySelectorAll('.home-app')].map(x=>x.dataset.app)))} }document.querySelectorAll('.dragging,.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));source=null;dragging=false},{passive:true});
+function bindDesktopOrganizer(){
+ document.querySelectorAll('.desktop-icon').forEach((el,i)=>{
+  el.dataset.app=el.getAttribute('onclick')?.match(/nav\\('([^']+)'/)?.[1]||String(i);
+  el.setAttribute('draggable','false');
+  el.addEventListener('contextmenu',e=>e.preventDefault());
  });
 }
+function bindTouchDesktopOrganizer(){
+ let timer=null,source=null,pointerId=null,startX=0,startY=0,dragging=false;
+ const clear=()=>{clearTimeout(timer);timer=null;document.querySelectorAll('.dragging,.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));source=null;pointerId=null;dragging=false};
+ document.querySelectorAll('.desktop-icon').forEach(el=>{
+  el.style.touchAction='manipulation';
+  el.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   clear();source=el;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;
+   timer=setTimeout(()=>{if(!source)return;dragging=true;source.classList.add('dragging');navigator.vibrate?.(25)},430);
+  });
+  el.addEventListener('pointermove',e=>{
+   if(!source||e.pointerId!==pointerId)return;
+   const dist=Math.hypot(e.clientX-startX,e.clientY-startY);
+   if(!dragging&&dist>10){clearTimeout(timer);timer=null;return}
+   if(!dragging)return;
+   e.preventDefault();
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.desktop-icon');
+   document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));
+   if(target&&target!==source)target.classList.add('drop-target');
+  });
+  el.addEventListener('pointerup',e=>{
+   if(!source||e.pointerId!==pointerId)return;
+   clearTimeout(timer);timer=null;
+   if(dragging){
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.desktop-icon');
+    if(target&&target!==source){
+     const parent=target.parentNode,after=target.nextSibling;
+     parent.insertBefore(source,target);parent.insertBefore(target,after);
+     saveDesktopLayout();
+    }
+    e.preventDefault();
+   }
+   clear();
+  });
+  el.addEventListener('pointercancel',clear);
+  el.addEventListener('lostpointercapture',()=>{if(dragging)clear()});
+ });
+ document.addEventListener('pointerup',e=>{if(source&&e.pointerId===pointerId)clear()});
+ document.addEventListener('pointercancel',clear);
+}
 function restoreDesktopOrder(){
- let order=[];try{order=JSON.parse(localStorage.getItem('jiuwo_desktop_order')||'[]')}catch(e){}
- if(!order.length)return;
- document.querySelectorAll('.home-app-grid,.home-icons').forEach(g=>{const items=[...g.querySelectorAll('.home-app,.desktop-icon')];items.sort((a,b)=>order.indexOf(a.dataset.app)-order.indexOf(b.dataset.app));items.forEach(x=>g.appendChild(x))});
+ let layout={};try{layout=JSON.parse(localStorage.getItem('jiuwo_desktop_order_v2')||'{}')}catch(e){}
+ if(layout&&typeof layout==='object'&&!Array.isArray(layout)){
+  document.querySelectorAll('.home-icons').forEach((g,i)=>{
+   const order=layout[g.id||('page-'+i)];if(!Array.isArray(order))return;
+   const items=[...g.querySelectorAll('.desktop-icon')];
+   items.sort((a,b)=>{const ai=order.indexOf(a.dataset.app),bi=order.indexOf(b.dataset.app);return (ai<0?999:ai)-(bi<0?999:bi)});
+   items.forEach(x=>g.appendChild(x));
+  });
+  return;
+ }
+ let legacy=[];try{legacy=JSON.parse(localStorage.getItem('jiuwo_desktop_order')||'[]')}catch(e){}
+ if(Array.isArray(legacy)&&legacy.length)document.querySelectorAll('.home-icons').forEach(g=>{
+  const items=[...g.querySelectorAll('.desktop-icon')];
+  items.sort((a,b)=>legacy.indexOf(a.dataset.app)-legacy.indexOf(b.dataset.app));
+  items.forEach(x=>g.appendChild(x));
+ });
 }
 function showLockScreen(){const e=document.getElementById("lockScreen");if(!e)return;e.classList.add("open");const d=new Date();document.getElementById("lockClock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});document.getElementById("lockDate").textContent=d.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});toggleQuickPanel(false)}function hideLockScreen(){document.getElementById("lockScreen")?.classList.remove("open")}const GAME_KEY='jiuwo_games_v1';
 let gameState={type:'',board:[],turn:'X',over:false,score:0,tiles:[],memory:[],moves:0,guess:0,attempts:0};try{const savedGame=JSON.parse(localStorage.getItem('jiuwo_game_state')||'null');if(savedGame&&typeof savedGame==='object')gameState={...gameState,...savedGame}}catch(e){}

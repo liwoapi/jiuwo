@@ -21,6 +21,8 @@ const checks = [
   ['video call is honestly marked unavailable', app.includes('视频通话尚未接入')],
   ['call history writes back to chat', app.includes("state.messages[activeCall.threadIndex].items.push")],
   ['failed chat sends remain visible and can be retried', app.includes("data-retry-thread=") && app.includes("sendThreadMessage(i,item.text,item)") && app.includes("outgoing.delivery='failed'")],
+  ['Lorebook entries support scope, keywords, regex, priority and token budget', app.includes('loreScope') && app.includes('loreKeywords') && app.includes('loreRegex') && app.includes('lorePriority') && app.includes('loreBudget') && app.includes('loreRecursive')],
+  ['Lorebook entry metadata is displayed in the list', app.includes('范围：') && app.includes('Token：')],
   ['chat sends without model configuration remain queued locally', app.includes("outgoing.delivery='queued'")],
   ['music platform limitations are explicit', app.includes('未接入官方账号授权')],
   ['reminders support search and status filters', app.includes('function reminderList()') && app.includes('data-reminder-view=')],

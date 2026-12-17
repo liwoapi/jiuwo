@@ -98,6 +98,17 @@ function testLocalBackupMediaValidation() {
   }, /大小与清单不一致/);
 }
 
+function testMediaUpdatedAtMonotonicity() {
+  const start = app.indexOf('function nextMediaUpdatedAt(');
+  const end = app.indexOf('\\nasync function mediaPut(', start);
+  assert.ok(start >= 0 && end > start, 'media update timestamp helper must exist');
+  const next = new Function(app.slice(start, end) + ';return nextMediaUpdatedAt')();
+  assert.equal(next(1000, 999), 1000);
+  assert.equal(next(1000, 1000), 1001);
+  assert.equal(next(900, 1000), 1001);
+  assert.equal(next(1005, 1000), 1005);
+}
+
 function testMediaObjectUrlRelease() {
   const at = app.indexOf('function releaseMediaObjectUrls(');
   const end = app.indexOf('
@@ -166,6 +177,7 @@ async function main() {
   await testPhotoSlotReplacement();
   testLocalBackupMediaValidation();
   testMediaObjectUrlRelease();
+  testMediaUpdatedAtMonotonicity();
   process.stdout.write('PASS media batch, photo slot, backup validation and object URL cleanup tests\n');
 }
 

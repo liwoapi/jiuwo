@@ -96,6 +96,22 @@ function testCloudMediaManifestValidation() {
   assert.throws(() => validator({ ...valid, id: 'photo_gallery_2' }, 'user', new Set(), duplicatePath), /无效、越权或重复/);
 }
 
+function testLocalOnlyPhotoPreservation() {
+  const start = app.indexOf('function mergeLocalOnlyPhotos(');
+  const end = app.indexOf('\nasync function cloudBackupNow(', start);
+  assert.ok(start >= 0 && end > start, 'local-only photo helpers must exist');
+  const helpers = new Function('state', app.slice(start, end) + ';return { mergeLocalOnlyPhotos, setMediaCloudFlag }');
+  const state = { photos: [{ key: 'gallery_1', name: 'large.jpg' }] };
+  const api = helpers(state);
+  api.setMediaCloudFlag('photo_gallery_1', true);
+  assert.equal(state.photos[0].cloudLocalOnly, true, 'oversized or unsupported photo should be marked local-only');
+  const target = { photos: [{ key: 'gallery_1', name: 'cloud-copy.jpg' }] };
+  api.mergeLocalOnlyPhotos(target, [{ key: 'gallery_1', name: 'local.jpg' }, { key: 'gallery_2', name: 'another-local.jpg' }]);
+  assert.equal(target.photos.length, 2, 'existing cloud photo key is not duplicated');
+  assert.equal(target.photos[0].name, 'cloud-copy.jpg', 'cloud copy is retained when keys match');
+  assert.equal(target.photos[1].name, 'another-local.jpg', 'local-only photo is merged');
+}
+
 async function main() {
   {
     const h = createHarness();
@@ -126,7 +142,8 @@ async function main() {
     assert.equal(h.calls.filter(x => x.op === 'remove').length, 0);
   }
   testCloudMediaManifestValidation();
-  process.stdout.write('PASS cloud backup and restore manifest tests (commit ordering, failed commit rollback, unchanged media reuse, path and metadata validation)\\n');
+  testLocalOnlyPhotoPreservation();
+  process.stdout.write('PASS cloud backup and restore tests (atomic commit, manifest validation, local-only photo preservation)\\n');
 }
 
 main().catch(error => {

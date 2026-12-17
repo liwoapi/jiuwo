@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('app.css', 'utf8');
@@ -58,7 +59,7 @@ const checks = [
 
 
 
-  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v114')],
+  ['service worker cache version bumped', sw.includes('jiuwo-rebuild-v115')],
   ['backup and cloud restore share snapshot normalization', app.includes('nextState=normalizeSnapshot(payload.data)') && app.includes('nextState=normalizeSnapshot(b.data)')],
   ['photo slots render with stale-read protection', app.includes('photoRenderToken') && app.includes('token!==photoRenderToken')],
   ['desktop photo order is validated as a complete permutation', app.includes('desktopPhotoOrder') && app.includes('new Set(photoOrder).size!==3')],
@@ -142,6 +143,7 @@ const checks = [
   ['undercover and werewolf games assign per-player secret information', app.includes("room.game==='谁是卧底'") && app.includes("room.game==='狼人杀'") && app.includes('room.hostPrivateInfo')],
   ['Avalon assigns hidden loyal and evil factions and social deduction games enforce minimum players', app.includes("room.game==='阿瓦隆'&&players.length>=5") && app.includes("minimums={'谁是卧底':3,'狼人杀':4,'阿瓦隆':5,") && app.includes("'你的秘密阵营身份：'+roles[i]")],
 ];
+const remapStart=app.indexOf('function remapGameRoomRoleReferences('),remapEnd=app.indexOf('function miniGameRoom(id)',remapStart);let remapWorks=false;try{const sandbox={};vm.runInNewContext(app.slice(remapStart,remapEnd)+';this.remap=remapGameRoomRoleReferences',sandbox);const sample={roleIndices:[0,1,2],turnOrder:[2,0,1],roleIndex:2,privateInfo:{0:'secret-a',1:'secret-b',2:'secret-c'},messages:[{roleIndex:0},{roleIndex:2}],votes:[{voter:'user',target:'role:1'},{voter:'role:0',target:'user'},{voter:'role:2',target:'role:1'}],abstentions:[{roleIndex:0},{roleIndex:2}],playerCount:4,voteResult:{round:2}};sandbox.remap(sample,0);remapWorks=JSON.stringify(sample.roleIndices)==='[0,1]'&&JSON.stringify(sample.turnOrder)==='[1,0]'&&sample.roleIndex===1&&JSON.stringify(sample.privateInfo)==='{"0":"secret-b","1":"secret-c"}'&&sample.messages[0].roleIndex===-1&&sample.messages[1].roleIndex===1&&sample.votes.length===2&&sample.votes[0].target==='role:0'&&sample.votes[1].voter==='role:1'&&sample.abstentions.length===1&&sample.abstentions[0].roleIndex===1&&sample.playerCount===3&&!('voteResult'in sample)}catch{}checks.push(['character deletion dynamically remaps game secrets, turns, ballots, abstentions, and player counts',remapWorks]);
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

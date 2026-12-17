@@ -32,7 +32,7 @@ const checks = [
   ['gallery supports search, favorites and rename', app.includes('galleryFilter') && app.includes('dataset.galleryFavorite') && app.includes('dataset.galleryRename')],
   ['browser has bookmarks and history', app.includes('function browserHome()') && app.includes('function openBrowserTarget(value)')],
   ['local mail drafts can be edited and deleted', app.includes('dataset.editMail') && app.includes('dataset.deleteMail')],
-  ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots()')],
+  ['desktop photo slots are only generated on home page one', app.includes('if(index!==0)return') && app.includes('photoSlots(index)') && app.includes('photoSlots(0)')],
   ['memory candidates record source, confidence and validity metadata', app.includes("sourceType:'wechat_chat'") && app.includes("sourceType:'phone_call'") && app.includes('confidence:0.55') && app.includes('validUntil:null')],
   ['memory approval preserves provenance and version metadata', app.includes("provenance:{sourceType:candidate.sourceType||'legacy'") && app.includes('confirmedAt:Date.now()') && app.includes('version:1')],
   ['memory review UI displays source and confidence', app.includes('置信度：') && app.includes('来源未核验')],

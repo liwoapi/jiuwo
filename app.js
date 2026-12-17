@@ -24,7 +24,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}
 let mediaDBPromise;function mediaDB(){if(!mediaDBPromise)mediaDBPromise=new Promise((resolve,reject)=>{let q=indexedDB.open('jiuwo_media_v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('assets',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});return mediaDBPromise}async function mediaPut(id,blob){let db=await mediaDB();return new Promise((resolve,reject)=>{let tx=db.transaction('assets','readwrite');tx.objectStore('assets').put({id,blob});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}async function mediaGet(id){let db=await mediaDB();return new Promise((resolve,reject)=>{let q=db.transaction('assets').objectStore('assets').get(id);q.onsuccess=()=>resolve(q.result?.blob||null);q.onerror=()=>reject(q.error)})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
-function appMeta(id){return APPS.find(a=>a[0]===id)||[id,id,'◈']}
+function appMeta(id){return APPS.find(a=>a[0]===id)||(id==='profile'?['profile','我的空间','◉']:id==='search'?['search','全局搜索','⌕']:[id,id,'◈'])}
 function current(){return stack[stack.length-1]}
 function open(app,sub){stack.push({app,sub:sub||'main'});render()}
 function back(){if(stack.length>1){stack.pop();render()}else showHome()}

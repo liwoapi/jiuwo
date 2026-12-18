@@ -151,6 +151,13 @@ async function renderApiCenter() {
       <button class="api-text-button" id="delete-api-config" type="button">删除已保存的密钥</button>
       <p class="api-status" id="api-status" role="status">登录后可保存密钥并通过服务端读取模型。</p>
     </section>
+    <section class="api-card api-test-card">
+      <div class="api-auth-heading"><b>模型连通性测试</b><span>TEXT GENERATION</span></div>
+      <label class="api-label" for="api-test-prompt">测试内容</label>
+      <textarea class="api-control" id="api-test-prompt" rows="3" placeholder="给模型发送一条简短测试消息">请用一句话介绍你自己。</textarea>
+      <button class="api-primary api-full-button" id="api-test-run" type="button">发送测试请求</button>
+      <pre class="api-test-output" id="api-test-output" aria-live="polite">测试结果会显示在这里。</pre>
+    </section>
     <div class="api-security-note">
       <b>密钥保护方式</b>
       <p>API Key 只在保存时通过 HTTPS 发送到受登录保护的 Edge Function，并写入 Supabase Vault 加密保险库。浏览器不保存 API Key；数据库表启用 RLS 且没有客户端直读策略。模型列表请求由服务端代发，密钥不会返回浏览器。</p>
@@ -182,6 +189,7 @@ async function renderApiCenter() {
     const { completeApiLoginFromUrl, getApiSession, clearApiSession, sendApiLoginLink,
       listSecureApiProfiles, saveSecureApiProfile, deleteSecureApiProfile, discoverSecureApiModels } =
       await import('./api-vault.js');
+    const { generateText } = await import('./model-runtime.js');
     try {
       if (await completeApiLoginFromUrl()) authStatus.textContent = '邮箱验证成功，已安全登录。';
     } catch (error) {
@@ -298,6 +306,37 @@ async function renderApiCenter() {
       } finally {
         discoverButton.disabled = false;
         discoverButton.textContent = '安全读取模型列表';
+      }
+    });
+    $('#api-test-run').addEventListener('click', async () => {
+      if (!signedIn) return setStatus('请先登录酒窝账号。', 'error');
+      const prompt = $('#api-test-prompt').value.trim();
+      const model = modelInput.value.trim();
+      const output = $('#api-test-output');
+      if (!model || !prompt) {
+        output.textContent = '请先填写默认模型和测试内容。';
+        return;
+      }
+      const runButton = $('#api-test-run');
+      runButton.disabled = true;
+      runButton.textContent = '正在请求模型…';
+      output.textContent = '正在通过安全代理发送请求…';
+      try {
+        const result = await generateText({
+          provider: providerInput.value,
+          model,
+          messages: [{ role: 'user', content: prompt }],
+          maxTokens: 512,
+          temperature: 0.7
+        });
+        output.textContent = result.text;
+        setStatus('模型请求成功。密钥仍保存在服务端 Vault。', 'success');
+      } catch (error) {
+        output.textContent = error.message || '模型请求失败。';
+        setStatus('模型请求失败，请检查服务商、模型名称和密钥。', 'error');
+      } finally {
+        runButton.disabled = false;
+        runButton.textContent = '发送测试请求';
       }
     });
     deleteButton.addEventListener('click', async () => {

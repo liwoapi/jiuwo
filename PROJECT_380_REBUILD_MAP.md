@@ -16,7 +16,7 @@
 | R013 | 部分实现 | 图片存入本机 IndexedDB，刷新后恢复；跨设备与云端同步待做。 |
 | R014 | 已有基础实现，待真机验收 | 不在独立应用页重复添加照片区块。 |
 | R155 | 部分实现 | API 中心支持 OpenAI-compatible、OpenRouter、Anthropic、Gemini、自定义兼容端点配置；Provider/Endpoint/Model 完整分层待做；已新增 OpenAI-compatible/OpenRouter、Anthropic、Gemini 文本请求体适配和统一响应解析模块，真实供应商验收待做。 |
-| R156 | 部分实现，待端到端验收 | 新增 Supabase Auth 邮箱登录与 model-key-vault 调用；API Key 通过受认证 Edge Function 写入 Supabase Vault，浏览器不持久化密钥。邮箱登录回跳、真实保存/读取验收待做。 |
+| R156 | 部分实现，待端到端验收 | 新增 Supabase Auth 邮箱登录与 model-key-vault 调用；API Key 通过受认证 Edge Function 写入 Supabase Vault，浏览器不持久化密钥；Magic Link 回跳兼容 query 与 hash 两种返回格式。真实登录和保存/读取验收待做。 |
 | R158 | 部分实现 | 已有服务端模型发现并返回模型元数据（能力、上下文、价格字段按供应商数据提供）；前端展示与完整元数据标准化、真实供应商验收待做。 |
 | R166 | 部分实现，待安全验收 | Supabase Vault 密钥存储函数已部署，按 user_id/profile_id 隔离，Edge Function JWT 校验开启；密钥轮换、权限审计、真实用户隔离测试待做。 |
 
@@ -49,3 +49,10 @@
 - 流式代理支持 AbortSignal；浏览器端只接收文本响应，不接触 API Key。
 - 自动化测试覆盖 Provider 请求结构、响应提取、流式增量解析和无效输入；GitHub Actions run #56 成功。
 - 运行时尚未接入聊天 UI，也尚未通过真实供应商密钥端到端验收。
+
+
+## 安全修订（2026-12-18）
+
+- Supabase Edge Function `model-key-vault` version 6：Gemini API Key 使用 `x-goog-api-key` header，不再出现在上游 URL query。
+- Magic Link 登录回跳支持 Supabase token_hash query 与 access/refresh token hash 两种模式。
+- 统一模型运行时测试由 Actions run #56 通过；最新登录回跳兼容改动 run #60 等待 CI。

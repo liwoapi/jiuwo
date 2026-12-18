@@ -802,3 +802,10 @@
 - R141 已实现群聊消息置顶：消息气泡提供置顶/取消置顶；群聊顶部汇总置顶消息；最多 20 条，溢出拒绝，稳定消息 ID 绑定。
 - R141 app.js 提交：`c88213e978a21440ce500cff3b09a072eec9f305`；验证脚本提交：`cab4715f9cfd0e648dbcbfed9ec5bbddfca609b6`；台账提交：`c83ccfff0f6cd532a80b4d0351b64ce994b38323`。
 - R141 CI 待查。下一入口 R142；游戏冻结，Render 部署与真机验收仍未完成。
+
+
+## P128 / R141 验证续接（2026-12-18）
+- run #1870：JS 语法检查通过；R141 置顶专项通过；仅非游戏失败为旧的多角色群聊 prompt 静态断言未跟进 chatMessagePromptEntry 规范化入口。
+- 已更新断言：群聊角色上下文仍先按 groupMessagesForRole 过滤、截取最近 24 条，再通过 chatMessagePromptEntry 规范化后送入模型；角色回复对象继续保留 sourceRoleId/sourceRoleName/roleIndex。
+- 修复提交：`04ae6dce8a64a793aefbd8fd6a3eade3ba3723ae`；台账提交：`aff0727714b0c91c623b8c4512bf7c81d9506683`。等待最新 CI。
+- 下一入口 R142。游戏冻结；Render 部署和真机验收仍未完成。

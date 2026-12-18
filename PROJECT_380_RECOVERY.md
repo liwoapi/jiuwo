@@ -1064,13 +1064,13 @@
 - 游戏冻结；Render 部署和移动端真机验收未完成。
 
 
-## 2026-12-18 API 中心恢复点 / R155–R156 已实现待测试
+## 2026-12-18 API 中心恢复点 / R155–R156 自动化回归通过
 - 仓库：liwoapi/jiuwo，main。R155 三层配置已存在并保留：Provider、Endpoint、Model Profile；支持 OpenAI-compatible、自定义 OpenAI-compatible、Anthropic、Gemini、OpenRouter；任务模型路由及角色/会话绑定保留。
 - R156 后端已部署到 Supabase 项目 jiuwo（ref ttrmgmlpzirozvoefqjs）：migration secure_model_api_key_vault 已应用；Edge Function model-key-vault v1 ACTIVE，verify_jwt=true。
 - 凭据存储：public.user_model_api_secrets 仅存 user_id/profile_id/provider/endpoint/model/secret_id 元数据，RLS 开启；API Key 由 vault.create_secret / vault.update_secret 加密；读写删除 RPC 仅 grant service_role，anon/authenticated 无执行权限。
 - 前端安全保存仅需登录；保存成功后清除 modelEndpointKeys 内存缓存，状态中只保留 secureVaultEnabled；后续模型请求走 Edge Function，函数以当前用户 JWT 鉴权并由服务端读取 Vault 密钥后代理。无云端登录仍可用仅当前页面内存 Key，不进入本地备份。
-- 本轮新增 R155/R156 自动回归，等待 GitHub Actions；当前 R156 状态为「已实现/待测试」，不计入测试通过数。
-- 当前统计：72 项部分实现待完整验收、106 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束，合计 380。下一入口 R157。
+- R155/R156 自动化回归已通过：GitHub Actions run #2135（run ID `50226076890`）语法检查通过，全部非游戏产品断言通过；仅 3 项冻结游戏专项失败。R156 更新为「测试通过」。
+- 当前统计：70 项部分实现待完整验收、108 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束，合计 380。下一入口 R157。
 - 游戏中心继续冻结；Render 部署和移动端真机验收未完成。
 
 
@@ -1091,3 +1091,12 @@
 - 当前逐行统计：108 测试通过、70 已实现/待完整验收、175 待逐项核验、14 游戏冻结、13 全局约束，合计 380。
 - Supabase 后端密钥代理已部署；Render 前端部署与移动端真机验收未完成。游戏中心保持冻结。
 - 不要在本恢复点后自动开始 R157；先让用户核对并确认本阶段记忆与进度。
+
+
+## 2026-12-18 R156 完成与下一恢复点
+- R156 状态：测试通过（run #2135 / 50226076890）。R155/R156 API 中心模块实现和自动化回归完成。
+- 安全架构：Vault 加密存储；元数据表 RLS 开启；匿名/普通用户无直接访问权限；secret RPC 仅 service_role；Edge Function 强制 JWT 验证；API 请求由服务端读取凭据并代理。
+- 前端支持 Endpoint Key 安全保存、删除和刷新后恢复已保存状态；Key 不进入 localStorage、普通备份或仓库。
+- 当前统计：70 项部分实现待完整验收、108 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局约束，共 380 项。
+- 端到端限制：当前 Supabase auth.users 账户数为 0，尚未使用真实账户做凭据保存与模型请求的人工端到端验收；用户登录后可完成。Render 部署和移动端真机验收未完成。
+- 下一入口 R157：角色、会话模式和任务类型的多模型路由覆盖。游戏中心继续冻结。

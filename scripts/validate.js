@@ -989,6 +989,20 @@ let r179DirectionalRelationshipProfilesAreIndependent=false;try{
 }catch{}
 checks.push(['R179 relationship profiles are directional: A-to-B and B-to-A are stored against distinct source/target role IDs and remain independent; changing one direction never mirrors or overwrites the reverse profile',r179DirectionalRelationshipProfilesAreIndependent]);
 
+
+let r180TemporaryEmotionBehaviorDecayWorks=false;try{
+ const start=app.indexOf("function temporaryStateAxes()"),end=app.indexOf("function relationshipAxes()",start),api=new Function(app.slice(start,end)+";return {temporaryStateAxes,roleTemporaryStateSnapshot,applyRoleTemporaryState}")();
+ const role={name:"测试角色",desc:"固定人格描述",personality:"冷静克制",lockedFields:["desc"],temporaryState:{axes:{mood:100,energy:80,stress:90,anxiety:70,sociability:30,motivation:85},baseline:{mood:50,energy:50,stress:50,anxiety:50,sociability:50,motivation:50},halfLifeHours:8,updatedAt:1000}};
+ const initial=api.roleTemporaryStateSnapshot(role,1000+8*3600000),later=api.roleTemporaryStateSnapshot(role,1000+16*3600000),longLater=api.roleTemporaryStateSnapshot(role,1000+80*3600000);
+ const decay=initial.axes.mood===75&&later.axes.mood===62.5&&longLater.axes.mood<51&&longLater.axes.mood>=50&&role.desc==="固定人格描述"&&role.personality==="冷静克制"&&role.lockedFields[0]==="desc";
+ const changed=api.applyRoleTemporaryState(role,{mood:130,stress:15},{at:1000+3600000,reason:"事件触发短期状态变化",sourceType:"story_event"});
+ const bounded=changed&&role.temporaryState.axes.mood===100&&role.temporaryState.axes.stress===15&&role.temporaryState.history.length===1&&role.temporaryState.history[0].reason==="事件触发短期状态变化";
+ const prompt=app.includes("temporaryState:roleTemporaryStateSnapshot(role)")&&app.includes("temporaryStatePolicy:'以上是短期模拟情绪与行为状态")&&app.includes("不得将其写回或当作永久人格");
+ const ui=app.includes("function temporaryStateHome(i)")&&app.includes("回落到各维度基线")&&app.includes("id=\"temporaryStateHalfLife\"")&&app.includes("id=\"saveTemporaryState\"")&&app.includes("if(tab==='情绪状态')return temporaryStateHome(i)");
+ r180TemporaryEmotionBehaviorDecayWorks=decay&&bounded&&prompt&&ui&&app.includes("if(e.target.id==='saveTemporaryState')");
+}catch{}
+checks.push(['R180 temporary emotional/behavioral state decays exponentially toward configurable baselines with a bounded half-life, is injected as explicitly temporary context, and never mutates permanent persona or locked personality fields',r180TemporaryEmotionBehaviorDecayWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

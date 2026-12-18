@@ -1326,3 +1326,4 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 render();
 cloudInit();
 })();
+// Regression suite trigger: per-thread scene and branch-memory isolation.

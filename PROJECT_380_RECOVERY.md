@@ -76,6 +76,6 @@
 - `src/model-runtime.js`：统一请求构造/响应解析；支持 OpenAI-compatible/OpenRouter、Anthropic、Gemini 文本普通请求和 SSE 流式请求，暴露 `generateText` 与 `streamText`。
 - `src/api-vault.js`：已支持可取消的代理调用和 SSE body 读取；Magic Link callback 兼容 query token_hash 与 Supabase 默认 URL hash token 两种模式。
 - Supabase Edge Function `model-key-vault` 当前 version 6；Gemini key 改用 `x-goog-api-key` header，不再拼入 URL；JWT 校验开启。
-- run #55、#56 成功；run #60（50280238190）正在排队，覆盖最近的 callback 修订。
+- run #55、#56、#60（50280238190）均成功；run #60 覆盖最近的 Magic Link callback 修订。
 - Render autoDeploy=yes、main 分支，但最新 live deploy 仍为旧 commit `8da2572`；线上版本未确认更新。
 - 尚未完成真实用户登录/供应商 key/模型请求验收；聊天 UI 尚未接入运行时。

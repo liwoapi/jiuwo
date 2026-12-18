@@ -1119,6 +1119,31 @@ let r185PrivateGroupChatPermissionsReceiptsRecallAndMediaWork=false;try{
 }catch{}
 checks.push(['R185 private/group chat supports member roles and read-only speaking restrictions, private and per-member group read receipts, quote/recall, group announcements, document/media attachment upload/download, and withdrawn-message exclusion from role context',r185PrivateGroupChatPermissionsReceiptsRecallAndMediaWork]);
 
+
+let r186SocialPostsVisibilityInteractionsAndMediaWork=false;try{
+ const start=app.indexOf("function clearSocialPostMemory("),end=app.indexOf("async function publishSocialPost(",start),state={roles:[{name:"角色甲",memories:[]}],posts:[],notifications:[]},api=new Function("state",app.slice(start,end)+";return {clearSocialPostMemory,syncSocialPostMemory}")(state);
+ const post={id:"p1",roleIndex:0,roleName:"角色甲",scope:"自己",text:"仅自己可见的动态",comments:[],images:[]};
+ api.syncSocialPostMemory(post);
+ const privateHidden=state.roles[0].memories.length===0;
+ post.scope="公开";api.syncSocialPostMemory(post);
+ const publicVisible=state.roles[0].memories.length===1&&state.roles[0].memories[0].content==="仅自己可见的动态";
+ post.text="编辑后的公开动态";api.syncSocialPostMemory(post,true);
+ const editSynced=state.roles[0].memories.length===1&&state.roles[0].memories[0].content==="编辑后的公开动态";
+ post.scope="自己";api.syncSocialPostMemory(post);
+ const privateCleared=state.roles[0].memories.length===0;
+ const uiStart=app.indexOf("function socialHome("),uiEnd=app.indexOf("\nlet postDraftFiles",uiStart),ui=app.slice(uiStart,uiEnd);
+ const publishStart=app.indexOf("async function publishSocialPost("),publishEnd=app.indexOf("async function createRoleSocialPost(",publishStart),publish=app.slice(publishStart,publishEnd);
+ const handlerStart=app.indexOf("if(e.target.id==='publishPost')"),handlerEnd=app.indexOf("if(e.target.dataset.editNote!==undefined)",handlerStart),handlers=app.slice(handlerStart,handlerEnd);
+ const roleStart=app.indexOf("async function createRoleSocialPost("),roleEnd=app.indexOf("function toggleSocialPostLike(",roleStart),roleCreate=app.slice(roleStart,roleEnd);
+ const interactions=ui.includes("data-post-like=")&&ui.includes("data-post-comment=")&&ui.includes("data-post-reply-comment=")&&ui.includes("data-post-edit=")&&ui.includes("data-post-delete=")&&ui.includes("data-post-scope=")&&ui.includes("data-post-edit-comment=")&&ui.includes("data-post-edit-reply=");
+ const scopes=ui.includes("value=\"自己\"")&&ui.includes("value=\"公开\"")&&ui.includes("value=\"角色可见\"")&&ui.includes("id=\"socialScopeFilter\"")&&app.includes("function filterSocialPosts()");
+ const media=ui.includes("id=\"postImages\"")&&publish.includes("files.length>6")&&publish.includes("15*1024*1024")&&publish.includes("compressPhotoBlob(file)")&&publish.includes("mediaPut(mediaId,blob)")&&publish.includes("for(let id of created)");
+ const handlersOk=handlers.includes("dataset.postLike")&&handlers.includes("dataset.postComment")&&handlers.includes("dataset.postReplyComment")&&handlers.includes("dataset.postEditComment")&&handlers.includes("dataset.postDeleteComment")&&handlers.includes("dataset.postEditReply")&&handlers.includes("dataset.postDeleteReply")&&handlers.includes("dataset.postEdit!==undefined")&&handlers.includes("dataset.postScope!==undefined")&&handlers.includes("dataset.postDelete!==undefined");
+ const deletion=app.includes("async function deleteSocialPost")&&app.includes("clearSocialPostMemory(post)")&&app.includes("mediaDelete(id)")&&app.includes("state.notifications=(state.notifications||[]).filter(n=>n.postId!==post.id)");
+ r186SocialPostsVisibilityInteractionsAndMediaWork=privateHidden&&publicVisible&&editSynced&&privateCleared&&interactions&&scopes&&media&&handlersOk&&deletion&&roleCreate.includes("createRoleSocialPost")&&handlers.includes("roleCreatePost");
+}catch{}
+checks.push(['R186 social posts support publication, private/public/role visibility, photos, likes, comments, nested replies, editing and deletion; visible-post edits resync role memory while private posts remain excluded',r186SocialPostsVisibilityInteractionsAndMediaWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

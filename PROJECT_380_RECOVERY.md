@@ -54,3 +54,8 @@
 - 提交：`2e7054c`、`1deab89`、`ee63e41`；Actions run #39（50279366750）已成功：依赖安装、JS 语法检查、桌面布局测试与 Vite 生产构建通过。
 - 未完成验收：Supabase Auth 邮箱模板/允许回跳 URL、magic link 登录、实际供应商 API Key 保存/模型发现、聊天代理与流式输出。当前不能声称 API 已端到端连通。
 - 下一步：等待并检查 GitHub Actions；核查邮箱回跳配置是否需要用户在 Supabase Dashboard 设置；随后做真实登录与密钥库无敏感值端到端测试，再接入模型运行时。
+
+## 部署核查补充
+
+- Render 服务配置指向 GitHub `main` 且 `autoDeploy=yes`，但最近可见 live deploy 仍是 2026-12-17 commit `8da2572`，尚未看到本轮 API Vault 代码的部署记录。
+- 本轮代码已提交 main 且 Actions run #39 成功；线上页面是否已更新仍未确认。由于 Render 自动部署已开启，不手动排队重复部署；后续先观察自动部署状态。

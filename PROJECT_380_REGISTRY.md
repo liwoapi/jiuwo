@@ -227,7 +227,7 @@
 | R161 | 测试台和 prompt 对比工具。 | PRODUCT_SPEC.md · 8. API 中心 | 测试通过 |
 | R162 | Provider / endpoint / model / preset / task route 分层。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R163 | 按角色、会话模式、任务类型路由模型：聊天、剧情规划、记忆提取、摘要、世界树抽取、向量检索、翻译、语音、图片。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
-| R164 | 不同任务设置独立温度、最大输出、上下文预算、超时和重试。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
+| R164 | 不同任务设置独立温度、最大输出、上下文预算、超时和重试。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R167 | 失败回退、熔断、速率限制、用户预算、每日/月度额度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
@@ -942,3 +942,13 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - 关键提交：Vault 路由兼容 7976393af01b9aeaf88529b5b888002e4a4d644a；翻译路由 877ea7e57b0e13279f294b853e76106462e51e8f；记忆提取 4529d693ea970ef9816dfa815e7618e3f2cf525a；世界树抽取 f9381684818677f277052b4eb5c24c89b7df51b6；R163 测试 d4c3a9f1846654f8dc44a1cd8ba7a89a602924bc；最终路由测试夹具 0fedb32ae5c46662e2d955b7c73f327572ec3ded。
 - Service Worker cache 已更新为 jiuwo-rebuild-v217（当前文件 SHA 7e8c2e1e61846aee811363288586e80889371e14）。代码已提交 main；Render 前端部署、真实 Provider 凭据在线验收与移动端真机验收仍未完成。
 - 当前 380 逐行统计：70 项部分实现待完整验收、115 项自动化测试通过、168 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+
+
+## R164 任务独立运行参数验收（2026-12-18）
+- 每个任务可路由到独立 Model Profile；Profile 独立保存温度、最大输出 Token、上下文窗口、请求超时、失败重试次数、采样预设、Provider/Endpoint 与主备模型。角色/会话/全局路由选择不同 Profile 即隔离上述运行参数。
+- 参数可在档案编辑表单中保存、重新载入和规范化；档案列表增加温度、输出上限、上下文、超时、重试的可视摘要，便于检查任务配置差异。
+- 运行时：上下文窗口传入 trimModelMessages；OpenAI-compatible / OpenRouter 请求应用 max_tokens 与采样参数；Anthropic/Gemini 适配器使用 Profile maxTokens；callModelWithFallback 按 Profile retries/timeout 执行，并对范围进行安全限制。
+- R164 专项回归通过：三个任务分别配置不同温度、输出上限、上下文窗口、超时与重试；验证路由隔离、上下文裁剪、请求 max_tokens/temperature、字段保存/载入/归一化与重试/超时参数。
+- Actions #2242 / run ID 50236378811：R164 PASS；R146、R155–R164、R157 路由层级、R163 专项与会话类型/绑定专项通过；JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结。
+- 代码提交：档案卡参数摘要 7caeca0ec1f512f825537d982242c89a868e92b6；R164 专项回归及修正 1ac6f23f36151766dadbd59161708e6d0c9cc485、196ccd6e739a285b99b0546bf02a4b67d8af4c0c；Service Worker cache 当前为 jiuwo-rebuild-v218。
+- 统计：70 项部分实现待完整验收、116 项自动化测试通过、167 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。

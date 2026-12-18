@@ -231,7 +231,7 @@
 | R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R167 | 失败回退、熔断、速率限制、用户预算、每日/月度额度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
-| R168 | 模型响应解析失败时保留原始响应，避免破坏聊天状态。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
+| R168 | 模型响应解析失败时保留原始响应，避免破坏聊天状态。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R169 | 请求日志可隐藏敏感内容，只展示模型、耗时、token、状态码和错误摘要。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R170 | 对模型输出做结构化提取时采用候选写入 + 用户审核，不直接修改 canon。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 
@@ -988,3 +988,14 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - 关键提交：熔断/限流实现 02691548b9eb8141abda6b0bd0cb5916566340cb；取消优先级修正 d28f14a99f499200da5ccba271a1523cc4d29cf7；Vault Retry-After 透传 fc074a62184b6229de7423d253bc14288a74b829；R167 测试 5c8813b9d9363b1b8fc6ca259aa479c572550d28、1a9182eb0e7f9795353144b654e872cbd3d16bd8、最终断言修订 7652b1a9a98cdf3a7cc65069d9da5ba2bffabbe8；Edge Function v5 已部署；Service Worker cache jiuwo-rebuild-v224。
 - 真实 Provider 429/5xx 与熔断联动尚不能在当前项目做真实用户验收：auth.users=0、Vault key rows=0；自动化单元/集成逻辑测试通过，真实 Provider 压测待用户配置凭据后完成。
 - 统计：70 项部分实现待完整验收、119 项自动化测试通过、164 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+
+
+## R168 模型响应解析失败保留原文与聊天状态保护（2026-12-18）
+- 非流式响应先读取原始文本，再按 content-type 解析 JSON；JSON 解析失败或已解析但无法提取文本时，生成 model_response_parse_failed 并附带原始响应。非 JSON Content-Type 的纯文本响应作为原文保留；流式解析保留原始 chunks。
+- 原始响应在进入聊天状态前统一脱敏：移除当前 Provider API Key、Bearer token、常见 sk/rk/key 前缀；成功响应最多保存 32,000 字符，解析失败原文最多保存 60,000 字符，并记录截断标记，避免大响应撑爆本地聊天存储。
+- 若主模型解析失败但备用模型成功，解析失败原文进入 parseFailures（最多保留 3 条），成功回复仍正常写入；若主/备均失败，sendThreadMessage 不再删除空的 assistant stream item，而是保留 raw response / parse diagnostics、generationStatus，用户消息标记 failed 可重试。翻译 JSON 解析失败时显示原始模型文本并给出警告，不清空回复。
+- 现有「模型响应原文 / 解析视图」增加 parse warning、自动回退时的解析失败原文和截断提示。解析错误单独分类，不误判成网络错误重试。
+- R168 专项覆盖实际 Key/Bearer 脱敏、32K/60K 存储上限、非流式 JSON 解析失败、纯文本回退、流式原文保留、备用模型解析失败记录、聊天失败消息保留/重试、翻译 JSON 解析失败保留原文、原文视图。
+- Actions #2296 / run ID 50239363001：R168 PASS；R146–R168 非游戏专项、R159 日志、R160 预算、R166 Vault、R167 熔断限流及 JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结。
+- 主要提交：原始响应保存 51e9aac40be7c26f4c9f8a5d7c?（首版）；修正 cc89b31ecf1b（脱敏/换行）；聊天保留 d2d261f128cf；解析错误分类 599cef1b3a65；回退警告 bee85a54d284；R168 测试 edf03d2d540c；存储上限 13b638f6acd8；截断 UI cde6b6d22cf5；存储上限测试 30e050bb4517；SW cache jiuwo-rebuild-v226。
+- 统计：70 项部分实现待完整验收、120 项自动化测试通过、163 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。

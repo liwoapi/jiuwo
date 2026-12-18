@@ -38,3 +38,14 @@
 
 
 - Render 部署核查：服务配置为 main 分支、autoDeploy=yes，但最新可见 live deploy 仍指向 2026-12-17 的旧 commit（`8da2572`），尚未看到本轮 API Vault 代码部署记录。因此本轮代码已进入 GitHub main 且 CI 通过，但不能说线上页面已更新；遵循自动部署配置，暂不手动触发重复部署。
+
+
+## 2026-12-18 · 统一模型运行时与流式请求基础
+
+- 新增 `src/model-runtime.js`：统一文本消息结构，按 Provider 构造 OpenAI-compatible/OpenRouter、Anthropic、Gemini 的请求体；统一解析三类响应。
+- 增加服务端代理普通请求入口调用：`action=proxy`，API Key 从 Vault 在 Edge Function 内部读取，浏览器不接触密钥。
+- 增加流式响应读取：Edge Function 透传上游 SSE，前端按 OpenAI-compatible、Anthropic、Gemini 事件提取文本增量，支持 AbortSignal 取消并回收 reader。
+- 新增 `tests/model-runtime.test.js` 覆盖 Provider 请求体、响应解析、流式增量和无效输入。
+- GitHub Actions run #55（50280022660）和 run #56（50280043611）成功；#56 覆盖新增运行时、流式解析和测试文件。此前 run #49 曾因 api-vault.js 的换行转义错误导致生产构建失败，已修复，后续 run #51/#55/#56 构建成功。
+- 目前运行时为可调用模块，尚未接入聊天 UI；尚未完成真实用户登录、真实 API Key、真实供应商普通/流式请求验收。Gemini/Anthropic 供应商细节仍需实测。
+- Render 仍未出现本轮 main commit 的部署记录；服务配置 autoDeploy=yes，但 live deploy 仍为旧 commit `8da2572`。不手动触发重复部署，继续核查 Render GitHub webhook/自动部署事件。

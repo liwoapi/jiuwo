@@ -1397,3 +1397,15 @@
 - R180 的 app.js 实现与 scripts/validate.js 专项断言已在 main；本轮重新触发 Actions 确认测试，未修改应用代码。Registry / Progress / Recovery 已更新。
 - 最新统计：70 项部分实现待完整验收、132 项自动化测试通过、151 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - Render 线上发布/验收、移动端真机验收、真实 Provider 凭据端到端验收未完成；不得虚报。游戏中心继续冻结。用户授权自主连续推进；下一项 R181。
+
+
+## 最新恢复点：P169 / R180 测试通过（2026-12-18）
+- 仓库 liwoapi/jiuwo，main 分支；下一项 R181。
+- R180：短期状态轴为心境、精力、压力、焦虑、社交意愿、行动动力，0–100，默认基线 50；按指数半衰期衰减，默认 8 小时，可设置 0.25–168 小时。
+- 角色详情有「情绪状态」页。状态只保存在 temporaryState，不修改角色 desc/personality/lockedFields；prompt context 标记 short_term_simulation，并明确不得作为永久人格。
+- 动态衰减在每次构建 prompt 时计算，不依赖后台定时器；修复空状态 updatedAt 引起的 prompt cache fingerprint 波动。
+- Actions #2360 / 50263513203：R180 专项 PASS、R179/R178/R177 回归 PASS、JS 语法检查 PASS；总 Workflow 仅 3 项冻结游戏专项失败。
+- 提交：实现 6d3944fb57c0b32a474c09990db08d1633c69e73、5ccb08333db331d3a5a2be40ec1e8e4053d2e6cd、bc35dd4709e1a766dc9a3e57ab1eed921da16718、a31daa5e63ad488dcbbeb84cdd092affbd1e0b18；测试 911e40946a270f76ba00c04df2b9ad2631d4e4b7、bd0db842d85bd1c56df0363ea6d50b24be158dd7。
+- Service Worker cache：jiuwo-rebuild-v237（随本恢复提交）。
+- 统计：70 部分实现待完整验收、132 自动化测试通过、151 待逐项核验、14 游戏冻结、13 全局持续约束，共 380。
+- Render 线上、移动端真机、真实 Provider 凭据端到端验收未完成；游戏中心保持冻结。

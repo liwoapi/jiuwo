@@ -15,10 +15,10 @@
 | R012 | 部分实现 | 三个照片槽放在桌面欢迎组件中；与应用图标混合排布、尺寸和位置自定义待做。 |
 | R013 | 部分实现 | 图片存入本机 IndexedDB，刷新后恢复；跨设备与云端同步待做。 |
 | R014 | 已有基础实现，待真机验收 | 不在独立应用页重复添加照片区块。 |
-| R155 | 部分实现 | UI 支持 OpenAI-compatible、OpenRouter 与自定义兼容端点；Anthropic/Gemini 原生适配及 Provider/Endpoint/Model 完整分层待做。 |
-| R156 | 未完成 | API Key 当前仅保留页面内存，不做长期浏览器存储；服务端加密与代理尚未实现。 |
-| R158 | 部分实现 | 可请求兼容接口 `/models` 并展示模型列表；能力标签、上下文长度、成本估算待做。 |
-| R166 | 未完成 | 尚无服务端加密密钥库、轮换与权限管理。 |
+| R155 | 部分实现 | API 中心支持 OpenAI-compatible、OpenRouter、Anthropic、Gemini、自定义兼容端点配置；Provider/Endpoint/Model 完整分层、各协议聊天请求体适配待做。 |
+| R156 | 部分实现，待端到端验收 | 新增 Supabase Auth 邮箱登录与 model-key-vault 调用；API Key 通过受认证 Edge Function 写入 Supabase Vault，浏览器不持久化密钥。邮箱登录回跳、真实保存/读取验收待做。 |
+| R158 | 部分实现 | 已有服务端模型发现并返回模型元数据（能力、上下文、价格字段按供应商数据提供）；前端展示与完整元数据标准化、真实供应商验收待做。 |
+| R166 | 部分实现，待安全验收 | Supabase Vault 密钥存储函数已部署，按 user_id/profile_id 隔离，Edge Function JWT 校验开启；密钥轮换、权限审计、真实用户隔离测试待做。 |
 
 ## 当前 API 基础边界
 
@@ -33,3 +33,11 @@
 - 代码实现、单元测试、CI 构建、浏览器手测、真实供应商验收分别记录。
 - 没有实际连接用户的中转站之前，不得声称 API 已真实连通。
 - 没有服务端密钥存储与代理之前，不得声称 API Key 已安全持久化。
+
+
+## API 安全层实施补充（2026-12-18）
+
+- `src/api-vault.js` 负责邮箱 magic link、会话刷新、Vault list/save/delete/models 请求；会话限当前标签页 sessionStorage。
+- API 中心已移除浏览器直连供应商模型列表的旧流程，改为服务端模型发现；API Key 只在保存操作中短暂进入页面内存和 HTTPS 请求体，保存后清空输入框。
+- `user_model_api_secrets` RLS 开启但无客户端策略是预期安全状态；不要为清除 INFO 级顾问提示而添加公共策略。
+- 未经真实邮箱登录及真实供应商密钥验收，不得标记为完成。

@@ -1269,6 +1269,7 @@ let r191OptionalRoleSocialActivityAndSimulationLabelsWork=false;try{
  const invitedPost=create.includes("simulationType:'user_invited_role_post'")&&create.includes("triggerType:'user_invite'")&&create.includes("triggerReason:'用户邀请角色发布'");
  const invitedComment=reply.includes("simulationType:'user_invited_social_comment'")&&reply.includes("triggerReason:'用户邀请角色回应'")&&social.includes("c.author==='role'?'<small class=\"muted\">角色模拟 · ");
  const strategy=settings.includes("data-social-post-trigger=")&&settings.includes("id=\"roleSocialPostTriggersOnly\"")&&settings.includes("id=\"roleSocialPostFrequency\"")&&settings.includes("id=\"roleSocialPostDailyLimit\"")&&settings.includes("id=\"roleSocialPostQuietStart\"");
+ process.stdout.write("R191DBG "+JSON.stringify({optional,triggerCoverage,autoLabel,invitedPost,invitedComment,strategy,runSchedule:run.includes("roleSocialPostScheduleAllowed(role)"),runSimulation:run.includes("simulationType")})+"\\n");
  r191OptionalRoleSocialActivityAndSimulationLabelsWork=optional&&triggerCoverage&&autoLabel&&invitedPost&&invitedComment&&strategy&&run.includes("roleSocialPostScheduleAllowed(role)")&&run.includes("simulationType");
 }catch{}
 checks.push(['R191 AI role social activity is opt-in, supports configured event triggers and schedule limits, and labels autonomous posts plus user-invited posts/comments with simulation type and trigger reason',r191OptionalRoleSocialActivityAndSimulationLabelsWork]);

@@ -997,7 +997,7 @@ let r180TemporaryEmotionBehaviorDecayWorks=false;try{
  const decay=initial.axes.mood===75&&later.axes.mood===62.5&&longLater.axes.mood<51&&longLater.axes.mood>=50&&role.desc==="固定人格描述"&&role.personality==="冷静克制"&&role.lockedFields[0]==="desc";
  const changed=api.applyRoleTemporaryState(role,{mood:130,stress:15},{at:1000+3600000,reason:"事件触发短期状态变化",sourceType:"story_event"});
  const bounded=changed&&role.temporaryState.axes.mood===100&&role.temporaryState.axes.stress===15&&role.temporaryState.history.length===1&&role.temporaryState.history[0].reason==="事件触发短期状态变化";
- const prompt=app.includes("temporaryState:roleTemporaryStateSnapshot(role)")&&app.includes("temporaryStatePolicy:'以上是短期模拟情绪与行为状态")&&app.includes("不得将其写回或当作永久人格");
+ const prompt=app.includes("temporaryState:typeof roleTemporaryStateSnapshot==='function'?roleTemporaryStateSnapshot(role):null")&&app.includes("temporaryStatePolicy:'以上是短期模拟情绪与行为状态")&&app.includes("不得将其写回或当作永久人格");
  const ui=app.includes("function temporaryStateHome(i)")&&app.includes("回落到各维度基线")&&app.includes("id=\"temporaryStateHalfLife\"")&&app.includes("id=\"saveTemporaryState\"")&&app.includes("if(tab==='情绪状态')return temporaryStateHome(i)");
  r180TemporaryEmotionBehaviorDecayWorks=decay&&bounded&&prompt&&ui&&app.includes("if(e.target.id==='saveTemporaryState')");
 }catch{}

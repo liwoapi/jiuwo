@@ -1207,6 +1207,27 @@ let r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope=false;try{
 }catch{}
 checks.push(['R187 autonomous social posts require global/per-role consent, safe action policy, schedule and daily caps, deduplication, and role-visible memory only',r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope]);
 
+
+let r188ChatInboxUnreadSearchAndNotificationsWork=false;try{
+ const listStart=app.indexOf("function messageSessionList("),listEnd=app.indexOf("\\n\\nfunction ",listStart);
+ const inboxStart=app.indexOf("function messagesHome("),inboxEnd=app.indexOf("\\nfunction ",inboxStart+10),inbox=app.slice(inboxStart,inboxEnd);
+ const notifStart=app.indexOf("function notificationsHome("),notifEnd=app.indexOf("\\n\\nconst proactiveInFlight",notifStart);
+ const state={roles:[{name:"角色甲"}],messages:[{name:"旧会话",roleIndex:0,chatType:"private",unread:2,items:[{text:"关于月亮的消息",at:1000}]},{name:"归档会话",roleIndex:0,archived:true,unread:5,items:[]}],groups:[{id:"g1",name:"旅行群",participants:[{type:"role",index:0}],unread:3,messages:[{text:"去苏州旅行",at:2000}]}],notifications:[{title:"新消息",body:"月亮话题",category:"微信",threadName:"旧会话",read:false,at:3000},{title:"系统更新",body:"版本说明",category:"系统",read:true,at:4000}]};
+ const esc=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const list=new Function("state","messageFilter","esc","chatTypeLabel","groupParticipantName",app.slice(listStart,listEnd)+";return messageSessionList")(state,"月亮",esc,x=>x||"私聊",p=>state.roles[p.index]?.name||"");
+ const allList=new Function("state","messageFilter","esc","chatTypeLabel","groupParticipantName",app.slice(listStart,listEnd)+";return messageSessionList")(state,"角色甲",esc,x=>x||"私聊",p=>state.roles[p.index]?.name||"");
+ const unreadAndSearch=list.includes("2 条未读")&&list.includes("旧会话")&&!list.includes("归档会话")&&allList.includes("角色甲")&&list.includes("关于月亮的消息");
+ const inboxSummary=inbox.includes("会话未读 ' +threadUnread")&&inbox.includes("群聊未读 ' +groupUnread")&&inbox.includes("通知未读 ' +notificationUnread")&&inbox.includes("groupParticipantName(p)")&&inbox.includes("messageSearch");
+ let notificationsFilter="all",notificationsCategory="all",notificationsSearchText="";
+ const notificationCategory=t=>/消息/.test(t)?"微信":"系统";
+ const notifications=new Function("state","esc","notificationCategory",app.slice(notifStart,notifEnd)+";return notificationsHome")(state,esc,notificationCategory);
+ const searchUi=notifications.includes('id="notificationSearch"')&&notifications.includes('data-notification-search=')&&app.includes("if(e.target.id==='notificationSearch')")&&app.includes("notificationsSearchText=notificationsSearchText");
+ const sourceOpen=app.includes("data-open-notification=")&&app.includes("if(e.target.closest('[data-open-notification]'))")&&app.includes("n.read=true");
+ const readControls=app.includes("data-read-notification=")&&app.includes("markAllNotifications")&&app.includes("notificationsFilter==='unread'");
+ r188ChatInboxUnreadSearchAndNotificationsWork=unreadAndSearch&&inboxSummary&&searchUi&&sourceOpen&&readControls&&notifications.includes("通知中心");
+}catch{}
+checks.push(['R188 chat inbox lists recent private/group conversations with unread counts and previews; unified search covers roles, groups and message text; notification center supports category/unread filters, search, read state and source deep links',r188ChatInboxUnreadSearchAndNotificationsWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -15,7 +15,7 @@
 | R012 | 部分实现 | 三个照片槽放在桌面欢迎组件中；与应用图标混合排布、尺寸和位置自定义待做。 |
 | R013 | 部分实现 | 图片存入本机 IndexedDB，刷新后恢复；跨设备与云端同步待做。 |
 | R014 | 已有基础实现，待真机验收 | 不在独立应用页重复添加照片区块。 |
-| R155 | 部分实现 | API 中心支持 OpenAI-compatible、OpenRouter、Anthropic、Gemini、自定义兼容端点配置；Provider/Endpoint/Model 完整分层、各协议聊天请求体适配待做。 |
+| R155 | 部分实现 | API 中心支持 OpenAI-compatible、OpenRouter、Anthropic、Gemini、自定义兼容端点配置；Provider/Endpoint/Model 完整分层待做；已新增 OpenAI-compatible/OpenRouter、Anthropic、Gemini 文本请求体适配和统一响应解析模块，真实供应商验收待做。 |
 | R156 | 部分实现，待端到端验收 | 新增 Supabase Auth 邮箱登录与 model-key-vault 调用；API Key 通过受认证 Edge Function 写入 Supabase Vault，浏览器不持久化密钥。邮箱登录回跳、真实保存/读取验收待做。 |
 | R158 | 部分实现 | 已有服务端模型发现并返回模型元数据（能力、上下文、价格字段按供应商数据提供）；前端展示与完整元数据标准化、真实供应商验收待做。 |
 | R166 | 部分实现，待安全验收 | Supabase Vault 密钥存储函数已部署，按 user_id/profile_id 隔离，Edge Function JWT 校验开启；密钥轮换、权限审计、真实用户隔离测试待做。 |
@@ -26,7 +26,7 @@
 - API 地址、Provider 和默认模型保存在本机浏览器。
 - API Key 不写入 localStorage、仓库或前端构建产物；页面刷新后需重新输入。
 - 浏览器直连是否成功取决于中转站是否开放 CORS。正式使用应迁移到服务端加密代理。
-- 当前“连接成功”只表示模型列表接口返回成功，不代表聊天生成、流式输出或工具调用已接通。
+- 当前“连接成功”只表示模型列表接口返回成功，不代表聊天 UI 尚未接入统一运行时；底层普通请求与 SSE 流式请求模块已建立，真实供应商验收、工具调用仍待做。
 
 ## 验收边界
 
@@ -41,3 +41,11 @@
 - API 中心已移除浏览器直连供应商模型列表的旧流程，改为服务端模型发现；API Key 只在保存操作中短暂进入页面内存和 HTTPS 请求体，保存后清空输入框。
 - `user_model_api_secrets` RLS 开启但无客户端策略是预期安全状态；不要为清除 INFO 级顾问提示而添加公共策略。
 - 未经真实邮箱登录及真实供应商密钥验收，不得标记为完成。
+
+
+## 统一模型运行时（2026-12-18）
+
+- `src/model-runtime.js` 提供三类 Provider 的文本请求构造、响应解析、流式增量提取、普通请求与 SSE 流式调用。
+- 流式代理支持 AbortSignal；浏览器端只接收文本响应，不接触 API Key。
+- 自动化测试覆盖 Provider 请求结构、响应提取、流式增量解析和无效输入；GitHub Actions run #56 成功。
+- 运行时尚未接入聊天 UI，也尚未通过真实供应商密钥端到端验收。

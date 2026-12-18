@@ -690,6 +690,17 @@ let r158ModelMetadataAndCostEstimationWorks=false;try{
 }catch{}
 checks.push(['R158 normalizes model capabilities, estimates tokens and per-million-token costs, and includes provider-aware/Vault model discovery plus connection diagnostics',r158ModelMetadataAndCostEstimationWorks]);
 
+
+let r159ModelRequestTelemetryWorks=false;try{
+ const start=app.indexOf("function estimateModelTokens("),end=app.indexOf(String.fromCharCode(10)+"function modelCapabilitiesFromMetadata",start),mockState={modelRequestLogs:[]};let saves=0;
+ const helpers=new Function("MODEL_CAPABILITY_OPTIONS","state","save","esc",app.slice(start,end)+";return {extractModelUsage,modelErrorCode,safeModelErrorMessage,recordModelRequestLog,modelUsageDashboard,estimateModelCost}")([["text","文本"]],mockState,()=>saves++,x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
+ const openai=helpers.extractModelUsage({usage:{prompt_tokens:120,completion_tokens:30,total_tokens:150}},"openai-compatible"),anthropic=helpers.extractModelUsage({usage:{input_tokens:88,output_tokens:22}},"anthropic"),gemini=helpers.extractModelUsage({usageMetadata:{promptTokenCount:70,candidatesTokenCount:14,totalTokenCount:84}},"gemini"),openrouter=helpers.extractModelUsage({usage:{prompt_tokens:10,completion_tokens:5,cost:.00012}},"openrouter"),stream=helpers.extractModelUsage({chunks:[JSON.stringify({choices:[{delta:{content:"x"}}]}),JSON.stringify({usage:{prompt_tokens:5,completion_tokens:2,total_tokens:7}})]},"openai-compatible");
+ for(let i=0;i<305;i++)helpers.recordModelRequestLog({task:"chat",status:"success",model:"m"+i,prompt:"must never persist",apiKey:"sk-secretsecretsecret",requestBody:"private"});
+ const logs=JSON.stringify(mockState.modelRequestLogs),dashboard=helpers.modelUsageDashboard(),callStart=app.indexOf("async function callModelWithFallback(cfg,messages,options={})"),callEnd=app.indexOf(String.fromCharCode(10)+"async function requestGameModel",callStart),callSource=app.slice(callStart,callEnd);
+ r159ModelRequestTelemetryWorks=openai.totalTokens===150&&anthropic.totalTokens===110&&gemini.totalTokens===84&&openrouter.reportedCostUsd===.00012&&stream.totalTokens===7&&helpers.estimateModelCost(1e6,5e5,2,4).total===4&&mockState.modelRequestLogs.length===300&&!logs.includes("must never persist")&&!logs.includes("apiKey")&&!logs.includes("private")&&saves===305&&helpers.modelErrorCode({status:429},{aborted:false})==="rate_limited"&&helpers.modelErrorCode({status:503},{aborted:false})==="provider_5xx"&&helpers.safeModelErrorMessage({message:"api_key=sk-secretsecretsecret"})==="api_key=[redacted]"&&dashboard.includes("模型用量与请求日志")&&dashboard.includes("供应商实际 Token")&&dashboard.includes("导出 CSV")&&callSource.includes("retryScheduled:willRetry")&&callSource.includes("retryAfter")&&callSource.includes("recordModelRequestLog")&&callSource.includes("rateLimited:status===429")&&app.includes("modelRequestLogs:[]")&&app.includes("s.modelRequestLogs=")&&app.includes("usageDashboard=modelUsageDashboard()")&&app.includes("'+usageDashboard+'")&&app.includes("id==='exportModelRequestLogs'")&&app.includes("id==='clearModelRequestLogs'");
+}catch{}
+checks.push(['R159 records privacy-safe model request metadata, provider/estimated token usage, costs, latency, HTTP errors, 429/5xx retry policy, dashboard and CSV export with 300-entry retention',r159ModelRequestTelemetryWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

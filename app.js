@@ -681,38 +681,46 @@ function modelRuntimeGuardRows(now=Date.now()){
  return rows;
 }
 function clearModelRuntimeGuards(){modelCircuitState={};modelRateLimitState={}}
+function sanitizeModelRawResponse(raw,cfg){
+ let text=typeof raw==='string'?raw:JSON.stringify(raw??null),secret=String(cfg?.key||'');
+ if(secret&&secret!=='jiuwo-vault-placeholder')text=text.split(secret).join('[redacted]');
+ text=text.replace(/Bearer\\s+[^\\s"']+/gi,'Bearer [redacted]').replace(/(?:sk|rk|key)-[A-Za-z0-9_-]{8,}/g,'[redacted]');
+ const truncated=text.length>60000;text=text.slice(0,60000);
+ try{return{raw:JSON.parse(text),truncated}}catch{return{raw:{rawText:text},truncated}}
+}
 async function callModelWithFallback(cfg,messages,options={}){
  if(!cfg?.base||(!cfg?.key&&!cfg?.secureVault)||!cfg?.model)throw Error('模型配置不完整：请检查 Base URL、API Key 安全保存状态和模型名称');
- let budgetReservation=null;try{budgetReservation=reserveModelBudget(cfg,messages,options)}catch(error){recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:cfg.provider||'unknown',model:cfg.model||'',status:'blocked',errorCode:error.code||'budget_blocked',errorMessage:safeModelErrorMessage(error)});throw error}let models=[cfg.model,...(cfg.backupModel&&cfg.backupModel!==cfg.model?[cfg.backupModel]:[])],retries=Math.max(0,Math.min(3,Number(cfg.retries)||0)),timeout=Math.max(5000,Math.min(180000,Number(options.timeout)||Number(cfg.timeout)||60000)),lastError=null,externalSignal=options.signal,onChunk=typeof options.onChunk==='function'?options.onChunk:null;
+ let budgetReservation=null,parseFailures=[];try{budgetReservation=reserveModelBudget(cfg,messages,options)}catch(error){recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:cfg.provider||'unknown',model:cfg.model||'',status:'blocked',errorCode:error.code||'budget_blocked',errorMessage:safeModelErrorMessage(error)});throw error}let models=[cfg.model,...(cfg.backupModel&&cfg.backupModel!==cfg.model?[cfg.backupModel]:[])],retries=Math.max(0,Math.min(3,Number(cfg.retries)||0)),timeout=Math.max(5000,Math.min(180000,Number(options.timeout)||Number(cfg.timeout)||60000)),lastError=null,externalSignal=options.signal,onChunk=typeof options.onChunk==='function'?options.onChunk:null;
  for(let model of models){
   for(let attempt=0;attempt<=retries;attempt++){
    if(externalSignal?.aborted){releaseModelCircuitProbe(cfg,model);releaseModelBudgetReservation(budgetReservation);throw Error('已由用户中断生成')}
    let guard=checkModelRuntimeGuards(cfg,model);
    if(guard.blocked){lastError=Error(guard.code==='rate_limited'?'供应商触发限流，冷却中':'模型熔断保护已开启');lastError.status=guard.code==='rate_limited'?429:503;recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:cfg.provider||'unknown',model,status:'blocked',errorCode:guard.code,errorMessage:safeModelErrorMessage(lastError),attempt:attempt+1,retryScheduled:false,retryDelayMs:guard.waitMs,rateLimited:guard.code==='rate_limited'});break}
-   let started=Date.now(),controller=new AbortController(),abortExternal=()=>controller.abort(),timer=setTimeout(()=>controller.abort(),timeout),request=null,response=null;
+   let started=Date.now(),controller=new AbortController(),abortExternal=()=>controller.abort(),timer=setTimeout(()=>controller.abort(),timeout),request=null,response=null,rawResponse=null,rawResponseText='';
    if(externalSignal)externalSignal.addEventListener('abort',abortExternal,{once:true});
    try{
     let sentMessages=trimModelMessages(messages,cfg.contextWindow);request=buildProviderRequest(cfg.secureVault?{...cfg,key:'jiuwo-vault-placeholder'}:cfg,model,sentMessages,options);
     response=cfg.secureVault?await modelVaultRequest('proxy',{profile_id:cfg.vaultEndpointId||cfg.endpointId,model,stream:!!request.stream,body:request.body},controller.signal):await fetch(request.url,{method:'POST',headers:request.headers,body:JSON.stringify(request.body),signal:controller.signal});
     if(!response.ok){let detail='';try{detail=(await response.text()).slice(0,500)}catch{}let error=new Error('HTTP '+response.status+(detail?'：'+detail:''));error.status=response.status;let retryHeader=response.headers?.get?.('retry-after')||'',seconds=Number(retryHeader),date=Date.parse(retryHeader);error.retryAfter=Number.isFinite(seconds)&&retryHeader.trim()?seconds*1000:Number.isFinite(date)?Math.max(0,date-Date.now()):0;throw error}
-    let content='',rawResponse=null,rawChunks=[];
+    let content='',rawChunks=[];
     if(request.stream&&response.body?.getReader){
      let reader=response.body.getReader(),decoder=new TextDecoder(),buffer='';
      const emitLine=line=>{if(!line.startsWith('data:'))return;let payload=line.slice(5).trim();if(!payload||payload==='[DONE]')return;rawChunks.push(payload);try{let data=JSON.parse(payload),delta=extractProviderStreamDelta(request.provider,data);if(delta){content+=delta;try{onChunk?.(content,delta)}catch{}}}catch{}};
      while(true){let chunk=await reader.read();buffer+=decoder.decode(chunk.value||new Uint8Array(),{stream:!chunk.done});let lines=buffer.split(/\r?\n/);buffer=lines.pop()||'';for(let line of lines)emitLine(line);if(chunk.done)break}
-     if(buffer.trim())emitLine(buffer);rawResponse={provider:request.provider,adapterId:request.adapterId,streaming:true,chunks:rawChunks};
-    }else{let data=await response.json();rawResponse=data;content=extractProviderText(request.provider,data)}
+     if(buffer.trim())emitLine(buffer);rawResponse={provider:request.provider,adapterId:request.adapterId,streaming:true,chunks:rawChunks};rawResponseText=rawChunks.join('\\n');
+    }else{rawResponseText=await response.text();let data=null;try{data=JSON.parse(rawResponseText);rawResponse=data;content=extractProviderText(request.provider,data)}catch(parseError){let contentType=String(response.headers?.get?.('content-type')||'');if(data===null&&!/json/i.test(contentType)&&rawResponseText.trim()){content=rawResponseText;rawResponse={provider:request.provider,adapterId:request.adapterId,plainText:true,rawText:rawResponseText}}else{let parseFailure=Error('模型响应解析失败，原始响应已保留');parseFailure.code='model_response_parse_failed';parseFailure.rawResponse=data||null;parseFailure.rawResponseText=rawResponseText;parseFailure.parseError=String(parseError.message||parseError);throw parseFailure}}}
     content=String(content||'').trim();
-    if(!content)throw Error('模型未返回内容');
+    if(!content){let parseFailure=Error('模型响应解析失败，原始响应已保留');parseFailure.code='model_response_parse_failed';parseFailure.rawResponse=rawResponse;parseFailure.rawResponseText=rawResponseText;throw parseFailure}
     let usage=extractModelUsage(rawResponse,request.provider),estimatedInput=estimateModelTokens(modelTextFromMessages(sentMessages)),estimatedOutput=estimateModelTokens(content),inputTokens=usage?.inputTokens??estimatedInput,outputTokens=usage?.outputTokens??estimatedOutput,usageSource=usage?.inputTokens!==null&&usage?.inputTokens!==undefined&&usage?.outputTokens!==null&&usage?.outputTokens!==undefined?'provider':usage?'mixed_estimated':'estimated',inputPrice=Math.max(0,Number(cfg.inputPricePerMillion)||0),outputPrice=Math.max(0,Number(cfg.outputPricePerMillion)||0),inputCost=null,outputCost=null,totalCost=null,costKnown=false;
     if(Number.isFinite(usage?.reportedCostUsd)){totalCost=usage.reportedCostUsd;costKnown=true}else if(inputPrice>0||outputPrice>0){let estimate=estimateModelCost(inputTokens,outputTokens,inputPrice,outputPrice);inputCost=estimate.inputCost;outputCost=estimate.outputCost;totalCost=estimate.total;costKnown=true}
     let adapter=getModelProviderAdapter(request.provider);
     recordModelRuntimeSuccess(cfg,model);recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:request.provider,model,status:'success',latencyMs:Date.now()-started,httpStatus:Number(response.status)||200,errorCode:'',errorMessage:'',attempt:attempt+1,retryScheduled:false,retryDelayMs:0,rateLimited:false,inputTokens,outputTokens,totalTokens:usage?.totalTokens??inputTokens+outputTokens,usageSource,inputCostUsd:inputCost,outputCostUsd:outputCost,totalCostUsd:totalCost,costKnown});
-    releaseModelBudgetReservation(budgetReservation);budgetReservation=null;return{text:content,model,provider:request.provider,adapterId:request.adapterId,requestTemplate:adapter.requestTemplate,responseTemplate:adapter.responseTemplate,rawResponse};
+    releaseModelBudgetReservation(budgetReservation);budgetReservation=null;let safeRaw=sanitizeModelRawResponse(rawResponse,cfg);return{text:content,model,provider:request.provider,adapterId:request.adapterId,requestTemplate:adapter.requestTemplate,responseTemplate:adapter.responseTemplate,rawResponse:safeRaw.raw,rawResponseTruncated:safeRaw.truncated,parseFailures:parseFailures.slice(-3)};
    }catch(err){
     if(externalSignal?.aborted){releaseModelCircuitProbe(cfg,model);lastError=Error('已由用户中断生成');recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:request?.provider||cfg.provider||'unknown',model,status:'failed',latencyMs:Date.now()-started,httpStatus:Number(err?.status)||0,errorCode:'cancelled',errorMessage:'已由用户中断生成',attempt:attempt+1});releaseModelBudgetReservation(budgetReservation);budgetReservation=null;throw lastError}
     lastError=controller.signal.aborted?Error('模型请求超时（'+Math.round(timeout/1000)+'秒）'):err;
     if(Number(err?.status))lastError.status=Number(err.status);
+    if(err?.code==='model_response_parse_failed'){let safeRaw=sanitizeModelRawResponse(err.rawResponse??err.rawResponseText,cfg),failure={model,provider:request?.provider||cfg.provider||'unknown',raw:safeRaw.raw,truncated:safeRaw.truncated,error:safeModelErrorMessage(err),parseError:String(err.parseError||''),at:Date.now()};parseFailures.push(failure);if(parseFailures.length>3)parseFailures.shift();lastError.rawResponse=safeRaw.raw;lastError.rawResponseTruncated=safeRaw.truncated;lastError.parseFailures=parseFailures.slice(-3);delete lastError.rawResponseText;}
     let status=Number(lastError.status)||0,code=modelErrorCode(lastError,controller.signal),retryable=lastError.status===429||status>=500||code==='timeout'||code==='network_or_provider_error',willRetry=attempt<retries&&retryable,delay=willRetry?(status===429?Math.min(30000,Math.max(500,Number(lastError.retryAfter)||500*Math.pow(2,attempt))):Math.min(10000,500*Math.pow(2,attempt))):0;
     if(retryable)recordModelRuntimeFailure(cfg,model,status,lastError.retryAfter,code);else releaseModelCircuitProbe(cfg,model,true);
     recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:request?.provider||cfg.provider||'unknown',model,status:'failed',latencyMs:Date.now()-started,httpStatus:status,errorCode:code,errorMessage:safeModelErrorMessage(lastError),attempt:attempt+1,retryScheduled:willRetry,retryDelayMs:delay,rateLimited:status===429});
@@ -720,7 +728,7 @@ async function callModelWithFallback(cfg,messages,options={}){
    }finally{clearTimeout(timer);if(externalSignal)externalSignal.removeEventListener('abort',abortExternal)}
   }
  }
- releaseModelBudgetReservation(budgetReservation);throw Error('主模型与备用模型均失败：'+(lastError?.message||'未知错误'))
+ releaseModelBudgetReservation(budgetReservation);if(lastError){lastError.parseFailures=parseFailures.slice(-3);if(!lastError.rawResponse&&parseFailures.length)lastError.rawResponse=parseFailures.at(-1).raw;throw lastError}throw Error('主模型与备用模型均失败：未知错误')
 }
 
 

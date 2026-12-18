@@ -65,3 +65,10 @@
 - API 运行时与 Vault 客户端均纳入 CI JavaScript 语法检查；生产构建会继续覆盖动态模块依赖。
 - 最新 CI run #68（50280794925）已触发，当前排队中，待完成后核验。
 - 真实生成仍需用户在网站内完成邮箱登录并保存自己的 Provider API Key；聊天 App 尚未接入，API 中心测试入口不等于聊天系统已完成。
+
+
+## Render 自动部署事件核查（2026-12-18）
+
+- Render 服务配置确认：静态站点 `jiuwo`，仓库 `liwoapi/jiuwo`，分支 `main`，`autoDeploy=yes`。
+- Render 最近 7 天事件记录未出现本轮 main commits 对应的 build/deploy 事件；部署列表最新 live 仍是旧 commit `8da2572`。当前证据指向 GitHub→Render 自动部署触发链路未产生事件，而非新构建失败。
+- 不手动触发部署，以免违反 autoDeploy 已开启时的重复部署规则。后续需要在 Render Dashboard 检查 GitHub 仓库连接/部署事件；未确认前端上线前，不进行真实网页端验收。

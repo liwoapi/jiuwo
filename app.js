@@ -1333,3 +1333,5 @@ cloudInit();
 // Regression suite trigger: per-thread scene and branch-memory isolation.
 
 // Group knowledge isolation regression checkpoint.
+
+// Per-thread draft persistence regression checkpoint.

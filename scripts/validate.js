@@ -1109,3 +1109,5 @@ if (failed) process.exit(1);
 // R144 checkpoint: verify latest group announcement, quote and reaction changes against current main.
 
 // R137 checkpoint: validate message notes, ratings, tags, hidden state and search.
+
+// R184 syntax repair checkpoint: validate the latest main application source.

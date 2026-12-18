@@ -1,3 +1,4 @@
+import { DEFAULT_APP_ORDER, normalizeAppOrder, moveApp, splitAppPages } from './desktop-layout.js';
 const apps = {
   messages: ['聊天', 'MESSAGES', '聊天空间正在准备中', '这里将成为你和角色交流的地方。'],
   contacts: ['联系人', 'CONTACTS', '联系人簿正在准备中', '角色档案、关系与授权会在这里逐步接入。'],
@@ -92,6 +93,91 @@ const savedTheme = localStorage.getItem('jiuwo-theme');
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 
 const pages = $('#app-pages');
+const appGrids = [...pages.querySelectorAll('.app-grid')];
+const appNodes = new Map([...pages.querySelectorAll('.app-item')].map(node => [node.dataset.open, node]));
+let appOrder;
+try {
+  appOrder = normalizeAppOrder(JSON.parse(localStorage.getItem('jiuwo-app-order') || 'null'));
+} catch {
+  appOrder = [...DEFAULT_APP_ORDER];
+}
+
+function renderAppOrder() {
+  const pageItems = splitAppPages(appOrder, 8);
+  appGrids.forEach((grid, index) => {
+    (pageItems[index] || []).forEach(key => {
+      const node = appNodes.get(key);
+      if (node) grid.append(node);
+    });
+  });
+  setPage(Math.min(activePage, Math.max(0, pageItems.length - 1)));
+}
+
+function saveAppOrder() {
+  try { localStorage.setItem('jiuwo-app-order', JSON.stringify(appOrder)); } catch {}
+}
+
+renderAppOrder();
+
+let pressTimer = null;
+let pressOrigin = null;
+let draggingKey = null;
+let hoverKey = null;
+let suppressSwipe = false;
+
+function clearPress() {
+  if (pressTimer) clearTimeout(pressTimer);
+  pressTimer = null;
+  pressOrigin = null;
+}
+
+function finishDrag() {
+  clearPress();
+  if (draggingKey && hoverKey && draggingKey !== hoverKey) {
+    appOrder = moveApp(appOrder, draggingKey, hoverKey);
+    renderAppOrder();
+    saveAppOrder();
+  }
+  pages.querySelectorAll('.app-item').forEach(node => node.classList.remove('is-dragging', 'is-drop-target'));
+  if (draggingKey) suppressSwipe = true;
+  draggingKey = null;
+  hoverKey = null;
+  window.setTimeout(() => { suppressSwipe = false; }, 120);
+}
+
+document.addEventListener('pointerdown', event => {
+  const item = event.target.closest('#app-pages .app-item');
+  if (!item || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  clearPress();
+  pressOrigin = { x: event.clientX, y: event.clientY, key: item.dataset.open };
+  pressTimer = window.setTimeout(() => {
+    draggingKey = pressOrigin?.key || null;
+    if (draggingKey) {
+      item.classList.add('is-dragging');
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+  }, 360);
+});
+
+document.addEventListener('pointermove', event => {
+  if (!pressOrigin) return;
+  const distance = Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y);
+  if (!draggingKey && distance > 9) {
+    clearPress();
+    return;
+  }
+  if (!draggingKey) return;
+  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('#app-pages .app-item');
+  pages.querySelectorAll('.app-item').forEach(node => node.classList.toggle('is-drop-target', node === target && node.dataset.open !== draggingKey));
+  hoverKey = target?.dataset.open || null;
+});
+
+document.addEventListener('pointerup', finishDrag);
+document.addEventListener('pointercancel', finishDrag);
+document.addEventListener('touchend', () => {
+  if (suppressSwipe) return;
+}, { passive: true });
+
 function setPage(next) {
   activePage = Math.max(0, Math.min(1, next));
   pages.style.transform = `translateX(-${activePage * 100}%)`;
@@ -100,6 +186,7 @@ function setPage(next) {
 pages.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
 pages.addEventListener('touchend', event => {
   const delta = event.changedTouches[0].clientX - touchStartX;
+  if (suppressSwipe) return;
   if (Math.abs(delta) > 42) setPage(activePage + (delta < 0 ? 1 : -1));
 }, { passive: true });
 pages.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') touchStartX = event.clientX; });

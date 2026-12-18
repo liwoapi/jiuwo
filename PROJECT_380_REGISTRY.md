@@ -226,7 +226,7 @@
 | R160 | 备用模型、失败回退、请求取消、用户预算上限。 | PRODUCT_SPEC.md · 8. API 中心 | 测试通过 |
 | R161 | 测试台和 prompt 对比工具。 | PRODUCT_SPEC.md · 8. API 中心 | 测试通过 |
 | R162 | Provider / endpoint / model / preset / task route 分层。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
-| R163 | 按角色、会话模式、任务类型路由模型：聊天、剧情规划、记忆提取、摘要、世界树抽取、向量检索、翻译、语音、图片。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
+| R163 | 按角色、会话模式、任务类型路由模型：聊天、剧情规划、记忆提取、摘要、世界树抽取、向量检索、翻译、语音、图片。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R164 | 不同任务设置独立温度、最大输出、上下文预算、超时和重试。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
@@ -931,3 +931,14 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - API Key 仅保存在当前页面会话的 endpoint/model key map，不进入普通项目数据备份；模型档案通过 endpointId 解析实际 Provider、Base URL 与会话密钥。
 - GitHub Actions run #2115（`50225597502`）：R155 三层配置专项通过，语法检查通过；仅 3 项冻结游戏专项失败。R155 更新为「测试通过」。
 - 当前统计按逐行计数：71 项部分实现待完整验收、107 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束，合计 380。
+
+
+## R163 角色 / 会话模式 / 任务模型路由验收（2026-12-18）
+- API 中心提供全局任务路由与会话模式路由；角色详情「模型配置」提供角色级任务/模式覆盖；会话绑定提供会话级任务/模式覆盖。留空继承上级，不覆盖角色原始资料。
+- 任务覆盖涵盖聊天、群聊、通话、主动消息、朋友圈、游戏、剧情规划/主线剧情、记忆提取/整理、摘要、世界树抽取、向量检索/嵌入、翻译、语音与图片。旧任务键 storyPlanning→story、memoryExtraction→memory、worldtreeExtraction→worldtree、vectorRetrieval→embedding 兼容映射。
+- 路由优先级：Thread Task > Role Task > Thread Mode > Thread Profile > Role Mode > Role Profile > Global Task > Global Mode > Global Default。选中 Model Profile 后继承其 Provider、Endpoint、主/备用模型、采样预设、上下文、最大输出、超时、重试、流式、价格与预算设置。
+- 已接入真实调用路径：普通聊天按主线/支线/日常及翻译显示模式选择 task；剧情规划、会话摘要、角色记忆提取、世界树 AI 抽取使用各自任务路由；记忆/世界树提取可取消。摘要与剧情规划等路由允许使用 Vault-backed Endpoint，不要求浏览器持有明文 Key。
+- Actions #2232 / run ID 50236025793：R163 专项 PASS；R146、R155–R163 与会话类型/绑定专项通过；JS 语法检查通过。Workflow 整体仍因 3 项冻结游戏专项失败（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结，不计作本轮非游戏回归失败。
+- 关键提交：Vault 路由兼容 7976393af01b9aeaf88529b5b888002e4a4d644a；翻译路由 877ea7e57b0e13279f294b853e76106462e51e8f；记忆提取 4529d693ea970ef9816dfa815e7618e3f2cf525a；世界树抽取 f9381684818677f277052b4eb5c24c89b7df51b6；R163 测试 d4c3a9f1846654f8dc44a1cd8ba7a89a602924bc；最终路由测试夹具 0fedb32ae5c46662e2d955b7c73f327572ec3ded。
+- Service Worker cache 已更新为 jiuwo-rebuild-v217（当前文件 SHA 7e8c2e1e61846aee811363288586e80889371e14）。代码已提交 main；Render 前端部署、真实 Provider 凭据在线验收与移动端真机验收仍未完成。
+- 当前 380 逐行统计：70 项部分实现待完整验收、115 项自动化测试通过、168 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。

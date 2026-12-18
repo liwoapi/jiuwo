@@ -1290,13 +1290,13 @@
 - 下一入口 R156：API Key 安全保存与服务端加密/代理。游戏继续冻结；Render 部署和移动端真机验收仍未完成。
 
 
-## P145 / R156 API Key 安全存储与代理实现（2026-12-18）
+## P146 / R156 API Key 安全存储与代理自动化验收（2026-12-18）
 - R155 Provider / Endpoint / Model 三层配置已在现有代码中落地：Provider 管理协议类型，Endpoint 管理服务地址与会话密钥，Model Profile 绑定 Provider/Endpoint 并保存具体模型 ID；任务路由和角色/会话模型选择沿用 Profile。
 - R156 新增 Supabase Vault 密钥存储：新增 user_model_api_secrets 元数据表（RLS 开启，anon/authenticated 无表权限），API Key 本体仅写入 Supabase Vault 加密存储；数据库 RPC 仅授予 service_role 执行。
 - 新增 Edge Function model-key-vault（verify_jwt=true）：校验用户登录 JWT；支持保存/列出/删除凭据和代理模型请求。代理读取当前用户自己的 Vault 密钥后访问对应 Provider，不向浏览器返回解密密钥；拒绝非 HTTPS、自带凭据、本地/IP Endpoint。
 - 前端 Endpoint 行新增「安全保存」入口；登录云端账户后可把 Key 保存到 Vault。保存后只在本地状态保存 secureVaultEnabled 标记，不保存 Key；请求改走 Edge Function。未登录时仍可使用仅当前页面内存密钥，且不会进入 localStorage/导出备份。
-- 代码与后端部署已完成，等待本轮 GitHub Actions 自动回归；不把实现登记为测试通过。Render 部署和移动端真机验收仍未完成。
-- 当前统计：72 项部分实现待完整验收、106 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束（合计 380）。下一入口 R157：角色、会话模式和任务类型的多模型路由覆盖。
+- 代码与后端部署已完成。GitHub Actions run #2135（run ID `50226076890`）语法检查通过，全部非游戏产品断言通过；仅 3 项冻结游戏专项失败，按冻结约定不处理。R156 更新为「测试通过」。真实账户保存/代理端到端体验需用户登录后才能完成；当前项目尚无 auth.users 账户记录。Render 部署和移动端真机验收仍未完成。
+- 当前统计：70 项部分实现待完整验收、108 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束（合计 380）。下一入口 R157：角色、会话模式和任务类型的多模型路由覆盖。
 
 
 ## P145 / R148–R155 检索与 API 中心验收（2026-12-18）
@@ -1317,3 +1317,12 @@
 - 当前 380 逐行统计：108 项测试通过、70 项已实现/待完整验收、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束（合计 380）。
 - 本阶段边界：R134–R156 收口；下一项 R157。按用户要求，此处暂停，不自动推进 R157，先由用户核对阶段记忆与进度。
 - 部署口径：Supabase Vault/Edge Function 已部署；Render 前端部署和移动端真机验收仍未完成，不得声称整站上线验收完成。
+
+
+## P146 / R156 最新验收同步（2026-12-18）
+- R156 API Key 安全存储：Supabase Vault 负责加密保存，user_model_api_secrets 仅存凭据元数据与 Vault secret_id；RLS 开启，anon/authenticated 无直接读取/写入权限；保存/读取/删除 RPC 仅授予 service_role。
+- model-key-vault Edge Function v1 ACTIVE，verify_jwt=true；用户 JWT 验证后执行 list/save/delete/proxy，代理读取 Vault 明文仅在服务端内部使用，不向浏览器返回 Key。
+- Endpoint 行支持安全保存与删除 Vault Key；成功保存后清空当前页面的临时密钥映射，浏览器状态只保留 secureVaultEnabled 标记；请求经 Edge Function 代理。
+- GitHub Actions run #2135（50226076890）：JS 语法检查通过，全部非游戏产品断言通过，包括 R155、R156；仅 3 项冻结游戏专项失败。R156 更新为「测试通过」。
+- 当前统计以 Registry 逐行统计为准：70 项部分实现待完整验收、108 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局约束，合计 380。下一入口 R157。
+- 说明：当前 Supabase auth.users 账户数为 0，因此尚未用真实登录账户执行 API Key 保存与上游模型请求的端到端人工验收；功能代码、数据库权限和自动化产品断言已通过。Render 部署及移动端真机验收仍未完成。

@@ -694,7 +694,7 @@ checks.push(['R158 normalizes model capabilities, estimates tokens and per-milli
 
 
 let r159ModelRequestTelemetryWorks=false;try{
- const start=app.indexOf("function estimateModelTokens("),end=app.indexOf(String.fromCharCode(10)+"function modelCapabilitiesFromMetadata",start),mockState={modelRequestLogs:[]};let saves=0;
+ const start=app.indexOf("function estimateModelTokens("),end=app.indexOf(String.fromCharCode(10)+"function modelCapabilitiesFromMetadata",start),mockState={modelRequestLogs:[],settings:{hideSensitiveModelLogDetails:false}};let saves=0;
  const helpers=new Function("MODEL_CAPABILITY_OPTIONS","state","save","esc",app.slice(start,end)+";return {extractModelUsage,modelErrorCode,safeModelErrorMessage,recordModelRequestLog,modelUsageDashboard,estimateModelCost}")([["text","文本"]],mockState,()=>saves++,x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
  const openai=helpers.extractModelUsage({usage:{prompt_tokens:120,completion_tokens:30,total_tokens:150}},"openai-compatible"),anthropic=helpers.extractModelUsage({usage:{input_tokens:88,output_tokens:22}},"anthropic"),gemini=helpers.extractModelUsage({usageMetadata:{promptTokenCount:70,candidatesTokenCount:14,totalTokenCount:84}},"gemini"),openrouter=helpers.extractModelUsage({usage:{prompt_tokens:10,completion_tokens:5,cost:.00012}},"openrouter"),stream=helpers.extractModelUsage({chunks:[JSON.stringify({choices:[{delta:{content:"x"}}]}),JSON.stringify({usage:{prompt_tokens:5,completion_tokens:2,total_tokens:7}})]},"openai-compatible");
  for(let i=0;i<305;i++)helpers.recordModelRequestLog({task:"chat",status:"success",model:"m"+i,prompt:"must never persist",apiKey:"sk-secretsecretsecret",requestBody:"private"});

@@ -1366,3 +1366,18 @@
 - R158 自动化测试夹具补齐全部能力枚举，避免测试本身因枚举表不完整误判。最终 Actions run #2164（50231096237）：R158 通过；R143–R158 全部非游戏产品断言通过；仅 3 项冻结游戏专项失败。
 - 最终 Service Worker cache 为 jiuwo-rebuild-v208；更新提交 f15a4b760184e5ad725e4a698ff3ef8d6e928b9a。最终 R158 测试提交 0f60e3ccc987461d1dafb1add3959b796bb91480。
 - 本轮最终部署边界：model-key-vault v3 已部署；真实用户登录后的 Vault models action 仍因 auth.users 当前为 0 而未人工端到端验收。Render 前端部署与移动端真机验收仍未完成。
+
+
+## P149 / R159 模型请求日志、Token 用量、费用历史与重试策略（2026-12-18）
+- R159 已实现并通过自动化回归。模型调用成功和失败都会写入用户本机状态中的最近请求日志；每条只保存时间、任务、会话模式、模型档案 ID、Provider、模型 ID、成功/失败、耗时、HTTP 状态、错误码、脱敏错误摘要、尝试次数、重试等待、429 限流标记、输入/输出/总 Token、用量来源和费用字段。明确使用字段 allowlist，拒绝提示词、模型回复、API Key、请求体等任意额外字段；日志最多保留 300 条。
+- 用量解析支持 OpenAI-compatible / OpenRouter usage.prompt_tokens/completion_tokens、Anthropic usage.input_tokens/output_tokens、Gemini usageMetadata.promptTokenCount/candidatesTokenCount，并检查 SSE 流式 chunks 中供应商提供的 usage 事件。供应商提供完整 Token 时标记 provider；缺项时标记 mixed_estimated；无 usage 时按实际发送前上下文裁剪后的文本和返回文本作字符启发式估算并标记 estimated；失败请求不虚构 Token。
+- 费用来源优先采用 Provider 返回的实际 usage.cost；否则按 Profile 的输入/输出 USD 每百万 Token 单价计算。未设置价格且 Provider 未报告费用时显示未计价，不将未知价格误记为零。费用历史随请求记录保存。
+- API 中心新增模型用量与请求日志仪表盘：近 30 天请求总量、成功/失败、供应商实际 Token、估算 Token、已知费用 USD、429 限流次数；显示最近 60 条明细，包含延迟、尝试次数、重试等待、错误码、Token 与费用。支持 CSV 导出和用户主动清空。CSS 增加窄屏横向滚动表格样式。
+- 重试策略：保留 Profile 0–3 次重试设置；429 读取 Retry-After（秒或 HTTP 日期）并采用 0.5 秒起步、有 30 秒上限的等待；5xx、网络错误与超时采用有上限的指数退避；配置错误与其他非 429 4xx 不重试。每次尝试单独留痕，最终成功记录真实耗时、用量与费用。
+- 日志只包含运行元数据，不包含对话内容或密钥；本机 localStorage 保存，开启云端同步后随现有用户状态备份。没有新增集中式服务端日志表，不把不同用户的日志混在一起。
+- 自动化验证：Actions #2179 / run ID 50232163812 中 R159 断言 PASS；模拟集成测试验证首个请求 429、按 Retry-After 重试后成功，记录两条尝试、实际 usage 20/10/30 Token、按输入/输出单价计算总费用 $0.000080，并确认提示词不出现在日志中。辅助测试覆盖 OpenAI、Anthropic、Gemini、OpenRouter 与 SSE usage 格式、300 条保留上限、日志 allowlist、错误码和密钥脱敏。
+- GitHub Actions #2179 整体显示 failure，但仅 3 项冻结游戏专项失败（游戏请求中断、超时提示、投票规则）；R159 与此前非游戏产品断言均通过。游戏中心依用户要求继续冻结。
+- 关键提交：app.js c1e1c853c8a0d7cca57d10d5948a342ba9c83d6a；app.css 69482cededa855d4708342c2f8c4eebb5fc3c2da；scripts/validate.js dff81ab6c594bf3d8211f5bdd040fa0d437ba6d3；Service Worker 311ee0584d63a2c0419136d90fd5612430842749，缓存版本 jiuwo-rebuild-v212；Registry f7cc16cf0b019390a970f46a4e34b8ae1f2848bf。
+- 部署边界：代码已提交 main；本轮未进行 Render 前端发布，也未进行移动端真机验收或真实供应商凭据下的现场计费验证。模拟响应验证不等于真实账单验收。
+- 当前 380 逐行统计：70 项部分实现待完整验收、111 项自动化测试通过、172 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一入口以 Registry 下一条官方需求为准，游戏中心继续冻结。

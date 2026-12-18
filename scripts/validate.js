@@ -1235,6 +1235,25 @@ let r189SocialSimulationNeverClaimsRealWechatIntegration=false;try{
 }catch{}
 checks.push(['R189 social/contact/chat/notification screens explicitly disclose a self-contained fictional in-app simulation, deny real WeChat login/read/send/control, and contain no real WeChat OAuth/API integration endpoints',r189SocialSimulationNeverClaimsRealWechatIntegration]);
 
+
+let r190IndependentSocialAccountBlocksReportsAndPrivacyWork=false;try{
+ const start=app.indexOf("function socialPostActorKey("),end=app.indexOf("function socialHome(",start),state={roles:[{name:"角色甲"}],socialProfile:{displayName:"我",handle:"jiuwo_user",bio:""},socialBlocks:[],socialReports:[],posts:[{id:"p1",author:"role",authorRoleIndex:0,roleIndex:0,roleName:"角色甲",text:"模拟动态",scope:"公开"}]};
+ let modalCallback=null,modalHtml="",toastText="";
+ const api=new Function("state","toast","save","render","openModal","$","esc",app.slice(start,end)+";return {socialPostActorKey,socialPostIsBlocked,socialBlockPostAuthor,socialUnblockActor,socialReportPost,editSocialProfile}")(state,x=>toastText=x,()=>true,()=>{},(title,html,cb)=>{modalHtml=html;modalCallback=cb},id=>({value:({socialReportReason:"隐私泄露",socialReportDetails:"测试说明",socialProfileName:"新昵称",socialProfileHandle:"new_handle",socialProfileBio:"简介"}[id]||"")}),x=>String(x??""));
+ const key=api.socialPostActorKey(state.posts[0]),initiallyVisible=!api.socialPostIsBlocked(state.posts[0]);
+ api.socialBlockPostAuthor(0);const blocked=state.socialBlocks.length===1&&state.socialBlocks[0].actorKey==="role:0"&&api.socialPostIsBlocked(state.posts[0]);
+ api.socialUnblockActor(0);const unblocked=state.socialBlocks.length===0&&!api.socialPostIsBlocked(state.posts[0]);
+ api.socialReportPost(0);const reportForm=modalHtml.includes("举报原因")&&modalHtml.includes("本机待处理记录")&&typeof modalCallback==="function";modalCallback?.();
+ const reportSaved=state.socialReports.length===1&&state.socialReports[0].targetId==="p1"&&state.socialReports[0].reason==="隐私泄露"&&state.socialReports[0].status==="本地待处理";
+ api.editSocialProfile();const profileForm=modalHtml.includes("账号 ID（仅酒窝内部）")&&typeof modalCallback==="function";modalCallback?.();
+ const profileSaved=state.socialProfile.displayName==="新昵称"&&state.socialProfile.handle==="new_handle"&&state.socialProfile.bio==="简介";
+ const ui=app.includes("id=\"editSocialProfile\"")&&app.includes("data-social-block-post=")&&app.includes("data-social-report-post=")&&app.includes("data-social-unblock=")&&app.includes("section('已屏蔽账号'")&&app.includes("section('我的举报记录'");
+ const isolation=app.includes("function simulatedSocialBoundaryNotice()")&&app.includes("与真实微信账号、好友、消息及支付系统完全无关")&&app.includes("不会登录、读取、发送消息或控制真实微信");
+ const defaults=app.includes("socialProfile:{displayName:'我',handle:'jiuwo_user',bio:''},socialBlocks:[],socialReports:[]")&&app.includes("s.socialProfile=Object.assign(structuredClone(initial.socialProfile)");
+ r190IndependentSocialAccountBlocksReportsAndPrivacyWork=key==="role:0"&&initiallyVisible&&blocked&&unblocked&&reportForm&&reportSaved&&profileForm&&profileSaved&&ui&&isolation&&defaults;
+}catch{}
+checks.push(['R190 provides an independent in-app social profile, persistent block/unblock controls that hide blocked authors, local report records with reasons/details, and clear separation from real WeChat',r190IndependentSocialAccountBlocksReportsAndPrivacyWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

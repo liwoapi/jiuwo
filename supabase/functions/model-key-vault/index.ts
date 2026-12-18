@@ -163,11 +163,34 @@ Deno.serve(async (req: Request) => {
         const id = provider === "gemini" && rawId.startsWith("models/") ? rawId.slice(7) : rawId;
         if (!id || id.length > 200) return null;
         const meta = typeof item === "string" ? {} : item;
+        const architecture = (meta.architecture && typeof meta.architecture === "object") ? meta.architecture as Record<string, unknown> : {};
+        const inputModalities = Array.isArray(architecture.input_modalities) ? architecture.input_modalities.map(String) : [];
+        const outputModalities = Array.isArray(architecture.output_modalities) ? architecture.output_modalities.map(String) : [];
+        const supported = Array.isArray(meta.supported_parameters) ? meta.supported_parameters.map(String) : [];
+        const methods = Array.isArray(meta.supportedGenerationMethods) ? meta.supportedGenerationMethods.map(String) : [];
+        const capabilities: string[] = [];
+        if (provider === "gemini") {
+          if (methods.some((value) => value.toLowerCase().includes("generatecontent"))) capabilities.push("text");
+          if (methods.some((value) => /embedcontent|batchembedcontents/i.test(value))) capabilities.push("embeddings");
+        }
+        if (provider === "openrouter") {
+          if (inputModalities.includes("text")) capabilities.push("text");
+          if (inputModalities.includes("image")) capabilities.push("vision");
+          if (inputModalities.includes("audio")) capabilities.push("audioInput");
+          if (outputModalities.includes("image")) capabilities.push("imageGeneration");
+          if (outputModalities.includes("audio")) capabilities.push("audioOutput");
+          if (supported.includes("tools")) capabilities.push("tools");
+          if (supported.includes("response_format")) capabilities.push("json");
+        }
+        const contextWindow = Number(meta.input_token_limit ?? meta.context_length ?? 0) || 0;
+        if (contextWindow >= 128000) capabilities.push("longContext");
         return {
           id,
-          contextWindow: Number(meta.input_token_limit ?? meta.context_length ?? 0) || 0,
+          contextWindow,
           maxTokens: Number(meta.output_token_limit ?? meta.max_output_tokens ?? 0) || 0,
-          capabilities: Array.isArray(meta.supportedGenerationMethods) ? meta.supportedGenerationMethods : [],
+          inputPricePerMillion: Number((meta.pricing as Record<string, unknown> | undefined)?.prompt ?? 0) * 1000000,
+          outputPricePerMillion: Number((meta.pricing as Record<string, unknown> | undefined)?.completion ?? 0) * 1000000,
+          capabilities,
           source: "provider-metadata",
         };
       }).filter(Boolean).slice(0, 500) : [];

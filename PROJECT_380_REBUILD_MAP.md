@@ -77,3 +77,9 @@
 - Render 静态站点仍绑定 `liwoapi/jiuwo` 的 `main`，autoDeploy=yes，但 Build Command=`echo 'Publishing JIUWO static site'`、Publish Directory=`.`，与 Vite `dist` 构建产物不一致。
 - 当前 Render 可用工具无法更新已有静态站点的 build/publish 配置；不新建重复生产站点，不冒险更改服务。
 - 线上部署验收阻塞条件：Dashboard 配置 `npm install && npm run build` 与 `dist`，检查 GitHub integration/webhook，然后等待新 commit 自动部署。
+
+
+## SSE 解析回归修复待验收（2026-12-18）
+
+- SSE 帧解析增加 CRLF/LF 与多行 data 测试时，CI 发现换行正则双重转义问题；已修复。
+- 修复 commit `262ce93f6a439318d5ed8450ca22919c8cc4fe6e` 的 run #81（50298117925）仍排队，待通过后再更新状态。

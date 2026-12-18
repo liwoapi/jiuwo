@@ -1123,3 +1123,13 @@
 - Supabase Edge Function v2 已部署。当前 Supabase auth.users 账户数仍为 0，故 Vault-backed models action 尚未用真实登录账户人工验收。Render 前端部署和移动端真机验收未完成。
 - Registry 逐行统计：70 项部分实现待完整验收、110 项测试通过、173 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 下一入口 R159：模型请求日志、Token 使用统计与费用历史。每完成完整模块后更新 Registry、Progress、Recovery 与 Memory，再暂停核对。
+
+
+### R158 最终核验补充（以本段为准）
+- OpenRouter 模型目录进一步读取 architecture 模态、supported_parameters、context_length 与 pricing.prompt/completion；能力标签显式映射为 vision、imageGeneration、tools、json、longContext；价格换算为 USD / 1M Token 后填入 Profile。供应商没有提供元数据时不猜测。
+- model-key-vault Edge Function 最终版本 v3，ACTIVE、verify_jwt=true；源码提交 9db21400371a07294b0d03f73a06fef25c04c9ae。
+- OpenRouter 模拟目录测试通过，验证认证头、请求地址、上下文、价格、能力解析。R158 自动化测试夹具已补齐完整能力枚举。
+- 最终 Actions run #2164 / 50231096237：R158 与 R143–R158 所有非游戏断言通过；Workflow 总 failure 仅由 3 项冻结游戏专项造成。
+- 最终 SW cache：jiuwo-rebuild-v208（提交 f15a4b760184e5ad725e4a698ff3ef8d6e928b9a）；最终 R158 测试提交 0f60e3ccc987461d1dafb1add3959b796bb91480；Progress 补充提交 7f16fa517f9f0fe7262de3453d462fe45d79cb17。
+- Registry 仍为 70 项部分实现待完整验收、110 项测试通过、173 项待逐项核验、14 项游戏冻结、13 项持续约束。下一项 R159。
+- 真实登录用户 Vault 模型目录调用尚未人工端到端验收（auth.users 当前 0）；Render 前端部署与移动端真机验收未完成。

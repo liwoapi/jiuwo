@@ -735,6 +735,30 @@ let r163RoleSessionTaskRoutingWorks=false;try{
 }catch{}
 checks.push(['R163 routes chat, story planning, memory extraction, summary, world-tree extraction, vector retrieval, translation, voice and image through role/session/task profile layers; legacy task aliases remain compatible and active summary/story/memory/world-tree/translation flows use their dedicated routes',r163RoleSessionTaskRoutingWorks]);
 
+
+let r164TaskExecutionBudgetsAreIndependent=false;try{
+ const aliases={storyPlanning:"story",memoryExtraction:"memory",worldtreeExtraction:"worldtree",vectorRetrieval:"embedding"};
+ const profiles=[
+  {id:"chatP",model:"chat-model",provider:"openai-compatible",base:"https://chat.example/v1",temperature:.2,maxTokens:1200,contextWindow:8000,timeout:12000,retries:0},
+  {id:"storyP",model:"story-model",provider:"openai-compatible",base:"https://story.example/v1",temperature:1.1,maxTokens:4200,contextWindow:64000,timeout:65000,retries:2},
+  {id:"memoryP",model:"memory-model",provider:"openai-compatible",base:"https://memory.example/v1",temperature:.1,maxTokens:700,contextWindow:16000,timeout:25000,retries:1}
+ ];
+ const state={roles:[],modelProfiles:profiles,modelEndpoints:[],modelPresets:[],modelRoutes:{chat:"chatP",storyPlanning:"storyP",memoryExtraction:"memoryP",default:"chatP"},modelModeRoutes:{}};
+ const gs=app.indexOf("function getModelConfig("),ge=app.indexOf(String.fromCharCode(10)+"function trimModelMessages",gs),getConfig=new Function("MODEL_TASK_ALIASES","state","modelEndpointKeys","modelProfileKeys","roleApiConfigs","apiConfig",app.slice(gs,ge)+";return getModelConfig")(aliases,state,{}, {},[],{});
+ const chat=getConfig(null,"chat"),story=getConfig(null,"storyPlanning"),memory=getConfig(null,"memoryExtraction");
+ const ts=app.indexOf("function trimModelMessages("),te=app.indexOf(String.fromCharCode(10)+"const activeChatControllers",ts),trim=new Function(app.slice(ts,te)+";return trimModelMessages")();
+ const trimmed=trim([{role:"system",content:"s".repeat(100)},{role:"user",content:"old".repeat(1500)},{role:"assistant",content:"latest".repeat(400)}],1024);
+ const rs=app.indexOf("function resolveModelSampling("),re=app.indexOf(String.fromCharCode(10)+"function buildOpenAICompatibleRequest",rs),resolve=new Function(app.slice(rs,re)+";return resolveModelSampling")();
+ const bs=app.indexOf("function buildOpenAICompatibleRequest("),be=app.indexOf(String.fromCharCode(10)+"function buildOpenRouterRequest",bs),build=new Function("resolveModelSampling","normalizeApiBase",app.slice(bs,be)+";return buildOpenAICompatibleRequest")(resolve,x=>String(x||"").replace(/\\/+$/,""));
+ const request=build(story,story.model,[{role:"user",content:"test"}]);
+ const callStart=app.indexOf("async function callModelWithFallback("),callEnd=app.indexOf(String.fromCharCode(10)+"\nasync function requestGameModel(",callStart),callSource=app.slice(callStart,callEnd);
+ const saveFields=["maxTokens:Number($('modelProfileMaxTokens').value)","contextWindow:Number($('modelProfileContext').value)","timeout:Number($('modelProfileTimeout').value)","retries:Number($('modelProfileRetries').value)"];
+ const loadFields=["$('modelProfileMaxTokens').value=p.maxTokens","$('modelProfileContext').value=p.contextWindow","$('modelProfileTimeout').value=p.timeout","$('modelProfileRetries').value=p.retries"];
+ r164TaskExecutionBudgetsAreIndependent=chat.profileId==="chatP"&&story.profileId==="storyP"&&memory.profileId==="memoryP"&&chat.temperature===.2&&chat.maxTokens===1200&&chat.contextWindow===8000&&chat.timeout===12000&&chat.retries===0&&story.temperature===1.1&&story.maxTokens===4200&&story.contextWindow===64000&&story.timeout===65000&&story.retries===2&&memory.temperature===.1&&memory.maxTokens===700&&memory.contextWindow===16000&&memory.timeout===25000&&memory.retries===1&&trimmed.length===2&&trimmed[0].role==="system"&&trimmed[1].content.startsWith("latest")&&resolve(story).temperature===1.1&&request.body.max_tokens===4200&&request.body.temperature===1.1&&callSource.includes("retries=Math.max(0,Math.min(3,Number(cfg.retries)||0))")&&callSource.includes("Number(options.timeout)||Number(cfg.timeout)||60000")&&callSource.includes("trimModelMessages(messages,cfg.contextWindow)")&&saveFields.every(x=>app.includes(x))&&loadFields.every(x=>app.includes(x))&&app.includes("Number(p.maxTokens)||2048")&&app.includes("Number(p.contextWindow)||32000")&&app.includes("Number.isFinite(Number(p.timeout))")&&app.includes("Number.isFinite(Number(p.retries))")&&app.includes(" · 温度 '+Number(p.temperature??0.7)+' · 输出 '+Number(p.maxTokens||0)+' Token · 上下文 '+Number(p.contextWindow||0)+' Token · 超时 '+Number(p.timeout||60000)+'ms · 重试 '+Number(p.retries||0)+' 次")&&app.includes('id="modelProfileTemperature"')&&app.includes('id="modelProfileMaxTokens"')&&app.includes('id="modelProfileContext"')&&app.includes('id="modelProfileTimeout"')&&app.includes('id="modelProfileRetries"');
+}catch{}
+checks.push(['R164 isolates temperature, max output, context budget, timeout and retries per routed Model Profile; persists/loads these fields, applies context trimming and provider request limits, and uses profile-specific retry/timeout values',r164TaskExecutionBudgetsAreIndependent]);
+
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -65,7 +65,7 @@ test('extracts streaming deltas for OpenAI-compatible, Anthropic and Gemini', ()
 
 
 test('parses SSE data frames with CRLF, multiline data and terminal markers', () => {
-  assert.deepEqual(parseSseDataFrame('event: message\\r\\ndata: {"type":"delta",\\r\\ndata: "text":"hello"}'), { type: 'delta', text: 'hello' });
+    assert.deepEqual(parseSseDataFrame(['event: message', 'data: {"type":"delta",', 'data: "text":"hello"}'].join(String.fromCharCode(13, 10))), { type: 'delta', text: 'hello' });
   assert.equal(parseSseDataFrame('data: [DONE]'), null);
   assert.equal(parseSseDataFrame('data: not-json'), null);
 });

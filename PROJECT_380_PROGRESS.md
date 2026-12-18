@@ -1478,3 +1478,16 @@
 - Supabase 官方文档已宣布 anon/service_role 将于 2027 年初弃用；前端已用 sb_publishable，service_role 仍只在 Edge Function 环境变量中。后续待确认新 secret-key 环境和 SDK 支持后迁移到专用 sb_secret。
 - 当前统计：70 项部分实现待完整验收、118 项自动化测试通过、165 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一项官方需求：R167（以 Registry 中的下一条为准）。用户授权自主连续推进，不再等待逐模块确认。
+
+
+## P157 / R167 模型失败回退、熔断、限流与预算（2026-12-18）
+- R167 已完成并通过自动化专项。熔断按 Provider+Endpoint+Model 隔离：连续 3 次 5xx/超时/网络失败后 OPEN 60 秒，之后半开单探测；成功即清除，非瞬态错误不触发熔断。
+- 429 独立限流冷却：读取 Retry-After 秒数或 HTTP 日期，范围 1 秒至 5 分钟；无头时默认 15 秒。主模型被熔断/限流时自动跳过，继续尝试备用模型。状态记录 blocked / circuit_open / rate_limited，不记录敏感数据。
+- Vault-backed proxy 的 Edge Function model-key-vault v5 透传 Retry-After 并暴露响应头，JWT 验证开启。Edge Function ACTIVE v5。
+- R159 429/5xx 指数退避重试、R160 每日/月度预算硬上限、并发费用预留、未计价请求拦截、主备回退和取消释放保持有效。预算先预留，成功/失败/取消释放。
+- API 中心新增熔断/限流状态面板和手动重置；保护状态仅存当前页面内存，不进入备份。
+- R167 专项覆盖三次 5xx 熔断、60 秒 OPEN、半开单探测、成功复位、429 Retry-After/default cooldown、备份模型隔离、预算集成、取消优先级、Vault Retry-After 透传与 UI。Actions #2282 / 50238530161：R167 PASS，R146–R167 非游戏专项、R159 日志、R160 预算、R166 Vault 与 JS 语法检查通过；整体 Workflow failure 仅由 3 项冻结游戏断言造成。
+- 代码提交：熔断/限流 02691548b9eb8141abda6b0bd0cb5916566340cb；取消优先级 d28f14a99f499200da5ccba271a1523cc4d29cf7；Vault Retry-After 透传 fc074a62184b6229de7423d253bc14288a74b829；测试最终 7652b1a9a98cdf3a7cc65069d9da5ba2bffabbe8；Edge Function v5；SW cache jiuwo-rebuild-v224。
+- 真实 Provider 429/5xx 压测尚未完成：项目 auth.users=0、Vault key rows=0；自动化保护逻辑通过，真实供应商验收待真实用户 Key。
+- 当前统计：70 项部分实现待完整验收、119 项自动化测试通过、164 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一项官方需求：R168「模型响应解析失败时保留原始响应，避免破坏聊天状态」。用户授权自主连续推进，不再逐模块等待确认。

@@ -926,6 +926,21 @@ let r174ProactiveQueueCancelAuditWorks=false;try{
 }catch{}
 checks.push(['R174 proactive work is deduplicated and prioritized in a persisted queue; users can cancel queued work or abort an active model request; queue, sent, skipped, failed and cancelled outcomes are recorded in a bounded audit trail',r174ProactiveQueueCancelAuditWorks]);
 
+
+let r175ProactiveSimulationDisclosureWorks=false;try{
+ const promptStart=app.indexOf("let system='你是酒窝虚拟手机中的角色模拟模型"),promptEnd=app.indexOf(";let result=await callModelWithFallback",promptStart),prompt=app.slice(promptStart,promptEnd);
+ const bubbleStart=app.indexOf("let proactive=x.proactive===true"),bubbleEnd=app.indexOf("function setThreadArchived",bubbleStart),bubble=app.slice(bubbleStart,bubbleEnd);
+ r175ProactiveSimulationDisclosureWorks=promptStart>=0&&promptEnd>promptStart&&prompt.includes("用户配置的主动联系规则")&&prompt.includes("不得声称自己在现实中持续思考")&&prompt.includes("不得把本次模拟行为描述为后台真实人物活动")&&!prompt.includes("不要提及你是AI")&&!prompt.includes("像真实的人一样")&&bubble.includes("角色模拟主动消息")&&bubble.includes("simulationType");
+}catch{}
+checks.push(['R175 proactive messages are explicitly identified in the UI as simulated behavior initiated by user-configured rules; model instructions prohibit claims of real consciousness, ongoing real-world thought or real relationships',r175ProactiveSimulationDisclosureWorks]);
+
+let r176ProactiveMessageProvenanceWorks=false;try{
+ const sendStart=app.indexOf("async function runProactiveContact("),sendEnd=app.indexOf("const proactiveCancelledRoles",sendStart),send=app.slice(sendStart,sendEnd);
+ const itemStart=send.indexOf("thread.items.push({from:'them'"),itemEnd=send.indexOf("});",itemStart),item=send.slice(itemStart,itemEnd);
+ r176ProactiveMessageProvenanceWorks=item.includes("simulationType:'user_configured_proactive'")&&item.includes("roleIndex:ri")&&item.includes("roleName:role.name")&&item.includes("triggerType:trigger?.type||'routine'")&&item.includes("triggerReason:reason")&&item.includes("triggerKey:trigger?.key||null")&&item.includes("model:String(cfg.model||'')")&&item.includes("generatedAt:stamp")&&app.includes("x.proactiveMeta?.triggerReason")&&app.includes("x.proactiveMeta?.model");
+}catch{}
+checks.push(['R176 each generated proactive message persists its role, trigger type/key/reason, selected model and generation timestamp, and displays the trigger reason and model alongside the simulated-message label',r176ProactiveMessageProvenanceWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProviderRequest, parseProviderResponse } from '../src/model-runtime.js';
+import { buildProviderRequest, parseProviderResponse, extractStreamDelta } from '../src/model-runtime.js';
 
 test('builds OpenAI-compatible chat request', () => {
   const body = buildProviderRequest('openai-compatible', 'gpt-test', [
@@ -49,4 +49,16 @@ test('parses OpenAI, Anthropic and Gemini text responses', () => {
 test('rejects empty or unsupported model requests', () => {
   assert.throws(() => buildProviderRequest('openai-compatible', '', [{ role: 'user', content: 'Hi' }]), /模型/);
   assert.throws(() => buildProviderRequest('unsupported', 'model', [{ role: 'user', content: 'Hi' }]), /支持/);
+});
+
+test('extracts streaming deltas for OpenAI-compatible, Anthropic and Gemini', () => {
+  assert.equal(extractStreamDelta('openai-compatible', {
+    choices: [{ delta: { content: 'A' }, finish_reason: null }]
+  }).text, 'A');
+  assert.equal(extractStreamDelta('anthropic', {
+    type: 'content_block_delta', delta: { type: 'text_delta', text: 'B' }
+  }).text, 'B');
+  assert.equal(extractStreamDelta('gemini', {
+    candidates: [{ content: { parts: [{ text: 'C' }] } }]
+  }).text, 'C');
 });

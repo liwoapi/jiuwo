@@ -803,6 +803,32 @@ let r166VaultKeySecurityWorks=false;try{
 checks.push(['R166 keeps provider keys in encrypted Vault, supports in-place rotation and deletion, scopes access to authenticated user/service role, keeps keys out of browser persistence/logs/public bundles, and redacts echoed credentials from proxy errors',r166VaultKeySecurityWorks]);
 
 
+
+let r167CircuitBreakerRateLimitFallbackAndBudgetGuardsWork=false;try{
+ const gs=app.indexOf("const MODEL_CIRCUIT_FAILURE_THRESHOLD"),ge=app.indexOf(String.fromCharCode(10)+"async function callModelWithFallback",gs),guardSource=app.slice(gs,ge);
+ const runtime=new Function("let modelCircuitState={},modelRateLimitState={};"+guardSource+";return {checkModelRuntimeGuards,recordModelRuntimeSuccess,recordModelRuntimeFailure,modelRuntimeGuardRows,clearModelRuntimeGuards}")();
+ const cfg={provider:"openai-compatible",endpointId:"endpoint-a",model:"primary"};
+ let first=runtime.checkModelRuntimeGuards(cfg,"primary",1000);
+ runtime.recordModelRuntimeFailure(cfg,"primary",500,0,"network_or_provider_error",1000);
+ runtime.recordModelRuntimeFailure(cfg,"primary",502,0,"network_or_provider_error",2000);
+ const opened=runtime.recordModelRuntimeFailure(cfg,"primary",503,0,"network_or_provider_error",3000);
+ const blocked=runtime.checkModelRuntimeGuards(cfg,"primary",3001),backup=runtime.checkModelRuntimeGuards(cfg,"backup",3001);
+ const half=runtime.checkModelRuntimeGuards(cfg,"primary",63001),busy=runtime.checkModelRuntimeGuards(cfg,"primary",63002);
+ runtime.recordModelRuntimeSuccess(cfg,"primary");const closed=runtime.checkModelRuntimeGuards(cfg,"primary",63003);
+ runtime.recordModelRuntimeFailure(cfg,"primary",429,5000,"rate_limit",70000);
+ const rateBlocked=runtime.checkModelRuntimeGuards(cfg,"primary",70001),rateExpired=runtime.checkModelRuntimeGuards(cfg,"primary",75001);
+ runtime.recordModelRuntimeFailure(cfg,"primary",429,0,"rate_limit",80000);
+ const defaultRate=runtime.modelRuntimeGuardRows(80001).some(x=>x.kind==="rate_limit"&&x.waitMs===14999);
+ const rows=runtime.modelRuntimeGuardRows(80001);runtime.clearModelRuntimeGuards();const cleared=runtime.modelRuntimeGuardRows(80001).length===0;
+ const cs=app.indexOf("async function callModelWithFallback("),ce=app.indexOf(String.fromCharCode(10)+"\nasync function requestGameModel(",cs),call=app.slice(cs,ce);
+ const guardUi=app.includes("function modelRuntimeGuardDashboard()")&&app.includes("modelRuntimeGuardDashboard()+presetManager")&&app.includes("id=\"clearModelRuntimeGuards\"")&&app.includes("if(e.target.id==='clearModelRuntimeGuards'){clearModelRuntimeGuards()");
+ const retryAfter=call.includes("response.headers?.get?.('retry-after')")&&call.includes("status===429")&&call.includes("retryAfter");
+ const budget=call.indexOf("reserveModelBudget(cfg,messages,options)")>=0&&call.indexOf("reserveModelBudget(cfg,messages,options)")<call.indexOf("for(let model of models)")&&call.includes("releaseModelBudgetReservation(budgetReservation)");
+ r167CircuitBreakerRateLimitFallbackAndBudgetGuardsWork=!first.blocked&&opened.opened&&blocked.blocked&&blocked.code==="circuit_open"&&!backup.blocked&&half.halfOpen&&busy.blocked&&busy.code==="circuit_half_open_busy"&&!closed.blocked&&rateBlocked.blocked&&rateBlocked.code==="rate_limited"&&!rateExpired.blocked&&defaultRate&&rows.length>0&&cleared&&retryAfter&&budget&&guardUi&&call.includes("checkModelRuntimeGuards(cfg,model)")&&call.includes("recordModelRuntimeFailure(cfg,model,status,lastError.retryAfter,code)")&&call.includes("recordModelRuntimeSuccess(cfg,model)")&&call.includes("status:'blocked'")&&call.includes("backupModel")&&app.includes("MODEL_CIRCUIT_FAILURE_THRESHOLD=3")&&app.includes("MODEL_CIRCUIT_COOLDOWN_MS=60000")&&app.includes("MODEL_RATE_LIMIT_DEFAULT_MS=15000")&&app.includes("已记录的成功请求费用与进行中的预估费用")&&app.includes("modelBudgetDailyLimit")&&app.includes("modelBudgetMonthlyLimit");
+}catch{}
+checks.push(['R167 opens a 60-second circuit after three transient failures, allows one half-open probe, applies Retry-After/default 429 cooldowns, skips failed primary models for backups, preserves daily/monthly budget reservations, and exposes reset/status UI',r167CircuitBreakerRateLimitFallbackAndBudgetGuardsWork]);
+
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

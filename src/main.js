@@ -146,7 +146,7 @@ function finishDrag() {
   }
   draggingKey = null;
   hoverKey = null;
-  window.setTimeout(() => { suppressSwipe = false; }, 120);
+  window.setTimeout(() => { suppressSwipe = false; suppressClick = false; }, 180);
 }
 
 document.addEventListener('pointerdown', event => {

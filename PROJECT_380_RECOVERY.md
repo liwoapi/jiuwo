@@ -5,7 +5,7 @@
 主分支：main
 恢复协议初始提交：11ec22be3baa27ba7b097fb6e157960f18a27a6c
 核对时 main 进度基线：43373de6（P058–P060 已通过）
-最新本批次：P058–P060 世界树人物卡、地点地图与时间线事件日期，自动化回归通过
+最新本批次：P176 / R187 角色自主朋友圈发布授权与隐私边界，自动化回归通过
 
 ## 用户的不可删减要求
 - 380 项全部保留，不因分板、排期或实现困难而删项、合并丢失细节或跳过。
@@ -1498,3 +1498,16 @@
 - Service Worker cache：jiuwo-rebuild-v243（随本恢复提交）。
 - 380 统计：70 部分实现待完整验收、138 自动化测试通过、145 待逐项核验、14 游戏冻结、13 全局持续约束，共 380。
 - Render 线上、移动端真机、真实 Provider 凭据端到端验收未完成；游戏中心保持冻结。
+
+
+## 最新恢复点：P176 / R187 完成（2026-12-18）
+- 仓库：liwoapi/jiuwo，分支：main；下一项官方需求 R188。
+- R187：角色自主朋友圈发布受全局总开关、角色单独授权与 autonomyPolicy.allowedActions / blockedActions 三重控制；未授权默认不运行。自动发布只写入酒窝应用内朋友圈，不会发布到真实社交平台。
+- 调度受角色时区、活跃窗口、勿扰窗口、发布间隔、每日上限、nextEligibleAt 及触发去重约束；触发器包括纪念日、剧情事件、关系变化、短期状态变化、自定义关键词和授权后的日常分享。
+- 自动发布队列最多 20 条，同一角色不重复排队；审计保留 queued/sent/skipped/cancelled/failed，最多 100 条；模型生成前后复核授权与调度条件。
+- 新增 socialPostMemoryVisibleToRole：自动触发检测与生成 Prompt 排除 private_to_user、secret、narrator_knows、user_knows、私密标记和 contradicted 记忆；保留旧数据中无 perspective 字段的兼容行为。
+- GitHub Actions #2455 / run ID 50267658229：R187 专项 PASS、JavaScript 语法检查 PASS。整体 Workflow 仍仅 3 项冻结游戏专项失败，依用户要求继续冻结，不作为本轮非游戏失败。
+- 代码提交：R187 隐私过滤 aba6670b7e34ebe2fc619d104c30ed5e9540dfc9；R187 专项测试 cb922dfe5df1367c354198c461fba02ca419060f；Registry 更新 0c7e9c40f9debc0327830f2d5e237bce77c3ff61；Progress 更新 73267fdce994a953b68db1f826a2536b47e05850。
+- 380 逐行统计：70 项部分实现待完整验收、139 项自动化测试通过、144 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- Registry、Progress、Recovery 已同步至 R187；之前 Registry 落后于 Progress/Recovery 的差异已修复。
+- Render 线上部署/验收、移动端真机、真实 Provider 凭据端到端验收仍未完成；不得虚报。游戏中心保持冻结。用户授权自主连续推进。

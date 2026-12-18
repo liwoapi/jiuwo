@@ -899,7 +899,7 @@ checks.push(['R172 proactive scheduling supports device/IANA timezones, timezone
 
 
 let r173ProactiveEventTriggersWorks=false;try{
- const start=app.indexOf("function proactiveTriggerCandidates("),end=app.indexOf("function proactiveInterval(",start),api=new Function(app.slice(start,end)+";return proactiveTriggerCandidates")();
+ const start=app.indexOf("function proactiveTimeInRange("),end=app.indexOf("function proactiveContactAllowed(",start),api=new Function(app.slice(start,end)+";return proactiveTriggerCandidates")();
  const stamp=Date.UTC(2026,11,18,12,0),role={name:"测试角色",birthday:"12-18",createdAt:stamp-48*3600000,storyProject:{timeline:[{id:"story-1",title:"剧情确认事件",status:"confirmed",knowledgeScope:"character_knows",createdAt:stamp-60000}]},memories:[{id:"rel-1",memoryType:"relationship_change",title:"关系变化",createdAt:stamp-50000},{id:"custom-1",title:"考试完成",content:"考试完成后关系推进",createdAt:stamp-40000}]};
  const state={events:[{id:"ann-1",title:"相识纪念日",date:"2025-12-18T12:00:00Z",repeat:"yearly"},{id:"sched-1",title:"角色日程",date:new Date(stamp+3600000).toISOString(),roleIndex:0}],contacts:[{id:"contact-1",name:"联系人",birthday:"12/18",roleIndex:0}],messages:[{id:"thread-1",roleIndex:0,chatType:"private",items:[{from:"me",at:stamp-48*3600000}]}]};
  const p={timezone:"UTC",triggerTypes:["anniversary","story","absence","schedule","relationship","custom"],inactivityHours:24,customTriggerKeywords:["考试完成"]};

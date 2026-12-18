@@ -4,6 +4,8 @@ const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('app.css', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
+const vaultFunction = fs.readFileSync('supabase/functions/model-key-vault/index.ts', 'utf8');
+const vaultMigration = fs.readFileSync('supabase/migrations/20261218043000_secure_model_api_key_vault.sql', 'utf8');
 const appCatalog = app.slice(0, app.indexOf('function makeInitialDesktopPages'));
 const visibleApps = [...appCatalog.matchAll(/\['([^']+)','[^']+','[^']+'\]/g)].map(x => x[1]);
 const appRoutes = new Set([...app.matchAll(/case '([^']+)':/g)].map(x => x[1]));
@@ -781,6 +783,25 @@ let r165ProviderCapabilityMatrixWorks=false;try{
  r165ProviderCapabilityMatrixWorks=required.every(k=>profiles[0].capabilities.includes(k))&&html.includes("供应商模型能力矩阵")&&html.includes("OpenRouter")&&html.includes("model-a")&&html.includes("128,000")&&html.includes("8,192")&&required.every(k=>html.includes("支持"))&&unknown.includes('<span class="muted">未标注</span>')&&!unknown.includes('<span class="pill">不支持</span>')&&unknown.includes("未设置 / 未设置")&&gemini.includes("text")&&gemini.includes("embeddings")&&openrouter.includes("vision")&&openrouter.includes("audioOutput")&&openrouter.includes("tools")&&openrouter.includes("json")&&openrouter.includes("longContext")&&app.includes("+modelCapabilityMatrix()+presetManager")&&app.includes("MODEL_CAPABILITY_OPTIONS.map(([key,label])");
 }catch{}
 checks.push(['R165 renders a provider/model capability matrix for streaming, tools, JSON, vision, audio, embeddings, image generation and context length; provider metadata is mapped and unknown capability is not mislabeled unsupported',r165ProviderCapabilityMatrixWorks]);
+
+
+
+let r166VaultKeySecurityWorks=false;try{
+ const publicBundle=app+html+sw+css;
+ const redactStart=vaultFunction.indexOf("function redactCredentialText("),redactEnd=vaultFunction.indexOf(String.fromCharCode(10)+"function normalizeEndpoint",redactStart);
+ const redact=new Function(vaultFunction.slice(redactStart,redactEnd)+";return redactCredentialText")();
+ const redacted=redact("upstream echoed sk-secretsecretsecret and Bearer tokensecret123 and raw-secret-value", "raw-secret-value");
+ const tableStart=vaultMigration.indexOf("create table if not exists public.user_model_api_secrets"),tableEnd=vaultMigration.indexOf(");",tableStart);
+ const tableDef=vaultMigration.slice(tableStart,tableEnd);
+ const saveRpc=vaultMigration.slice(vaultMigration.indexOf("create or replace function public.store_user_model_api_secret"),vaultMigration.indexOf("create or replace function public.read_user_model_api_secret"));
+ const readRpc=vaultMigration.slice(vaultMigration.indexOf("create or replace function public.read_user_model_api_secret"),vaultMigration.indexOf("create or replace function public.delete_user_model_api_secret"));
+ const deleteRpc=vaultMigration.slice(vaultMigration.indexOf("create or replace function public.delete_user_model_api_secret"));
+ const frontendNoSecret=!publicBundle.includes("SUPABASE_SERVICE_ROLE_KEY")&&!publicBundle.includes("sb_secret_")&&!publicBundle.includes("service_role_key");
+ const sessionOnly=app.includes("roleApiConfigs={},modelProfileKeys={},modelEndpointKeys={}")&&app.includes("localStorage.setItem(KEY,JSON.stringify(state))")&&!app.includes("localStorage.setItem(KEY,JSON.stringify(modelEndpointKeys)");
+ const safeLogs=app.includes("function safeModelErrorMessage(error)")&&app.includes("Bearer [redacted]")&&app.includes("function recordModelRequestLog(entry)")&&app.includes("allowed=['task','routeMode','profileId','provider','model','status'")&&!app.includes("allowed=['task','routeMode','profileId','provider','model','apiKey'");
+ r166VaultKeySecurityWorks=frontendNoSecret&&sessionOnly&&safeLogs&&app.includes("type=\"password\" id=\"endpointKey_")&&app.includes("modelVaultRequest(action,payload={},signal)")&&app.includes("Authorization:'Bearer '+token")&&app.includes("apikey:SUPABASE_PUBLISHABLE_KEY")&&app.includes("data-secure-endpoint-key=\"'+esc(p.id)+'\">安全保存 / 轮换")&&app.includes("删除会同时清理加密密钥和索引")&&vaultFunction.includes("userClient.auth.getUser()")&&vaultFunction.includes("if (userError || !userData.user)")&&vaultFunction.includes("admin.rpc(\"store_user_model_api_secret\"")&&vaultFunction.includes("admin.rpc(\"delete_user_model_api_secret\"")&&vaultFunction.includes("admin.rpc(\"read_user_model_api_secret\"")&&vaultFunction.includes(".select(\"profile_id,provider,endpoint,model,updated_at\")")&&!vaultFunction.includes("console.log")&&!vaultFunction.includes("console.error")&&vaultFunction.includes("redactCredentialText(await upstream.text(), credential.api_key)")&&vaultFunction.includes("if (!upstream.ok)")&&redacted.includes("[redacted]")&&!redacted.includes("raw-secret-value")&&!redacted.includes("sk-secretsecretsecret")&&!redacted.includes("tokensecret123")&&tableDef.includes("secret_id uuid")&&!tableDef.includes("api_key")&&vaultMigration.includes("alter table public.user_model_api_secrets enable row level security")&&vaultMigration.includes("revoke all on table public.user_model_api_secrets from anon, authenticated")&&vaultMigration.includes("security definer")&&vaultMigration.includes("set search_path = pg_catalog, public, vault")&&saveRpc.includes("vault.create_secret(p_api_key")&&saveRpc.includes("vault.update_secret(v_secret_id,p_api_key")&&saveRpc.includes("for update")&&readRpc.includes("vault.decrypted_secrets")&&deleteRpc.includes("delete from vault.secrets where id=v_secret_id")&&deleteRpc.includes("delete from public.user_model_api_secrets")&&vaultMigration.includes("revoke all on function public.store_user_model_api_secret")&&vaultMigration.includes("revoke all on function public.read_user_model_api_secret")&&vaultMigration.includes("revoke all on function public.delete_user_model_api_secret")&&vaultMigration.includes("grant execute on function public.store_user_model_api_secret")&&vaultMigration.includes("grant execute on function public.read_user_model_api_secret")&&vaultMigration.includes("grant execute on function public.delete_user_model_api_secret");
+}catch{}
+checks.push(['R166 keeps provider keys in encrypted Vault, supports in-place rotation and deletion, scopes access to authenticated user/service role, keeps keys out of browser persistence/logs/public bundles, and redacts echoed credentials from proxy errors',r166VaultKeySecurityWorks]);
 
 
 let failed = false;

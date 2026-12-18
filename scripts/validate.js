@@ -869,6 +869,19 @@ let r170CandidateReviewOnlyWorks=false;try{
 }catch{}
 checks.push(['R170 AI structured extraction always remains a pending candidate until explicit user review; AI candidates cannot be auto-approved into canon, manual-source auto policy remains compatible, and world-tree extraction stays disabled/candidate with confirm/reject review controls',r170CandidateReviewOnlyWorks]);
 
+
+let r171GlobalAndRoleProactiveAuthorizationWorks=false;try{
+ const start=app.indexOf("function proactiveContactAllowed("),end=app.indexOf("async function runProactiveContact(",start),gate=new Function(app.slice(start,end)+";return proactiveContactAllowed")();
+ const enabledRole={proactiveContact:{enabled:true}},disabledRole={proactiveContact:{enabled:false}};
+ const roleOptIn=gate(enabledRole,{})&&!gate(disabledRole,{});
+ const globalKillSwitch=!gate(enabledRole,{proactiveGlobalEnabled:false});
+ const globalReenable=gate(enabledRole,{proactiveGlobalEnabled:true});
+ const proactiveUiStart=app.indexOf("function proactiveContactHome("),proactiveUiEnd=app.indexOf("\nfunction ",proactiveUiStart+10),proactiveUi=app.slice(proactiveUiStart,proactiveUiEnd);
+ const privacyStart=app.indexOf("if(sub==='setting-隐私与权限')"),privacyEnd=app.indexOf("return '<div class=\"card\"><h2>'+esc(sub.replace",privacyStart),privacyUi=app.slice(privacyStart,privacyEnd);
+ r171GlobalAndRoleProactiveAuthorizationWorks=roleOptIn&&globalKillSwitch&&globalReenable&&app.includes("if(!proactiveContactAllowed(role,state.settings)||proactiveInFlight.has(ri)")&&privacyUi.includes('id="proactiveGlobalEnabled"')&&privacyUi.includes('id="saveProactiveGlobal"')&&app.includes("state.settings.proactiveGlobalEnabled=!!$('proactiveGlobalEnabled')?.checked")&&proactiveUi.includes('id="proactiveEnabled"');
+}catch{}
+checks.push(['R171 requires explicit per-role proactive-contact authorization and adds a persistent global kill switch that blocks all roles without erasing their individual consent settings',r171GlobalAndRoleProactiveAuthorizationWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

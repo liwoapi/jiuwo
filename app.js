@@ -612,7 +612,7 @@ const MODEL_PROVIDER_ADAPTERS=Object.freeze({
  anthropic:{id:'anthropic',requestTemplate:'anthropic-messages-v1',responseTemplate:'anthropic-messages-response-v1',buildRequest:buildAnthropicRequest,extractText:data=>(data?.content||[]).filter(x=>x.type==='text'||typeof x.text==='string').map(x=>String(x.text||'')).join(''),extractStreamDelta:data=>data.type==='content_block_delta'&&data.delta?.type==='text_delta'?data.delta.text||'':''},
  gemini:{id:'gemini',requestTemplate:'gemini-generate-content-v1',responseTemplate:'gemini-generate-content-response-v1',buildRequest:buildGeminiRequest,extractText:data=>(data?.candidates?.[0]?.content?.parts||[]).map(x=>String(x.text||'')).join(''),extractStreamDelta:data=>(data?.candidates?.[0]?.content?.parts||[]).map(x=>String(x.text||'')).join('')}
 });
-function getModelProviderAdapter(provider){let key=String(provider||'openai-compatible').toLowerCase();return MODEL_PROVIDER_ADAPTERS[key]||MODEL_PROVIDER_ADAPTERS['openai-compatible']}
+function getModelProviderAdapter(provider){let key=String(provider||'openai-compatible').toLowerCase();if(key==='openai'||key==='openai_compatible')key='openai-compatible';return MODEL_PROVIDER_ADAPTERS[key]||MODEL_PROVIDER_ADAPTERS['openai-compatible']}
 function buildProviderRequest(cfg,model,messages,options={}){let adapter=getModelProviderAdapter(cfg.provider);return adapter.buildRequest(cfg,model,messages,options)}
 function extractProviderText(provider,data){return getModelProviderAdapter(provider).extractText(data)}
 function extractProviderStreamDelta(provider,data){return getModelProviderAdapter(provider).extractStreamDelta(data)}

@@ -680,6 +680,16 @@ let r157LayeredModelRoutingWorks=false;try{
 }catch{}
 checks.push(['R157 routes models independently by role, session mode and task; verifies precedence, legacy fallback, stale-profile cleanup and role/session isolation',r157LayeredModelRoutingWorks]);
 
+
+let r158ModelMetadataAndCostEstimationWorks=false;try{
+ const start=app.indexOf("function normalizeModelCapabilities("),end=app.indexOf(String.fromCharCode(10)+"function normalizeModelRouteMap(",start);
+ const helpers=new Function("MODEL_CAPABILITY_OPTIONS",app.slice(start,end)+";return {normalizeModelCapabilities,estimateModelTokens,estimateModelCost,modelCapabilitiesFromMetadata}")([["text","文本"],["vision","图像"],["tools","工具"],["embeddings","向量"]]);
+ const caps=helpers.normalizeModelCapabilities(["text","vision","unknown","text"]),cost=helpers.estimateModelCost(1000000,500000,2,4),tokens=helpers.estimateModelTokens("你好，world!"),emptyTokens=helpers.estimateModelTokens("");
+ const inferred=helpers.modelCapabilitiesFromMetadata({capabilities:["generateContent","embedContent"]},"gemini");
+ r158ModelMetadataAndCostEstimationWorks=caps.join(",")==="text,vision"&&cost.inputCost===2&&cost.outputCost===2&&cost.total===4&&tokens>0&&emptyTokens===0&&inferred.includes("text")&&inferred.includes("embeddings")&&app.includes("async function discoverProviderModels")&&app.includes("provider==='anthropic'")&&app.includes("provider==='gemini'")&&app.includes("modelVaultJson('models'")&&app.includes("lastTestLatencyMs=latency")&&app.includes("modelProfileInputPrice")&&app.includes("modelCapability_");
+}catch{}
+checks.push(['R158 normalizes model capabilities, estimates tokens and per-million-token costs, and includes provider-aware/Vault model discovery plus connection diagnostics',r158ModelMetadataAndCostEstimationWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

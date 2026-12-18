@@ -117,6 +117,68 @@ Deno.serve(async (req: Request) => {
     return json({ deleted: !!data });
   }
 
+  if (action === "models") {
+    const profileId = String(input.profile_id || "").trim();
+    if (!/^[a-zA-Z0-9._:-]{1,120}$/.test(profileId)) return json({ error: "invalid_profile_id" }, 400);
+    const { data: rows, error } = await admin.rpc("read_user_model_api_secret", {
+      p_user_id: userId, p_profile_id: profileId,
+    });
+    const credential = Array.isArray(rows) ? rows[0] : null;
+    if (error || !credential?.api_key) return json({ error: "secure_key_not_found" }, 404);
+    let endpoint = "";
+    try { endpoint = normalizeEndpoint(credential.endpoint); } catch { return json({ error: "stored_endpoint_invalid" }, 400); }
+    const provider = String(credential.provider || "");
+    let url = "";
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (provider === "anthropic") {
+      url = (endpoint.endsWith("/v1") ? endpoint : endpoint + "/v1") + "/models";
+      headers["x-api-key"] = credential.api_key;
+      headers["anthropic-version"] = "2023-06-01";
+    } else if (provider === "gemini") {
+      const root = endpoint.endsWith("/v1beta") ? endpoint : endpoint + "/v1beta";
+      url = root + "/models";
+      headers["x-goog-api-key"] = credential.api_key;
+    } else if (["openai-compatible", "custom-openai-compatible", "openrouter"].includes(provider)) {
+      url = endpoint + "/models";
+      headers.Authorization = "Bearer " + credential.api_key;
+      if (provider === "openrouter") {
+        headers["HTTP-Referer"] = "https://jiuwo.app";
+        headers["X-Title"] = "酒窝";
+      }
+    } else {
+      return json({ error: "unsupported_provider" }, 400);
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const upstream = await fetch(url, { method: "GET", headers, signal: controller.signal, redirect: "error" });
+      if (!upstream.ok) {
+        const detail = (await upstream.text()).slice(0, 300);
+        return json({ error: "provider_models_failed", status: upstream.status, detail }, upstream.status);
+      }
+      const payload = await upstream.json();
+      const items = provider === "gemini" ? (payload.models ?? []) : (payload.data ?? payload.models ?? []);
+      const models = Array.isArray(items) ? items.map((item: Record<string, unknown> | string) => {
+        const rawId = typeof item === "string" ? item : String(item.id ?? item.name ?? "");
+        const id = provider === "gemini" && rawId.startsWith("models/") ? rawId.slice(7) : rawId;
+        if (!id || id.length > 200) return null;
+        const meta = typeof item === "string" ? {} : item;
+        return {
+          id,
+          contextWindow: Number(meta.input_token_limit ?? meta.context_length ?? 0) || 0,
+          maxTokens: Number(meta.output_token_limit ?? meta.max_output_tokens ?? 0) || 0,
+          capabilities: Array.isArray(meta.supportedGenerationMethods) ? meta.supportedGenerationMethods : [],
+          source: "provider-metadata",
+        };
+      }).filter(Boolean).slice(0, 500) : [];
+      return json({ models });
+    } catch (error) {
+      return json({ error: controller.signal.aborted ? "provider_models_timeout" : "provider_models_request_failed" }, 502);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   if (action === "proxy") {
     const profileId = String(input.profile_id || "").trim();
     const model = String(input.model || "").trim();

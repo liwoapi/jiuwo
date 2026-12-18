@@ -941,6 +941,21 @@ let r176ProactiveMessageProvenanceWorks=false;try{
 }catch{}
 checks.push(['R176 each generated proactive message persists its role, trigger type/key/reason, selected model and generation timestamp, and displays the trigger reason and model alongside the simulated-message label',r176ProactiveMessageProvenanceWorks]);
 
+
+let r177EightAxisRelationshipProfilesWork=false;try{
+ const start=app.indexOf("function relationshipAxes()"),end=app.indexOf("function characterDetail(s)",start),src=app.slice(start,end);
+ const api=new Function("state","esc",src+";return {relationshipAxes,relationshipProfileFor,relationshipStateHome}")( {roles:[]},x=>String(x));
+ const role={name:"测试角色"},first=api.relationshipProfileFor(role,"用户"),second=api.relationshipProfileFor(role,"角色乙");
+ first.axes.trust=88;second.axes.trust=22;first.axes.guardedness=73;
+ const keys=api.relationshipAxes().map(x=>x.key).sort().join(",");
+ const axes="commitment,conflict,dependency,familiarity,guardedness,intimacy,respect,trust";
+ const ui=api.relationshipStateHome(0);
+ const detail=app.slice(app.indexOf("function characterDetail(s)"),app.indexOf("\nfunction cloudSyncHome",app.indexOf("function characterDetail(s)")));
+ const profileStart=app.indexOf("function buildPromptModules("),profileEnd=app.indexOf("\nfunction ",profileStart+1),promptProfile=app.slice(profileStart,profileEnd);
+ r177EightAxisRelationshipProfilesWork=keys===axes&&first.axes.trust===88&&second.axes.trust===22&&first.perspective==="role_to_target"&&ui.includes('id="relationshipAxis_guardedness"')&&ui.includes('id="relationshipAxis_familiarity"')&&ui.includes('id="saveRelationshipProfile"')&&detail.includes("if(tab==='关系状态')return relationshipStateHome(i)")&&detail.includes("'关系状态'")&&promptProfile.includes("relationshipProfiles:(role.relationshipProfiles||[])")&&app.includes("const ROLE_VERSION_FIELDS=['relationshipProfiles'")&&app.includes("relationshipAxis:['intimacy','trust','familiarity','dependency','respect','guardedness','conflict','commitment']");
+}catch{}
+checks.push(['R177 each character maintains independent eight-axis relationship profiles (trust, intimacy, familiarity, dependency, respect, guardedness, conflict, commitment) per target; profiles are editable, saved in role versions and injected into chat context',r177EightAxisRelationshipProfilesWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

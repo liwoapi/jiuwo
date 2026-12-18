@@ -229,7 +229,7 @@
 | R163 | 按角色、会话模式、任务类型路由模型：聊天、剧情规划、记忆提取、摘要、世界树抽取、向量检索、翻译、语音、图片。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R164 | 不同任务设置独立温度、最大输出、上下文预算、超时和重试。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
-| R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
+| R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R167 | 失败回退、熔断、速率限制、用户预算、每日/月度额度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R168 | 模型响应解析失败时保留原始响应，避免破坏聊天状态。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R169 | 请求日志可隐藏敏感内容，只展示模型、耗时、token、状态码和错误摘要。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
@@ -962,3 +962,16 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - 代码提交：矩阵  ffe6b985441575c14a342d13c8da6a7a672b6a49；矩阵分隔修正 ecf01308a67d7fa67f203ecaebc9e90334bbe6c6；未设置显示修正 aa4142957c354142c7a7c88c741b7c63c503f1f5；R165 测试及断言修订 bc5c2b779ea75e8aabd6f82f605c085bdb636c9c、3c06fd995cc3d1e29778fa68d8b3ddb5053363a3、27927d9eeff2b215829fac5a2599d0c2aa05b4ee、30786dcf8ee7665e5b565b2335ef51d27aee868e。
 - Service Worker cache 当前为 jiuwo-rebuild-v221。代码已提交 main；Render 前端部署、真实 Provider 凭据在线验收与移动端真机验收仍未完成。
 - 统计：70 项部分实现待完整验收、117 项自动化测试通过、166 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+
+
+## R166 API Key Vault 安全验收（2026-12-18）
+- API Key 仅存 Supabase Vault 加密 secret；public.user_model_api_secrets 仅保存 user/profile/provider/endpoint/model/secret_id 元数据，不存在明文 api_key 列。Vault 通过 vault.decrypted_secrets 仅在服务端 RPC 执行期间解密。
+- 同一 user/profile 重复「安全保存 / 轮换」调用 vault.update_secret 覆盖现有密钥并更新 metadata；首次保存 vault.create_secret；删除同时清理 vault.secrets 与 user_model_api_secrets 行。Endpoint UI 已明确更新/轮换和删除行为。
+- Edge Function model-key-vault 已部署 v4，ACTIVE，verify_jwt=true。先以 Authorization Bearer 验证 Supabase 用户，再由服务端 service_role 调用 RPC；list 只返回 profile/provider/endpoint/model/updated_at，不返回 Key；models/proxy 服务端读取密钥，成功代理流式响应，失败响应会遮蔽 API Key、Bearer token、sk/rk/key 前缀，不记录凭据。
+- 数据库实时核查：user_model_api_secrets 开启 RLS；anon/authenticated 无表权限；RPC EXECUTE 仅 postgres/service_role；函数 SECURITY DEFINER 且固定 search_path，并额外校验 request.jwt.claim.role=service_role。get_issues 的唯一 info 提示是该表 RLS 开启但无 policy，这是有意 fail-closed：浏览器角色没有表权限，访问仅经已认证 Edge Function。Vault 扩展 supabase_vault 0.3.2。
+- 公共构建核查：app.js/index.html/app.css/sw.js 未包含 SUPABASE_SERVICE_ROLE_KEY、sb_secret_ 或 service_role_key；前端仅使用 sb_publishable 公钥。Provider Key 输入为 password；modelProfileKeys/modelEndpointKeys 仅驻留页面内存，localStorage 只序列化 state；请求日志采用字段白名单，错误消息遮蔽 Bearer / sk / rk / key 格式；Edge Function 无 console.log/error。
+- R166 专项回归通过：Vault 创建/轮换/删除 RPC、访问控制、无明文列、用户鉴权、metadata-only list、浏览器持久化/公开构建排除、日志白名单、上游错误回显脱敏。Actions #2271 / run ID 50237866654：R166 PASS，R146–R166 相关非游戏专项与 JS 语法检查通过；Workflow 整体 failure 仅由 3 项冻结游戏专项造成。
+- 当前 Supabase 项目 auth.users=0、user_model_api_secrets=0、对应 Vault key rows=0；因此代码/SQL/权限已核验，但真实用户登录后的首次保存、轮换、删除端到端验收待出现真实用户和测试 Key 后完成。不得声称已完成真实用户凭据验收。
+- 关键提交：Edge Function 上游错误脱敏 dfc8ac5376c2bd15c947ea27e2b5d90150e9b735；正则修正 307ec0892b4550ee5f8cebbf55900aef7fd84a9c；Endpoint UI 轮换提示 35602a96a5b23349f3d122053449f319fa9adc24；R166 安全回归 6bdfb066d9b9c2997422258856f211f74b0a8299、72bb59aca4a3be52e90dd6c2b4bef98f46b037b1、2e0b66baee29bb1708f97334d2cb1d853f35e4f5、c31cfa10b50471550f55b9f4f713217cffb04aff、最终 2e0b66baee29bb1708f97334d2cb1d853f35e4f5。
+- Service Worker cache 当前为 jiuwo-rebuild-v222。统计：70 项部分实现待完整验收、118 项自动化测试通过、165 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- Supabase 当前文档已宣布 anon/service_role 将于 2027 年初弃用；当前前端已用 sb_publishable，service_role 仅留在 Edge Function 环境变量，后续需在 Supabase secret-key 环境和 SDK 支持确认后迁移到专用 sb_secret。参考官方 API key 迁移指南。

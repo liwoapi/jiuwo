@@ -1423,3 +1423,15 @@
 - 部署边界：代码已提交 main；本轮未进行 Render 前端发布或移动端真机验收。Provider 真实账号、各类 Provider 在线兼容仍需实际凭据验证。
 - 当前 380 逐行统计：70 项部分实现待完整验收、114 项自动化测试通过、169 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一入口必须读取 Registry R163 行，用户已授权自主连续推进，不再等待逐模块确认。
+
+
+## P153 / R163 角色 / 会话模式 / 任务模型路由（2026-12-18）
+- R163 已实现并通过自动化回归。全局 API 中心可配置每种任务和会话模式的默认 Model Profile；角色详情可配置角色级任务/模式覆盖；会话绑定可配置当前会话任务/模式覆盖。留空继承上级配置。
+- 路由优先级：Thread Task > Role Task > Thread Mode > Thread Profile > Role Mode > Role Profile > Global Task > Global Mode > Global Default。Profile 解析后使用其 Provider、Endpoint、主/备用模型、采样预设、上下文、最大输出、超时、重试、流式、价格和预算配置。
+- 任务类型包括 chat/group/call/proactive/social/game/storyPlanning/story/memoryExtraction/memory/summary/worldtreeExtraction/worldtree/vectorRetrieval/embedding/translation/voice/image；兼容旧别名 storyPlanning→story、memoryExtraction→memory、worldtreeExtraction→worldtree、vectorRetrieval→embedding。
+- 实际调用已接入：私聊/主线/支线根据模式选择聊天或剧情任务；翻译显示模式可切换 translation task；剧情规划、会话摘要、角色记忆提取、世界树 AI 抽取均使用专属路由。记忆和世界树提取支持取消；摘要/剧情规划等路径允许 Vault-backed Endpoint，无需浏览器明文 Key。
+- Actions #2232 / 50236025793：R163 PASS；R146、R155–R163、会话类型和会话绑定相关断言通过；JS 语法检查通过。Workflow 总体 failure 仅由 3 项冻结游戏断言造成，按用户要求不改游戏。
+- 主要提交：Vault 路由兼容 7976393af01b9aeaf88529b5b888002e4a4d644a；翻译路由 877ea7e57b0e13279f294b853e76106462e51e8f；记忆提取 4529d693ea970ef9816dfa815e7618e3f2cf525a；世界树抽取 f9381684818677f277052b4eb5c24c89b7df51b6；R163 测试 d4c3a9f1846654f8dc44a1cd8ba7a89a602924bc；最终测试夹具 0fedb32ae5c46662e2d955b7c73f327572ec3ded。
+- Service Worker cache：jiuwo-rebuild-v217。代码已提交 main；Render 前端部署、真实 Provider 在线验收、移动端真机验收未完成。
+- 当前统计：70 项部分实现待完整验收、115 项自动化测试通过、168 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一项官方需求：R164「不同任务设置独立温度、最大输出、上下文预算、超时和重试」。用户已授权自主连续推进，不再逐模块等待确认。

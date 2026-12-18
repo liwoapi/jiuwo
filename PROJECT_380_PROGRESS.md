@@ -1435,3 +1435,13 @@
 - Service Worker cache：jiuwo-rebuild-v217。代码已提交 main；Render 前端部署、真实 Provider 在线验收、移动端真机验收未完成。
 - 当前统计：70 项部分实现待完整验收、115 项自动化测试通过、168 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一项官方需求：R164「不同任务设置独立温度、最大输出、上下文预算、超时和重试」。用户已授权自主连续推进，不再逐模块等待确认。
+
+
+## P154 / R164 任务独立运行参数（2026-12-18）
+- R164 已实现并通过自动化专项。每个任务可选择独立 Model Profile；Profile 独立配置 Temperature、最大输出 Token、上下文窗口 Token、请求超时、失败重试次数、采样预设、Provider/Endpoint、主/备用模型。不同任务绑定不同 Profile 时，上述参数互不串用。
+- 档案编辑可保存/载入这些字段，状态归一化对 maxTokens/contextWindow/timeout/retries 做数值范围约束；档案列表显示温度、输出上限、上下文、超时、重试，便于快速核对。
+- 运行时验证：trimModelMessages 使用 profile.contextWindow；OpenAI-compatible/OpenRouter 请求体使用 profile.maxTokens 与采样设置；Anthropic/Gemini 适配器使用 maxTokens；callModelWithFallback 按 profile.retries 与 profile.timeout 重试/超时，并做范围限制。
+- R164 自动化专项：chat/story/memory 三个任务分别返回独立 Profile 和各自参数；验证上下文裁剪、请求 max_tokens/temperature、字段保存/载入/归一化、重试与超时配置。Actions #2242 / 50236378811：R164 PASS；R146、R155–R164 及会话绑定/类型专项通过，JS 语法检查通过。Workflow 总体 failure 仅由 3 项冻结游戏断言造成。
+- 代码提交：档案卡参数摘要 7caeca0ec1f512f825537d982242c89a868e92b6；R164 专项测试与断言修正 1ac6f23f36151766dadbd59161708e6d0c9cc485、196ccd6e739a285b99b0546bf02a4b67d8af4c0c；SW cache jiuwo-rebuild-v218。
+- 当前统计：70 项部分实现待完整验收、116 项自动化测试通过、167 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一项官方需求：R165「供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度」。用户已授权自主连续推进，不再等待逐模块确认。

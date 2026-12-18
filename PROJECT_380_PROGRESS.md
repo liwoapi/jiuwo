@@ -35,3 +35,6 @@
 - 代码提交：`2e7054c`（新增 vault 客户端）、`1deab89`（API 中心接入认证密钥库）、`ee63e41`（样式）。
 - GitHub Actions run #39（run ID `50279366750`）已完成并成功：依赖安装、JavaScript 语法检查、桌面布局测试、生产构建均通过。该 run 覆盖本轮 API Vault 客户端、API 中心接入和样式代码。
 - 尚未完成：实际邮箱 magic link 登录回跳验收、真实 Provider API Key 保存与模型列表端到端验收、聊天/流式生成代理、Anthropic/Gemini 原生请求体适配。不得把现有代码和部署函数误报为端到端验收通过。
+
+
+- Render 部署核查：服务配置为 main 分支、autoDeploy=yes，但最新可见 live deploy 仍指向 2026-12-17 的旧 commit（`8da2572`），尚未看到本轮 API Vault 代码部署记录。因此本轮代码已进入 GitHub main 且 CI 通过，但不能说线上页面已更新；遵循自动部署配置，暂不手动触发重复部署。

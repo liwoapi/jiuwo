@@ -1654,3 +1654,14 @@
 - 代码提交：状态历史与曲线 UI c9166d479a4189cc07cfeaa5f914cd20a85b8e48；R181 测试修订 2d479d218335ab252a1eec3bf5cf81004bd46a46、69e34138a9aedaf8de737890fdfeeaa421ccae39、最终夹具 5066ece8d7b7ea3892c2369ec2447ee1e4d7be24；PWA 缓存更新 8b6539c6f1f1588690a19e21085bf6f1157311e4，Service Worker cache 为 jiuwo-rebuild-v238。
 - 当前统计：70 项部分实现待完整验收、133 项自动化测试通过、150 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 未完成边界：本轮未进行 Render 发布/线上验收、移动端真机验收；真实 Provider 凭据端到端验收仍待用户提供真实测试凭据。下一项 R182。
+
+
+## P171 / R182 角色自主行动授权、调度与安全边界（2026-12-18）
+- R182 已完成并通过自动化专项。新增集中式 roleAutonomyAllowed / roleAutonomyScheduleAllowed 策略：仅允许酒窝内 proactive_message 与 notification 两类动作；同时校验全局开关、角色单独授权、角色 autonomyPolicy 的 enabled/allowedActions/blockedActions 与已选渠道。
+- 调度在入队、生成前和生成后复核授权与时间策略；频率、冷却、每日上限、每周日期、活跃时段、时区、勿扰时段、nextEligibleAt 均受约束。模型生成期间撤销授权或关闭总开关会阻止结果写入；通知投递另行复核 notification 权限。
+- 主动联系提示词注入当前角色作用域的边界记忆及用户 Persona（仅在该角色已授权共享时），明确 hard_stop / ask_first / stop_and_correct 优先于普通记忆、触发原因与主动联系目标。UI 明示自主行为只限站内私人消息/通知，不会代替用户执行外部操作、转账、购买、删除、授权变更或访问真实账号。
+- 修复 notification-only channel：只选站内通知时仍可按授权规则生成并投递通知；通知权限与私人消息权限分别检查。
+- Actions #2393 / run ID 50264453079：R171 授权回归 PASS；R180、R181、R182 PASS；JavaScript 语法检查 PASS。Workflow 整体 failure 仅由 3 项冻结游戏断言造成，依约不处理。
+- 关键提交：角色边界注入 ab147f345d8f38f2c7969e937a670ca5fb27b104；集中式自主权限与安全 UI d76c1cad58cb7fbcfa3ef581b32822852834af20；通知渠道/权限复核 22c0fca6b04265d3e146d951954bd6f584cfe66f；R171/R182 测试最终修订 4ce8ddf056ce4d129cca098e4cbb37ec8cdcd0a0。PWA cache 为 jiuwo-rebuild-v239。
+- 当前统计：70 项部分实现待完整验收、134 项自动化测试通过、149 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 未完成边界：Render 发布/线上验收、移动端真机验收、真实 Provider 凭据端到端验收仍未完成；不得虚报。下一项 R183。

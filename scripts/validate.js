@@ -1209,9 +1209,9 @@ checks.push(['R187 autonomous social posts require global/per-role consent, safe
 
 
 let r188ChatInboxUnreadSearchAndNotificationsWork=false;try{
- const listStart=app.indexOf("function messageSessionList("),listEnd=app.indexOf("\\n\\nfunction ",listStart);
- const inboxStart=app.indexOf("function messagesHome("),inboxEnd=app.indexOf("\\nfunction ",inboxStart+10),inbox=app.slice(inboxStart,inboxEnd);
- const notifStart=app.indexOf("function notificationsHome("),notifEnd=app.indexOf("\\n\\nconst proactiveInFlight",notifStart);
+ const listStart=app.indexOf("function messageSessionList("),listEnd=app.indexOf("function buildThreadSummaryDiff",listStart);
+ const inboxStart=app.indexOf("function messagesHome("),inboxEnd=app.indexOf("function selectGroupResponders",inboxStart+10),inbox=app.slice(inboxStart,inboxEnd);
+ const notifStart=app.indexOf("function notificationsHome("),notifEnd=app.indexOf("const proactiveInFlight",notifStart);
  const state={roles:[{name:"角色甲"}],messages:[{name:"旧会话",roleIndex:0,chatType:"private",unread:2,items:[{text:"关于月亮的消息",at:1000}]},{name:"归档会话",roleIndex:0,archived:true,unread:5,items:[]}],groups:[{id:"g1",name:"旅行群",participants:[{type:"role",index:0}],unread:3,messages:[{text:"去苏州旅行",at:2000}]}],notifications:[{title:"新消息",body:"月亮话题",category:"微信",threadName:"旧会话",read:false,at:3000},{title:"系统更新",body:"版本说明",category:"系统",read:true,at:4000}]};
  const esc=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const list=new Function("state","messageFilter","esc","chatTypeLabel","groupParticipantName",app.slice(listStart,listEnd)+";return messageSessionList")(state,"月亮",esc,x=>x||"私聊",p=>state.roles[p.index]?.name||"");

@@ -1009,3 +1009,13 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - Actions #2306 / run ID 50239843203：R169 PASS；R146–R169 非游戏专项、R159 日志/CSV、R160 预算、R166 Vault、R167 熔断限流、R168 原始响应保护和 JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结。
 - 关键提交：隐私面板 8f2f138508e6072d3de746e633c10ead0f68b40e；CSV 过滤 d6e3f4432b34d1f8097303a7f3ba764c15a1964f；R169 测试 82116cc1858427ab63a4fa9dd91a1c93e9e8959e、修订 d05ef08d252bd44109c03c6552c9650b5ffd5db3、R159 兼容修订 3996b45cc37f691a82eefbb8243e55f5b5896071；SW cache jiuwo-rebuild-v227。
 - 统计：70 项部分实现待完整验收、121 项自动化测试通过、162 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+
+
+## R170 结构化提取候选写入与人工审核（2026-12-18）
+- AI 记忆提取始终只创建 status=pending 的 memoryCandidates；即使角色记忆策略配置 auto_confirmed / auto_high_confidence，sourceType=ai_memory_extraction 也不得调用自动审批写入正式 memories/mainlineMemories/callMemories。候选保留来源会话、分支、消息、角色、时间、置信度、认知状态和视角等 provenance，用户必须在记忆候选面板显式「确认写入」后才进入正式记忆；忽略候选不触碰 Canon。
+- AI 世界树抽取继续写入 role.world 的候选记录，但节点明确 enabled=false、canonStatus=candidate、sourceType=ai_extraction，并带来源会话/消息/世界线/分支与证据；世界树待审核区提供确认、驳回、查看/编辑操作，候选不会作为已启用 Canon 节点。
+- 修复范围严格限定 AI 结构化提取路径；既有人工来源的高置信度自动记忆策略保持兼容。没有改变已确认记忆、世界树旧节点或其他角色/分支数据。
+- 自动化专项：AI 候选在 auto_high_confidence 高置信度策略下仍保持 pending 且正式记忆数组不创建；人工来源原有自动策略仍可运行；检查记忆提取候选元数据、世界树 disabled/candidate 状态及确认/驳回 UI。
+- GitHub Actions #2312 / run ID 50260006426：R170 专项 PASS，JavaScript 语法检查 PASS；Workflow 整体仍仅因 3 项冻结游戏专项失败（游戏请求中断、超时错误提示、投票规则），按用户约定不解冻、不纳入本轮非游戏失败。
+- 关键提交：实现 3854dfb76c4380fa4ba3f5ef615eba72ae2c1945；R170 回归 650ac5fc1a183a47206a926bcef66e009f6ecaab。
+- 当前逐行统计：70 项部分实现待完整验收、122 项自动化测试通过、161 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。

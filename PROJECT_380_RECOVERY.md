@@ -1269,3 +1269,15 @@
 - 关键提交：隐私面板 8f2f138508e6072d3de746e633c10ead0f68b40e；CSV 过滤 d6e3f4432b34d1f8097303a7f3ba764c15a1964f；测试修订 82116cc1858427ab63a4fa9dd91a1c93e9e8959e、d05ef08d252bd44109c03c6552c9650b5ffd5db3、3996b45cc37f691a82eefbb8243e55f5b5896071；SW cache jiuwo-rebuild-v227。
 - 统计：70 项部分实现待完整验收、121 项测试通过、162 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - Render 前端部署、移动端真机、真实 Provider 在线验收仍未完成。不要虚报部署。
+
+
+## 最新恢复点：P160 / R170 完成（2026-12-18）
+- 当前分支 main，仓库 liwoapi/jiuwo。最新完成 R170，下一入口 R171。
+- R170：模型记忆提取只写 pending 候选；sourceType=ai_memory_extraction 不受 auto_confirmed / auto_high_confidence 自动审批策略影响，必须用户显式确认后才写入正式记忆。人工来源自动审批兼容保留。
+- R170 世界树提取候选保存在 role.world，但 enabled=false、canonStatus=candidate，带来源证据和分支元数据；待审核列表支持确认/驳回/查看编辑，不作为已启用 Canon。
+- Actions #2312 / run ID 50260006426：R170 自动化专项 PASS、JS 语法检查 PASS；Workflow 整体失败仅为 3 项冻结游戏专项（请求中断、超时提示、投票规则），依约冻结不处理。
+- 实现提交 3854dfb76c4380fa4ba3f5ef615eba72ae2c1945；R170 测试提交 650ac5fc1a183a47206a926bcef66e009f6ecaab。
+- Service Worker cache：jiuwo-rebuild-v228。
+- 380 逐行统计：70 项部分实现待完整验收、122 项自动化测试通过、161 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 未完成边界：Render 部署/线上验收、移动端真机验收、真实 Provider 凭据端到端验收。不要虚报部署。
+- 用户已授权自主连续推进；游戏中心保持冻结。下一项从 Registry 的 R171 开始。

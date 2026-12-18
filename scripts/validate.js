@@ -1024,7 +1024,8 @@ let r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork=false;
  const sendStart=app.indexOf("async function runProactiveContact("),sendEnd=app.indexOf("function cancelProactiveForRole(",sendStart),send=app.slice(sendStart,sendEnd);
  const guarded=queue.includes("proactiveContactAllowed(role,state.settings)")&&queue.includes("proactiveTimeInRange(now,p.quietStart,p.quietEnd)")&&queue.includes("dailyLimit")&&queue.includes("cooldownMinutes")&&queue.includes("nextEligibleAt")&&send.includes("proactiveContactAllowed(role,state.settings)")&&send.includes("proactiveTimeInRange(now,p.quietStart,p.quietEnd)")&&send.includes("proactiveContactAllowed(role,state.settings)||requestController.signal.aborted");
  const boundaries=send.includes("roleBoundaryMemories(role,'private')")&&send.includes("userPersona:role.sharePersona?threadPersonaData(thread):null")&&send.includes("hard_stop")&&send.includes("ask_first")&&send.includes("stop_and_correct")&&send.includes("边界优先级高于普通记忆");
- r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork=enabled&&globalOff&&roleOff&&frequency&&guarded&&boundaries;
+ const uiStart=app.indexOf("function proactiveContactHome("),uiEnd=app.indexOf("let memoryCandidateSearchText",uiStart),ui=app.slice(uiStart,uiEnd),uiBoundary=ui.includes("安全边界：自主行为仅限酒窝内的私人消息和站内通知")&&ui.includes("不会代替用户执行外部操作")&&ui.includes("授权、全局开关、频率上限、安静时间和每日限额");
+ r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork=enabled&&globalOff&&roleOff&&frequency&&guarded&&boundaries&&uiBoundary;
 }catch{}
 checks.push(['R182 autonomous role actions require both global and per-role consent, enforce frequency/cooldown/daily caps and quiet hours before enqueue and send, recheck consent after generation, and inject role-scoped safety boundaries with hard-stop/ask-first/stop-and-correct precedence',r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork]);
 

@@ -157,7 +157,7 @@ export async function streamText({ provider, model, messages, maxTokens, tempera
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() || '';
       frames.forEach(consume);
     }

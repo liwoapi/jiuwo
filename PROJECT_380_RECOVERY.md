@@ -1195,3 +1195,13 @@
 - 最新 Service Worker cache：jiuwo-rebuild-v217。R163 相关关键提交：7976393af01b9aeaf88529b5b888002e4a4d644a、877ea7e57b0e13279f294b853e76106462e51e8f、4529d693ea970ef9816dfa815e7618e3f2cf525a、f9381684818677f277052b4eb5c24c89b7df51b6、最终验证夹具 0fedb32ae5c46662e2d955b7c73f327572ec3ded。
 - 380 统计：70 项部分实现待完整验收、115 项测试通过、168 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 未完成边界：Render 前端部署、移动端真机验收、真实 Provider 凭据在线验收仍未完成。不要虚报部署。
+
+
+## 最新恢复点：P154 / R164 完成（2026-12-18）
+- 下一入口 R165；用户授权自主连续推进，不再逐模块等待确认。
+- R164 已完成：任务独立运行参数由各任务所选 Model Profile 管理，包括温度、最大输出 Token、上下文窗口、超时、失败重试次数、采样预设、Provider/Endpoint 与主备模型。角色/会话/全局路由可让不同任务绑定不同 Profile。
+- 档案编辑保存/载入及状态归一化覆盖这些参数；档案卡显示温度、输出 Token、上下文 Token、超时和重试次数。运行时上下文裁剪使用 contextWindow；OpenAI-compatible/OpenRouter 请求体使用 maxTokens 与采样参数；Anthropic/Gemini 适配器使用 maxTokens；请求执行器使用 profile retries/timeout。
+- 专项测试分别为 chat/story/memory 设置不同参数并验证路由隔离、上下文裁剪、请求限制、持久化和重试/超时范围。Actions #2242 / 50236378811：R164 PASS；R146、R155–R164、R157 路由与会话类型/绑定专项通过，JS 语法检查通过。整体 Workflow failure 仅由 3 项冻结游戏断言造成。
+- 关键提交：档案参数摘要 7caeca0ec1f512f825537d982242c89a868e92b6；R164 专项测试 1ac6f23f36151766dadbd59161708e6d0c9cc485；断言修正 196ccd6e739a285b99b0546bf02a4b67d8af4c0c；SW cache jiuwo-rebuild-v218。
+- 统计：70 项部分实现待完整验收、116 项测试通过、167 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- 未完成边界：Render 前端部署、移动端真机验收、真实 Provider 凭据在线验收仍未完成。不要虚报部署。

@@ -1005,7 +1005,7 @@ checks.push(['R180 temporary emotional/behavioral state decays exponentially tow
 
 let r181TemporaryStateEventHistoryAndTrendWorks=false;try{
  const start=app.indexOf("function temporaryStateAxes()"),end=app.indexOf("function relationshipAxes()",start),state={roles:[]},api=new Function("esc","state",app.slice(start,end)+";return {temporaryStateAxes,roleTemporaryStateSnapshot,applyRoleTemporaryState,temporaryStateHistoryMarkup,temporaryStateHome}")(x=>String(x??""),state);
- const role={name:"状态测试角色",temporaryState:{axes:{mood:50,energy:50,stress:50,anxiety:50,sociability:50,motivation:50},baseline:{mood:50,energy:50,stress:50,anxiety:50,sociability:50,motivation:50},halfLifeHours:8,updatedAt:1000,history:[]}};
+ const role={name:"状态测试角色",temporaryState:{axes:{mood:50,energy:50,stress:50,anxiety:50,sociability:50,motivation:50},baseline:{mood:50,energy:50,stress:50,anxiety:50,sociability:50,motivation:50},halfLifeHours:8,updatedAt:1000,history:[]}};state.roles.push(role);
  const event=api.applyRoleTemporaryState(role,{stress:85,mood:35},{at:2000,sourceType:"event",reason:"剧情事件：争执"});
  const interaction=api.applyRoleTemporaryState(role,{stress:60,energy:75},{at:2000,sourceType:"user_interaction",reason:"用户互动：安慰"});
  const history=role.temporaryState.history,details=history.length===2&&history[0].sourceType==="event"&&history[1].sourceType==="user_interaction"&&history[0].changes.some(x=>x.axis==="stress"&&x.before===50&&x.after===85)&&history[1].changes.some(x=>x.axis==="stress"&&x.before===85&&x.after===60);

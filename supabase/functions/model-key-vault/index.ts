@@ -16,6 +16,14 @@ function json(data: unknown, status = 200) {
     headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
+function redactCredentialText(value: unknown, apiKey: string): string {
+  let text = String(value ?? "");
+  if (apiKey) text = text.split(apiKey).join("[redacted]");
+  return text
+    .replace(/Bearer\\s+[^\\s"']+/gi, "Bearer [redacted]")
+    .replace(/(?:sk|rk|key)-[A-Za-z0-9_-]{8,}/g, "[redacted]")
+    .slice(0, 300);
+}
 function normalizeEndpoint(value: unknown): string {
   const raw = String(value ?? "").trim();
   const url = new URL(raw);
@@ -153,7 +161,7 @@ Deno.serve(async (req: Request) => {
     try {
       const upstream = await fetch(url, { method: "GET", headers, signal: controller.signal, redirect: "error" });
       if (!upstream.ok) {
-        const detail = (await upstream.text()).slice(0, 300);
+        const detail = redactCredentialText(await upstream.text(), credential.api_key);
         return json({ error: "provider_models_failed", status: upstream.status, detail }, upstream.status);
       }
       const payload = await upstream.json();
@@ -227,6 +235,10 @@ Deno.serve(async (req: Request) => {
         signal: req.signal,
         redirect: "error",
       });
+      if (!upstream.ok) {
+        const detail = redactCredentialText(await upstream.text(), credential.api_key);
+        return json({ error: "provider_request_failed", status: upstream.status, detail }, upstream.status);
+      }
       const responseHeaders = new Headers(corsHeaders);
       responseHeaders.set("Cache-Control", "no-store");
       responseHeaders.set("Content-Type", upstream.headers.get("content-type") || "application/json");

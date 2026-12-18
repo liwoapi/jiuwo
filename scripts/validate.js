@@ -974,6 +974,21 @@ let r178RelationshipChangeAuditAndAutomationConsentWorks=false;try{
 }catch{}
 checks.push(['R178 relationship changes record source, axis, before/after values, reason and timestamp; manual axis/context/automation-setting changes are audited, history and event log are bounded, and confirmed-memory updates require explicit per-profile opt-in',r178RelationshipChangeAuditAndAutomationConsentWorks]);
 
+
+let r179DirectionalRelationshipProfilesAreIndependent=false;try{
+ const start=app.indexOf("function relationshipAxes()"),end=app.indexOf("function relationshipStateHome(",start),api=new Function("state",app.slice(start,end)+";return {relationshipProfileFor,relationshipAxes}")({roles:[]});
+ const roleA={id:"role-A",worldRoleId:"world-A",name:"A"},roleB={id:"role-B",worldRoleId:"world-B",name:"B"};
+ const state={roles:[roleA,roleB]},bound=new Function("state",app.slice(start,end)+";return relationshipProfileFor")(state);
+ const ab=bound(roleA,"B"),ba=bound(roleB,"A");
+ ab.axes.trust=87;ba.axes.trust=23;
+ const independent=ab!==ba&&ab.sourceRoleId==="world-A"&&ab.targetRoleId==="world-B"&&ba.sourceRoleId==="world-B"&&ba.targetRoleId==="world-A"&&ab.perspective==="role_to_target"&&ba.perspective==="role_to_target";
+ ab.axes.trust=91;
+ const noMirror=ba.axes.trust===23;
+ const uiStart=app.indexOf("function relationshipStateHome("),uiEnd=app.indexOf("function characterDetail(",uiStart),ui=app.slice(uiStart,uiEnd);
+ r179DirectionalRelationshipProfilesAreIndependent=independent&&noMirror&&ui.includes("双方数值互不镜像、互不自动覆盖")&&ui.includes("切换到对方角色");
+}catch{}
+checks.push(['R179 relationship profiles are directional: A-to-B and B-to-A are stored against distinct source/target role IDs and remain independent; changing one direction never mirrors or overwrites the reverse profile',r179DirectionalRelationshipProfilesAreIndependent]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

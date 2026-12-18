@@ -1464,3 +1464,17 @@
 - Service Worker cache：jiuwo-rebuild-v221。代码已提交 main；Render 前端部署、真实 Provider 凭据在线验收、移动端真机验收未完成。
 - 当前统计：70 项部分实现待完整验收、117 项自动化测试通过、166 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一项官方需求：R166「API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建」。用户已授权自主连续推进，不再等待逐模块确认。
+
+
+## P156 / R166 API Key Vault 安全（2026-12-18）
+- R166 已完成并通过自动化专项。Provider API Key 仅存 Supabase Vault 加密 secret；public.user_model_api_secrets 仅存 user/profile/provider/endpoint/model/secret_id 元数据，不存明文 Key。
+- 同一 user/profile 重复「安全保存 / 轮换」通过 vault.update_secret 更新原 secret；首次保存 vault.create_secret；删除同时清理 Vault secret 与 metadata row。Endpoint UI 已说明覆盖更新/轮换和删除行为。
+- Edge Function model-key-vault 已部署 v4，ACTIVE，verify_jwt=true。函数先验证 Bearer 用户 JWT，再以 server-only service_role 调用 RPC。list 仅返回 metadata；models/proxy 服务端读取密钥；上游非 2xx 错误回显遮蔽实际 API Key、Bearer token 和常见 sk/rk/key 前缀；Edge Function 不写 console 日志。
+- 数据库 live audit：user_model_api_secrets 开启 RLS，anon/authenticated 无表权限；RPC EXECUTE 仅 postgres/service_role；函数 SECURITY DEFINER + 固定 search_path + service_role claim guard。Vault extension v0.3.2。Supabase advisor 唯一 info 是 RLS no policy，属有意 fail-closed：浏览器角色无表 grant，只有 Edge Function 路径访问。
+- 前端/公开构建审计：app.js/index.html/app.css/sw.js 无 service_role key / sb_secret；仅 sb_publishable。Endpoint Key input 为 password；modelProfileKeys/modelEndpointKeys 在页面内存，不进入 localStorage；save 只序列化 state；模型请求日志采用白名单字段，错误信息脱敏。
+- R166 专项 PASS。Actions #2271 / 50237866654：R166 PASS、R146–R166 的非游戏专项与 JS 语法检查通过；整体 Workflow failure 仅由 3 项冻结游戏断言造成。
+- 真实验收边界：Supabase auth.users=0、user_model_api_secrets=0、对应 Vault key rows=0；所以代码、SQL、权限、部署已核验，但真实用户首次保存/轮换/删除端到端尚待真实用户和测试 Key。
+- 关键提交：Edge Function 脱敏 dfc8ac5376c2bd15c947ea27e2b5d90150e9b735；正则修正 307ec0892b4550ee5f8cebbf55900aef7fd84a9c；UI 35602a96a5b23349f3d122053449f319fa9adc24；R166 测试 6bdfb066d9b9c2997422258856f211f74b0a8299、72bb59aca4a3be52e90dd6c2b4bef98f46b037b1、2e0b66baee29bb1708f97334d2cb1d853f35e4f5、c31cfa10b50471550f55b9f4f713217cffb04aff；SW cache jiuwo-rebuild-v222。
+- Supabase 官方文档已宣布 anon/service_role 将于 2027 年初弃用；前端已用 sb_publishable，service_role 仍只在 Edge Function 环境变量中。后续待确认新 secret-key 环境和 SDK 支持后迁移到专用 sb_secret。
+- 当前统计：70 项部分实现待完整验收、118 项自动化测试通过、165 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一项官方需求：R167（以 Registry 中的下一条为准）。用户授权自主连续推进，不再等待逐模块确认。

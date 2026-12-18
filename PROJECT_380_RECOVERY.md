@@ -79,3 +79,10 @@
 - run #55、#56、#60（50280238190）均成功；run #60 覆盖最近的 Magic Link callback 修订。
 - Render autoDeploy=yes、main 分支，但最新 live deploy 仍为旧 commit `8da2572`；线上版本未确认更新。
 - 尚未完成真实用户登录/供应商 key/模型请求验收；聊天 UI 尚未接入运行时。
+
+## API 中心测试入口恢复点（2026-12-18）
+
+- API 中心新增模型连通性测试区域，输入短文本后调用 `generateText` 走安全代理，验证服务端 Vault 凭据与模型普通生成链路；结果只显示模型回复或错误摘要。
+- CI 新增对 `src/api-vault.js` 与 `src/model-runtime.js` 的独立语法检查。
+- 最新 Actions run #68（50280794925）已触发，当前排队；等待结果后再确认本阶段构建。
+- Render 仍未出现本轮 main 代码的 live deploy 记录；autoDeploy 已开启但部署事件链路仍需进一步排查。

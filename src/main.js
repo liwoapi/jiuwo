@@ -191,7 +191,7 @@ pages.addEventListener('touchend', event => {
 }, { passive: true });
 pages.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') touchStartX = event.clientX; });
 pages.addEventListener('pointerup', event => {
-  if (event.pointerType !== 'mouse') return;
+  if (event.pointerType !== 'mouse' || suppressSwipe) return;
   const delta = event.clientX - touchStartX;
   if (Math.abs(delta) > 65) setPage(activePage + (delta < 0 ? 1 : -1));
 });

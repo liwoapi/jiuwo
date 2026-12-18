@@ -1178,6 +1178,35 @@ let r187RoleSocialPostAutonomyRulesWork=false;try{
 }catch{}
 checks.push(['R187 role-generated social posts require both global and per-role opt-in, obey frequency/daily limits/active and quiet hours/timezone, support configured triggers and deduplication, remain in-app fictional posts, and recheck authorization before publication',r187RoleSocialPostAutonomyRulesWork]);
 
+
+// R187: autonomous social posting must honor consent, scheduling, deduplication and role-visible memory scope.
+let r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope=false;try{
+ const gateStart=app.indexOf("function roleAutonomyAllowed("),gateEnd=app.indexOf("function roleAutonomyScheduleAllowed(",gateStart);
+ const memoryStart=app.indexOf("function socialPostMemoryVisibleToRole("),memoryEnd=app.indexOf("function roleSocialPostTrigger(",memoryStart);
+ const triggerEnd=app.indexOf("function roleSocialPostScheduleAllowed(",memoryEnd);
+ const scheduleEnd=app.indexOf("function recordSocialPostAudit(",triggerEnd);
+ const enqueueStart=app.indexOf("function enqueueRoleSocialPost("),enqueueEnd=app.indexOf("async function runRoleSocialPost(",enqueueStart);
+ const state={settings:{socialAutonomyEnabled:true},roles:[],contacts:[],socialPostQueue:[],socialPostAudit:[]};
+ const api=new Function("state","proactiveZonedDate","proactiveTimeInRange","save",app.slice(gateStart,gateEnd)+app.slice(memoryStart,memoryEnd)+app.slice(memoryEnd,triggerEnd)+app.slice(triggerEnd,scheduleEnd)+app.slice(enqueueStart,enqueueEnd)+";return {roleAutonomyAllowed,roleSocialPostScheduleAllowed,socialPostMemoryVisibleToRole,roleSocialPostTrigger,enqueueRoleSocialPost}")(state,(p,t)=>new Date(t),(d,a,b)=>{let n=d.getHours()*60+d.getMinutes(),m=x=>{let z=String(x||"00:00").split(":").map(Number);return z[0]*60+z[1]},x=m(a),y=m(b);return x<=y?n>=x&&n<=y:n>=x||n<=y},()=>true);
+ const stamp=Date.UTC(2026,11,18,12),role={name:"甲",autonomyPolicy:{enabled:true,allowedActions:["social_post"]},socialPostPolicy:{enabled:true,frequencyHours:24,dailyLimit:1,dailyDate:"2026-12-18",dailyCount:0,activeStart:"09:00",activeEnd:"22:00",quietStart:"22:00",quietEnd:"08:00",triggers:["relationship_change"],triggersOnly:true,timezone:"local",sentTriggerKeys:[]},memories:[]};state.roles.push(role);
+ const consent=api.roleAutonomyAllowed(role,"social_post",state.settings)&&api.roleSocialPostScheduleAllowed(role,stamp),globalOff=!api.roleAutonomyAllowed(role,"social_post",{socialAutonomyEnabled:false});
+ role.socialPostPolicy.enabled=false;const roleOff=!api.roleAutonomyAllowed(role,"social_post",state.settings);role.socialPostPolicy.enabled=true;
+ role.autonomyPolicy.blockedActions=["social_post"];const policyBlock=!api.roleAutonomyAllowed(role,"social_post",state.settings);role.autonomyPolicy.blockedActions=[];
+ role.socialPostPolicy.dailyCount=1;const cap=!api.roleSocialPostScheduleAllowed(role,stamp);role.socialPostPolicy.dailyCount=0;
+ role.socialPostPolicy.nextEligibleAt=stamp+60000;const wait=!api.roleSocialPostScheduleAllowed(role,stamp);role.socialPostPolicy.nextEligibleAt=0;
+ const quiet=!api.roleSocialPostScheduleAllowed(role,Date.UTC(2026,11,18,23));
+ role.memories=[{type:"relationship_change",perspective:"private_to_user",at:stamp-1000},{type:"relationship_change",perspective:"narrator_knows",at:stamp-1000}];
+ const privateNoTrigger=api.roleSocialPostTrigger(role,role.socialPostPolicy,stamp)===null;
+ role.memories.push({type:"relationship_change",perspective:"character_knows",epistemic_status:"confirmed",at:stamp-1000});
+ const roleKnownTrigger=api.roleSocialPostTrigger(role,role.socialPostPolicy,stamp)?.type==="relationship_change";
+ const memoryFilter=!api.socialPostMemoryVisibleToRole(role.memories[0])&&!api.socialPostMemoryVisibleToRole(role.memories[1])&&api.socialPostMemoryVisibleToRole(role.memories[2]);
+ role.socialPostPolicy.triggers=["daily_life"];role.socialPostPolicy.triggersOnly=false;
+ const queued=api.enqueueRoleSocialPost(0,stamp),dedup=!api.enqueueRoleSocialPost(0,stamp);
+ const run=app.slice(app.indexOf("async function runRoleSocialPost("),app.indexOf("async function processRoleSocialPostQueue("));
+ r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope=consent&&globalOff&&roleOff&&policyBlock&&cap&&wait&&quiet&&privateNoTrigger&&roleKnownTrigger&&memoryFilter&&queued&&dedup&&run.includes(".filter(socialPostMemoryVisibleToRole)")&&run.includes("roleSocialPostScheduleAllowed(role)")&&run.includes("autonomous:true")&&app.includes("id=\"socialAutonomyGlobalEnabled\"")&&app.includes("id=\"saveRoleSocialPolicy\"")&&app.includes("state.socialPostAudit");
+}catch{}
+checks.push(['R187 autonomous social posts require global/per-role consent, safe action policy, schedule and daily caps, deduplication, and role-visible memory only',r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -980,3 +980,8 @@
 - 首次 R138 CI run #1840：JS 语法检查通过；3 项冻结游戏断言失败；另有 2 项新增可见性审计测试夹具未注入其依赖函数，属于验证脚本问题。
 - 已修正测试提取范围：撤权回归包含 recordGroupVisibilityChange；审计回归包含 normalizeGroupMessageVisibility 及相关 helper。业务代码未回滚。
 - 修复后的验证脚本已提交，等待新 CI 复核；R138 在复核通过前保持待验收。
+
+
+## P125 / R138 二次验收修正（2026-12-18）
+- run #1843 仅剩一项 R138 审计测试夹具失败；已确认该测试提取范围仍漏掉 recordGroupVisibilityChange 的上游定义。
+- 已将审计测试提取起点改为 recordGroupVisibilityChange，确保同一测试作用域包含 normalize、update、prune 与 audit helper。业务代码保持不变，等待新 CI。

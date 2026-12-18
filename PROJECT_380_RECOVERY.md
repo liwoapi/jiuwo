@@ -70,3 +70,12 @@
 - 测试：run #55（50280022660）和 run #56（50280043611）成功，生产构建通过，#56 覆盖 model-runtime 测试。
 - run #49（50279851463）曾暴露 api-vault.js 生成的字面量换行转义构建错误；已修复，不能把失败 run 隐去，后续 #51/#55/#56 已成功。
 - Render 服务配置 autoDeploy=yes，但最新 live deploy 仍为 2026-12-17 commit `8da2572`，没有看到本轮 main commits 的部署。不要声称已上线。
+
+## API 运行时后续恢复点（2026-12-18）
+
+- `src/model-runtime.js`：统一请求构造/响应解析；支持 OpenAI-compatible/OpenRouter、Anthropic、Gemini 文本普通请求和 SSE 流式请求，暴露 `generateText` 与 `streamText`。
+- `src/api-vault.js`：已支持可取消的代理调用和 SSE body 读取；Magic Link callback 兼容 query token_hash 与 Supabase 默认 URL hash token 两种模式。
+- Supabase Edge Function `model-key-vault` 当前 version 6；Gemini key 改用 `x-goog-api-key` header，不再拼入 URL；JWT 校验开启。
+- run #55、#56 成功；run #60（50280238190）正在排队，覆盖最近的 callback 修订。
+- Render autoDeploy=yes、main 分支，但最新 live deploy 仍为旧 commit `8da2572`；线上版本未确认更新。
+- 尚未完成真实用户登录/供应商 key/模型请求验收；聊天 UI 尚未接入运行时。

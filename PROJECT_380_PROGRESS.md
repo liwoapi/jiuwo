@@ -33,5 +33,5 @@
 - 前端新增 `src/api-vault.js`：通过 Supabase Auth 邮箱 magic link 登录；会话仅保存在当前标签页 sessionStorage，支持 refresh token 更新；请求密钥库时使用 Bearer 用户会话，密钥本身不进入 localStorage。
 - API 中心改为服务端安全保存/更新/删除默认 Provider 配置，支持服务端模型发现；UI 增加账号登录状态、发送登录链接、退出登录、删除密钥和安全说明。公开 publishable key 仅用于前端 Supabase 请求，不是服务端 secret。
 - 代码提交：`2e7054c`（新增 vault 客户端）、`1deab89`（API 中心接入认证密钥库）、`ee63e41`（样式）。
-- GitHub Actions run #39（run ID `50279366750`）已触发，当前排队中；待其完成后再记录测试/构建结论。
+- GitHub Actions run #39（run ID `50279366750`）已完成并成功：依赖安装、JavaScript 语法检查、桌面布局测试、生产构建均通过。该 run 覆盖本轮 API Vault 客户端、API 中心接入和样式代码。
 - 尚未完成：实际邮箱 magic link 登录回跳验收、真实 Provider API Key 保存与模型列表端到端验收、聊天/流式生成代理、Anthropic/Gemini 原生请求体适配。不得把现有代码和部署函数误报为端到端验收通过。

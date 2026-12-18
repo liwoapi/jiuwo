@@ -72,3 +72,10 @@
 - Render 服务配置确认：静态站点 `jiuwo`，仓库 `liwoapi/jiuwo`，分支 `main`，`autoDeploy=yes`。
 - Render 最近 7 天事件记录未出现本轮 main commits 对应的 build/deploy 事件；部署列表最新 live 仍是旧 commit `8da2572`。当前证据指向 GitHub→Render 自动部署触发链路未产生事件，而非新构建失败。
 - 不手动触发部署，以免违反 autoDeploy 已开启时的重复部署规则。后续需要在 Render Dashboard 检查 GitHub 仓库连接/部署事件；未确认前端上线前，不进行真实网页端验收。
+
+
+## 流式解析回归与 Render 配置复核（2026-12-18）
+
+- SSE 帧解析抽为可单测函数，补充 CRLF、多 data 行、[DONE] 与非法 JSON 用例；对应 Actions run #76（50297943079）执行中，待最终状态确认。
+- Render 静态站点配置再次核对：repo/main/autoDeploy=yes，但 buildCommand 当前为 `echo 'Publishing JIUWO static site'`、publishPath 为 `.`。这与 Vite 标准构建产物 `dist` 不一致；现有 Render 工具未提供更新静态站点构建配置的接口，因此未擅自创建新站点或改动生产服务。
+- 需要在 Render Dashboard 将 Build Command 改为 `npm install && npm run build`、Publish Directory 改为 `dist`，并检查 GitHub repository integration/webhook。此配置问题与无自动部署事件共同构成线上版本滞后的阻塞项。

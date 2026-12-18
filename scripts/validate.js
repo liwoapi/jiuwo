@@ -1227,9 +1227,9 @@ checks.push(['R188 chat lists show per-thread/group unread counts and a combined
 let r189SocialSimulationNeverClaimsRealWechatIntegration=false;try{
  const notice="function simulatedSocialBoundaryNotice()";
  const helperStart=app.indexOf(notice),contactStart=app.indexOf("function contactsHome("),socialStart=app.indexOf("function socialHome("),messageStart=app.indexOf("function messagesHome("),notificationStart=app.indexOf("function notificationsHome(");
- const helper=app.slice(helperStart,app.indexOf("\\nfunction contactsHome(",helperStart));
+ const helper=app.slice(helperStart,contactStart);
  const contact=app.slice(contactStart,contactStart+500),social=app.slice(socialStart,socialStart+250),messages=app.slice(messageStart,app.indexOf("function selectGroupResponders",messageStart)),notifications=app.slice(notificationStart,app.indexOf("const proactiveInFlight",notificationStart));
- const realWechatEndpoints=/open\\.weixin\\.qq\\.com|api\\.weixin\\.qq\\.com|weixin\\.qq\\.com\\/connect|wechat\\.com\\/oauth/i.test(app);
+ const realWechatEndpoints=["open.weixin.qq.com","api.weixin.qq.com","weixin.qq.com/connect","wechat.com/oauth"].some(x=>app.toLowerCase().includes(x));
  const noticeText=helper.includes("应用内虚构模拟")&&helper.includes("与真实微信账号、好友、消息及支付系统完全无关")&&helper.includes("不会登录、读取、发送消息或控制真实微信");
  r189SocialSimulationNeverClaimsRealWechatIntegration=noticeText&&contact.includes("simulatedSocialBoundaryNotice()")&&social.includes("simulatedSocialBoundaryNotice()")&&messages.includes("simulatedSocialBoundaryNotice()")&&notifications.includes("simulatedSocialBoundaryNotice()")&&!realWechatEndpoints&&!app.includes("连接真实微信账号")&&!app.includes("微信账号授权登录");
 }catch{}

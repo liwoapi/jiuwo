@@ -37,9 +37,17 @@
             <h1>把日常，<br><em>装进酒窝里。</em></h1>
             <p id="today-label">今天也要自在一点</p>
           </div>
-          <div class="widget-art" aria-hidden="true"><span class="orb orb-one"></span><span class="orb orb-two"></span><span class="orb orb-three"></span><span class="sparkle">✳</span></div>
+          <div class="photo-widget" aria-label="桌面照片小组件">
+            <button class="photo-slot photo-slot-one" data-photo-slot="0" type="button" aria-label="添加第一张照片"><span>＋</span></button>
+            <button class="photo-slot photo-slot-two" data-photo-slot="1" type="button" aria-label="添加第二张照片"><span>＋</span></button>
+            <button class="photo-slot photo-slot-three" data-photo-slot="2" type="button" aria-label="添加第三张照片"><span>＋</span></button>
+          </div>
         </section>
 
+        <input class="photo-input" data-photo-input="0" type="file" accept="image/*" aria-label="选择第一张照片" />
+        <input class="photo-input" data-photo-input="1" type="file" accept="image/*" aria-label="选择第二张照片" />
+        <input class="photo-input" data-photo-input="2" type="file" accept="image/*" aria-label="选择第三张照片" />
+        <p id="photo-status" class="visually-hidden" aria-live="polite"></p>
         <div class="section-heading"><span>常用应用</span><small>YOUR APPS</small></div>
         <div class="app-pages" id="app-pages">
           <div class="app-grid" data-page="0">

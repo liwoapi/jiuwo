@@ -18,5 +18,7 @@ jobs:
         run: npm install
       - name: Check JavaScript syntax
         run: node --check src/main.js
+      - name: Test desktop layout logic
+        run: npm test
       - name: Build production bundle
         run: npm run build

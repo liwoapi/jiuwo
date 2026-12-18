@@ -1288,3 +1288,12 @@
 - R143–R147 共 5 项测试通过；R148–R155 共 8 项已实现待完整验收。R155 未增加测试通过计数。
 - 最新统计以 PROJECT_380_REGISTRY.md 为准：99 项测试通过、78 项已实现/待完整验收、176 项待逐项核验、14 项游戏冻结、13 项持续约束，合计 380。
 - 下一入口 R156：API Key 安全保存与服务端加密/代理。游戏继续冻结；Render 部署和移动端真机验收仍未完成。
+
+
+## P145 / R156 API Key 安全存储与代理实现（2026-12-18）
+- R155 Provider / Endpoint / Model 三层配置已在现有代码中落地：Provider 管理协议类型，Endpoint 管理服务地址与会话密钥，Model Profile 绑定 Provider/Endpoint 并保存具体模型 ID；任务路由和角色/会话模型选择沿用 Profile。
+- R156 新增 Supabase Vault 密钥存储：新增 user_model_api_secrets 元数据表（RLS 开启，anon/authenticated 无表权限），API Key 本体仅写入 Supabase Vault 加密存储；数据库 RPC 仅授予 service_role 执行。
+- 新增 Edge Function model-key-vault（verify_jwt=true）：校验用户登录 JWT；支持保存/列出/删除凭据和代理模型请求。代理读取当前用户自己的 Vault 密钥后访问对应 Provider，不向浏览器返回解密密钥；拒绝非 HTTPS、自带凭据、本地/IP Endpoint。
+- 前端 Endpoint 行新增「安全保存」入口；登录云端账户后可把 Key 保存到 Vault。保存后只在本地状态保存 secureVaultEnabled 标记，不保存 Key；请求改走 Edge Function。未登录时仍可使用仅当前页面内存密钥，且不会进入 localStorage/导出备份。
+- 代码与后端部署已完成，等待本轮 GitHub Actions 自动回归；不把实现登记为测试通过。Render 部署和移动端真机验收仍未完成。
+- 当前统计：72 项部分实现待完整验收、106 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束（合计 380）。下一入口 R157：角色、会话模式和任务类型的多模型路由覆盖。

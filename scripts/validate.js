@@ -631,3 +631,5 @@ for (const [name, ok] of checks) {
 if (failed) process.exit(1);
 
 // R132 checkpoint: per-thread draft autosave and restore regression.
+
+// R144 checkpoint: verify latest group announcement, quote and reaction changes against current main.

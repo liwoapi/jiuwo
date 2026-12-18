@@ -70,3 +70,10 @@
 - Render 配置为仓库 `liwoapi/jiuwo`、main 分支、autoDeploy=yes。
 - 最近 7 天服务事件未见本轮 main commits 的构建或部署事件，线上 live commit 仍是 `8da2572`。
 - 目前不能标记为部署完成；应先恢复 GitHub→Render 自动部署事件，再做线上页面与真实 API 验收。
+
+
+## 部署构建配置阻塞（2026-12-18）
+
+- Render 静态站点仍绑定 `liwoapi/jiuwo` 的 `main`，autoDeploy=yes，但 Build Command=`echo 'Publishing JIUWO static site'`、Publish Directory=`.`，与 Vite `dist` 构建产物不一致。
+- 当前 Render 可用工具无法更新已有静态站点的 build/publish 配置；不新建重复生产站点，不冒险更改服务。
+- 线上部署验收阻塞条件：Dashboard 配置 `npm install && npm run build` 与 `dist`，检查 GitHub integration/webhook，然后等待新 commit 自动部署。

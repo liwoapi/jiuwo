@@ -684,7 +684,7 @@ function clearModelRuntimeGuards(){modelCircuitState={};modelRateLimitState={}}
 function sanitizeModelRawResponse(raw,cfg){
  let text=typeof raw==='string'?raw:JSON.stringify(raw??null),secret=String(cfg?.key||'');
  if(secret&&secret!=='jiuwo-vault-placeholder')text=text.split(secret).join('[redacted]');
- text=text.replace(/Bearer\\s+[^\\s"']+/gi,'Bearer [redacted]').replace(/(?:sk|rk|key)-[A-Za-z0-9_-]{8,}/g,'[redacted]');
+ text=text.replace(/Bearer\s+[^\s"']+/gi,'Bearer [redacted]').replace(/(?:sk|rk|key)-[A-Za-z0-9_-]{8,}/g,'[redacted]');
  const truncated=text.length>60000;text=text.slice(0,60000);
  try{return{raw:JSON.parse(text),truncated}}catch{return{raw:{rawText:text},truncated}}
 }
@@ -707,7 +707,7 @@ async function callModelWithFallback(cfg,messages,options={}){
      let reader=response.body.getReader(),decoder=new TextDecoder(),buffer='';
      const emitLine=line=>{if(!line.startsWith('data:'))return;let payload=line.slice(5).trim();if(!payload||payload==='[DONE]')return;rawChunks.push(payload);try{let data=JSON.parse(payload),delta=extractProviderStreamDelta(request.provider,data);if(delta){content+=delta;try{onChunk?.(content,delta)}catch{}}}catch{}};
      while(true){let chunk=await reader.read();buffer+=decoder.decode(chunk.value||new Uint8Array(),{stream:!chunk.done});let lines=buffer.split(/\r?\n/);buffer=lines.pop()||'';for(let line of lines)emitLine(line);if(chunk.done)break}
-     if(buffer.trim())emitLine(buffer);rawResponse={provider:request.provider,adapterId:request.adapterId,streaming:true,chunks:rawChunks};rawResponseText=rawChunks.join('\\n');
+     if(buffer.trim())emitLine(buffer);rawResponse={provider:request.provider,adapterId:request.adapterId,streaming:true,chunks:rawChunks};rawResponseText=rawChunks.join('\n');
     }else{rawResponseText=await response.text();let data=null;try{data=JSON.parse(rawResponseText);rawResponse=data;content=extractProviderText(request.provider,data)}catch(parseError){let contentType=String(response.headers?.get?.('content-type')||'');if(data===null&&!/json/i.test(contentType)&&rawResponseText.trim()){content=rawResponseText;rawResponse={provider:request.provider,adapterId:request.adapterId,plainText:true,rawText:rawResponseText}}else{let parseFailure=Error('模型响应解析失败，原始响应已保留');parseFailure.code='model_response_parse_failed';parseFailure.rawResponse=data||null;parseFailure.rawResponseText=rawResponseText;parseFailure.parseError=String(parseError.message||parseError);throw parseFailure}}}
     content=String(content||'').trim();
     if(!content){let parseFailure=Error('模型响应解析失败，原始响应已保留');parseFailure.code='model_response_parse_failed';parseFailure.rawResponse=rawResponse;parseFailure.rawResponseText=rawResponseText;throw parseFailure}

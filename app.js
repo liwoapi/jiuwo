@@ -1335,3 +1335,5 @@ cloudInit();
 // Group knowledge isolation regression checkpoint.
 
 // Per-thread draft persistence regression checkpoint.
+
+// Validation checkpoint: group knowledge scopes and per-thread draft persistence.

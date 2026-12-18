@@ -1133,3 +1133,17 @@
 - 最终 SW cache：jiuwo-rebuild-v208（提交 f15a4b760184e5ad725e4a698ff3ef8d6e928b9a）；最终 R158 测试提交 0f60e3ccc987461d1dafb1add3959b796bb91480；Progress 补充提交 7f16fa517f9f0fe7262de3453d462fe45d79cb17。
 - Registry 仍为 70 项部分实现待完整验收、110 项测试通过、173 项待逐项核验、14 项游戏冻结、13 项持续约束。下一项 R159。
 - 真实登录用户 Vault 模型目录调用尚未人工端到端验收（auth.users 当前 0）；Render 前端部署与移动端真机验收未完成。
+
+
+## 最新恢复点：P149 / R159 完成（2026-12-18）
+- R159 模型请求日志、Token 用量、费用历史、错误码、延迟、429/5xx/网络错误重试策略已实现并通过自动化回归。
+- app.js 保存最多 300 条隐私安全的请求元数据日志；字段使用 allowlist，不保存提示词、模型回复、API Key、原始请求体。记录成功/失败、时间、任务、会话模式、档案、Provider、模型、耗时、HTTP 状态、错误码、脱敏错误摘要、尝试次数、重试等待、429、Token 与费用。
+- Token usage 解析支持 OpenAI-compatible、OpenRouter、Anthropic、Gemini 和 SSE chunks；供应商实际 usage 与字符估算分开标记。输入估算基于上下文裁剪后的实际发送文本。费用优先用 Provider 实际 usage.cost，否则按 Profile 每百万 Token USD 价格计算；未知价格显示未计价。
+- API 中心新增近 30 天统计、最近 60 条请求明细、费用历史、429 次数、CSV 导出和清空按钮；窄屏表格横向滚动。日志随本机状态保存，开启云端同步后随现有备份。
+- 重试策略：429 解析 Retry-After（秒或 HTTP 日期），延迟 0.5–30 秒；5xx、网络错误、超时指数退避；配置错误及非 429 的 4xx 不重试。每次尝试分别记录。
+- Actions #2179 / 50232163812：R159 回归断言 PASS；Workflow 整体 failure 仅由 3 项冻结游戏专项造成，不处理。
+- 模拟集成测试：首个请求返回 429，重试成功；记录两次尝试；实际 usage 20/10/30 Token；输入输出价格 2/4 USD 每百万 Token，计算费用 $0.000080；确认提示词不写入日志。辅助测试覆盖 4 类 Provider usage、SSE usage、日志 300 条上限、字段 allowlist、错误码、密钥脱敏。
+- 关键提交：app.js c1e1c853c8a0d7cca57d10d5948a342ba9c83d6a；app.css 69482cededa855d4708342c2f8c4eebb5fc3c2da；validate.js dff81ab6c594bf3d8211f5bdd040fa0d437ba6d3；Service Worker jiuwo-rebuild-v212 / 311ee0584d63a2c0419136d90fd5612430842749；Registry f7cc16cf0b019390a970f46a4e34b8ae1f2848bf；Progress 5bbee6afe20c64cfc204032127704c92fafdf9d3。
+- 统计：70 项部分实现待完整验收、111 项测试通过、172 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- 未完成边界：Render 前端部署、移动端真机验收和真实供应商凭据下的现场账单核验均未完成。不要将模拟测试等同真实账单验证。
+- 下一项以 Registry R160 行为准。用户已授权自主连续推进，不再等待逐模块确认；每完成模块更新 Registry、Progress、Recovery 与 Memory 后继续。

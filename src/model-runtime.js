@@ -1,4 +1,4 @@
-import { callModelVault } from './api-vault.js';
+import { callModelVault, openModelStream } from './api-vault.js';
 
 function normalizeMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) throw new Error('至少需要一条对话消息。');
@@ -40,7 +40,7 @@ export function buildProviderRequest(provider, model, messages, options = {}) {
     };
   }
   if (['openai-compatible', 'custom-openai-compatible', 'openrouter'].includes(provider)) {
-    return { model: modelName, messages: normalized, max_tokens: maxTokens, temperature, stream: false };
+    return { model: modelName, messages: normalized, max_tokens: maxTokens, temperature, stream: !!options.stream };
   }
   throw new Error('暂不支持该模型服务商。');
 }
@@ -96,4 +96,76 @@ export async function generateText({ provider, model, messages, maxTokens, tempe
   const parsed = parseProviderResponse(provider, result);
   if (!parsed.text) throw new Error('模型已返回响应，但没有找到可显示的文本内容。');
   return parsed;
+}
+
+export function extractStreamDelta(provider, payload) {
+  if (provider === 'anthropic') {
+    return {
+      text: payload?.type === 'content_block_delta' && payload?.delta?.type === 'text_delta'
+        ? String(payload.delta.text || '') : '',
+      done: payload?.type === 'message_stop',
+      usage: payload?.usage || null
+    };
+  }
+  if (provider === 'gemini') {
+    const candidate = payload?.candidates?.[0];
+    return {
+      text: textFromParts(candidate?.content?.parts),
+      done: !!candidate?.finishReason,
+      usage: payload?.usageMetadata || null
+    };
+  }
+  const choice = payload?.choices?.[0];
+  const delta = choice?.delta?.content;
+  const text = typeof delta === 'string'
+    ? delta
+    : Array.isArray(delta)
+      ? delta.map(part => String(part?.text || '')).join('')
+      : '';
+  return { text, done: choice?.finish_reason != null, usage: payload?.usage || null };
+}
+
+export async function streamText({ provider, model, messages, maxTokens, temperature, signal, onChunk }) {
+  const body = buildProviderRequest(provider, model, messages, { maxTokens, temperature, stream: true });
+  if (provider === 'anthropic') body.stream = true;
+  const stream = await openModelStream({ model, body, signal });
+  if (!stream || typeof stream.getReader !== 'function') {
+    throw new Error(stream?.detail || stream?.error || '无法建立模型流式连接。');
+  }
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let fullText = '';
+  let usage = null;
+  let stopReason = null;
+  const consume = (frame) => {
+    const lines = frame.split(/\\r?\\n/);
+    const data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).join('\\n');
+    if (!data || data === '[DONE]') return;
+    let payload;
+    try { payload = JSON.parse(data); } catch { return; }
+    const result = extractStreamDelta(provider, payload);
+    if (result.text) {
+      fullText += result.text;
+      if (typeof onChunk === 'function') onChunk(result.text);
+    }
+    if (result.usage) usage = result.usage;
+    if (result.done) stopReason = payload?.choices?.[0]?.finish_reason || payload?.stop_reason || payload?.candidates?.[0]?.finishReason || stopReason;
+  };
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      buffer = frames.pop() || '';
+      frames.forEach(consume);
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) consume(buffer);
+  } finally {
+    reader.releaseLock();
+  }
+  if (!fullText) throw new Error('模型流式响应结束，但没有收到文本内容。');
+  return { text: fullText, usage, model, stopReason };
 }

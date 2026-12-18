@@ -1221,7 +1221,7 @@ let r188ChatInboxUnreadSearchAndNotificationsWork=false;try{
  let notificationsFilter="all",notificationsCategory="all",notificationsSearchText="";
  const notificationCategory=t=>/消息/.test(t)?"微信":"系统";
  const notifications=new Function("state","esc","notificationCategory","notificationsFilter","notificationsCategory","notificationsSearchText",app.slice(notifStart,notifEnd)+";return notificationsHome")(state,esc,notificationCategory,notificationsFilter,notificationsCategory,notificationsSearchText);
- const searchUi=notifications.includes('id="notificationSearch"')&&notifications.includes('data-notification-search=')&&app.includes("if(e.target.id==='notificationSearch')")&&app.includes("notificationsSearchText=notificationsSearchText");
+ const searchUi=notifications.includes('id="notificationSearch"')&&notifications.includes('data-notification-search=')&&app.includes("if(e.target.id==='notificationSearch')")&&app.includes("notificationsSearchText=e.target.value");
  const sourceOpen=app.includes("data-open-notification=")&&app.includes("n.read=true");
  const readControls=app.includes("data-read-notification=")&&app.includes("markAllNotifications")&&app.includes("notificationsFilter==='unread'");
  r188ChatInboxUnreadSearchAndNotificationsWork=unreadAndSearch&&inboxSummary&&searchUi&&sourceOpen&&readControls&&notifications.includes("通知中心");

@@ -1111,3 +1111,15 @@
 - R143–R156 在 Registry 中均为测试通过；R146/R147 旧测试夹具在本轮更新后重新通过。R156 真实账户端到端验收仍需登录账户；当前 Supabase auth.users 账户数为 0。
 - 当前统计（Registry 逐行统计）：70 项部分实现待完整验收、109 项测试通过、174 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 下一入口 R158：模型发现、连接测试、能力标签、上下文长度和成本估算。按每个完整模块更新台账、进度、恢复文件和 Memory 后暂停。
+
+
+## 最新恢复点：P148 / R158 完成（2026-12-18）
+- R158 已完成并通过自动化回归。最新主线缓存版本 jiuwo-rebuild-v207。
+- 模型发现支持 OpenAI-compatible、自定义兼容、OpenRouter、Anthropic、Gemini；Vault Endpoint 可通过已认证 Edge Function action=models 在服务端取模型列表，密钥不返回浏览器。Edge Function model-key-vault v2 ACTIVE，verify_jwt=true。
+- Gemini 供应商元数据自动识别上下文窗口、输出上限、文本生成与嵌入能力；其余供应商能力不足时提供手工标签，不凭模型名称猜能力。Profile 增加十类能力标签、输入/输出每百万 Token USD 价格、成本估算器、上下文与输出上限维护。
+- 成本估算按字符启发式估算 Token，非精确 tokenizer；价格由用户手工填写，不是实时价目表。连接测试记录最近成功/失败状态和延迟。
+- 关键提交：前端 helpers 19682b2361b3ef129f2fe753d2114b9ed0170980；UI 981104bf32a9c9912c09ee4bc1b261168c7a103e；事件逻辑 2e92a226ce24275a82e3b77ea397fd83c26997da；Edge Function 6a61ed71a41bb43324fb0a712bb03e84d41593ad；档案状态 UI 1528638740e17cffe4bc3a519158cbcde000db75；回归 485d244f110cc489e2f325e8f9d7e7641face627；Registry 24b0d17356ffdd4a6ad35751c4c50feb041c1aaf；Progress 2915e5b715b2a8d9c9cc6a5c4893a8101f373169；Service Worker 552f34aea00e1187294df7b701ceeeb905603de7。
+- Actions #2156 / 50230810734：JS 语法与 R143–R158 所有非游戏断言通过；Workflow 总 failure 仅由 3 项冻结游戏专项造成，不处理。
+- Supabase Edge Function v2 已部署。当前 Supabase auth.users 账户数仍为 0，故 Vault-backed models action 尚未用真实登录账户人工验收。Render 前端部署和移动端真机验收未完成。
+- Registry 逐行统计：70 项部分实现待完整验收、110 项测试通过、173 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- 下一入口 R159：模型请求日志、Token 使用统计与费用历史。每完成完整模块后更新 Registry、Progress、Recovery 与 Memory，再暂停核对。

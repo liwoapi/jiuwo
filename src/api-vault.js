@@ -57,18 +57,31 @@ export async function completeApiLoginFromUrl() {
   const url = new URL(location.href);
   const tokenHash = url.searchParams.get('token_hash');
   const type = url.searchParams.get('type') || 'magiclink';
-  if (!tokenHash) return false;
-  const response = await fetch(SUPABASE_URL + '/auth/v1/verify', {
-    method: 'POST',
-    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token_hash: tokenHash, type })
-  });
-  const session = await parseResponse(response);
+  const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+  let session = null;
+  if (tokenHash) {
+    const response = await fetch(SUPABASE_URL + '/auth/v1/verify', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token_hash: tokenHash, type })
+    });
+    session = await parseResponse(response);
+    url.searchParams.delete('token_hash');
+    url.searchParams.delete('type');
+  } else if (hash.get('access_token') && hash.get('refresh_token')) {
+    session = {
+      access_token: hash.get('access_token'),
+      refresh_token: hash.get('refresh_token'),
+      expires_in: Number(hash.get('expires_in') || 3600),
+      token_type: hash.get('token_type') || 'bearer'
+    };
+  } else {
+    return false;
+  }
   if (!session.access_token || !session.refresh_token) throw new Error('登录链接已失效，请重新发送。');
   writeSession(session);
-  url.searchParams.delete('token_hash');
-  url.searchParams.delete('type');
-  history.replaceState({}, '', url.pathname + url.search + url.hash);
+  url.hash = '';
+  history.replaceState({}, '', url.pathname + url.search);
   return true;
 }
 

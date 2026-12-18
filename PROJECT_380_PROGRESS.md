@@ -1727,3 +1727,16 @@
 - 统计：70 项部分实现待完整验收、138 项自动化测试通过、145 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一项 R187：角色动态由用户授权的自主性规则生成。
 - Render 发布/线上验收、移动端真机、真实 Provider 凭据端到端验收未完成；游戏中心继续冻结。
+
+
+## P176 / R187 角色自主朋友圈发布授权与隐私边界（2026-12-18）
+- R187 完成：角色可按用户配置的授权规则自主生成并发布应用内朋友圈动态；全局 socialAutonomyEnabled 总开关、角色 socialPostPolicy.enabled 单独授权及 autonomyPolicy.allowedActions / blockedActions 必须共同允许 social_post。
+- 调度按角色配置的 IANA 时区/local、活跃时段、勿扰时段、发布间隔、每日上限与 nextEligibleAt 控制；支持纪念日、剧情事件、关系变化、短期状态变化、自定义关键词和日常分享触发，触发 key 去重。
+- 自动生成队列最多 20 条，同一角色不重复排队；保存 queued/sent/skipped/cancelled/failed 审计，最多 100 条。模型生成前后重新核验授权和时间规则；动态仅写入酒窝本地朋友圈，不会发布到真实社交平台。
+- 安全修订：新增 socialPostMemoryVisibleToRole，角色动态的触发扫描和生成 Prompt 仅使用角色可见记忆；排除 private_to_user、secret、narrator_knows、user_knows、私密标记及 contradicted 记忆。保留无 perspective 的旧版记忆兼容。
+- Actions #2455 / run ID 50267658229：R187 专项 PASS，JavaScript 语法检查 PASS；整体 Workflow 仍仅有 3 项冻结游戏断言失败（游戏请求取消、超时提示、投票规则），按用户约定继续冻结。
+- 实现提交 aba6670b7e34ebe2fc619d104c30ed5e9540dfc9；专项测试提交 cb922dfe5df1367c354198c461fba02ca419060f；台账同步提交 0c7e9c40f9debc0327830f2d5e237bce77c3ff61。
+- Service Worker cache：本轮未修改缓存版本，无需递增。
+- 最新统计：70 项部分实现待完整验收、139 项自动化测试通过、144 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- Render 线上部署/验收、移动端真机验收、真实 Provider 凭据端到端验收仍未完成；不得将 Actions PASS 误报为线上或真机验收。
+- 下一项官方需求：R188。用户授权自主连续推进，游戏中心保持冻结。

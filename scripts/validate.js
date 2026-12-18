@@ -1273,6 +1273,26 @@ let r191OptionalRoleSocialActivityAndSimulationLabelsWork=false;try{
 }catch{}
 checks.push(['R191 AI role social activity is opt-in, supports configured event triggers and schedule limits, and labels autonomous posts plus user-invited posts/comments with simulation type and trigger reason',r191OptionalRoleSocialActivityAndSimulationLabelsWork]);
 
+
+let r193IndependentSharedLifeSystemsCalendarRoomPetsTravelItemsResourcesWork=false;try{
+ const start=app.indexOf("function lifeHome("),end=app.indexOf("function walletHome(",start),state={lifeSettings:{enabled:{calendar:true,room:true,pets:true,travel:true,items:true,resources:true}},lifeRoom:{name:"共同房间",description:"测试房间",decorations:[]},lifePets:[],lifeTrips:[],lifeResources:{energy:50,food:30,comfort:40},events:[],roles:[{name:"角色甲"}],userInventory:[{id:"p1",name:"台灯",qty:1}],wallet:{balance:500}};
+ let modalCallback=null,saveCount=0,toastText="";
+ const values={lifePetName:"小猫",lifePetSpecies:"猫咪",lifeTripDestination:"苏州",lifeTripStart:"2026-12-20",lifeTripEnd:"2026-12-22",lifeTripCompanion:"0",lifeTripNote:"周末出行",lifeRoomName:"新房间",lifeRoomDescription:"新描述"};
+ const api=new Function("state","esc","save","render","toast","openModal","$","confirm",app.slice(start,end)+";return {lifeHome,addLifePet,addLifeTrip,editLifeRoom,updateLifePet,lifeResourceAction}")(state,x=>String(x??""),()=>saveCount++,()=>{},x=>toastText=x,(title,html,cb)=>{modalCallback=cb},id=>({value:values[id]||""}),()=>true);
+ const home=api.lifeHome(),sections=["共同日程","共同房间","虚拟宠物","旅行计划","共同物品与库存","共享资源"].every(x=>home.includes(x));
+ state.lifeSettings.enabled.pets=false;const hidden= !api.lifeHome().includes("领养宠物")&&!api.lifeHome().includes("data-life-feed=");
+ state.lifeSettings.enabled.pets=true;
+ api.addLifePet();modalCallback?.();const petCreated=state.lifePets.length===1&&state.lifePets[0].name==="小猫"&&state.lifePets[0].species==="猫咪";
+ api.addLifeTrip();modalCallback?.();const tripCreated=state.lifeTrips.length===1&&state.lifeTrips[0].destination==="苏州"&&state.events.some(x=>x.lifeTripId===state.lifeTrips[0].id);
+ api.updateLifePet(0,"feed");const fed=state.lifePets[0].hunger===0&&state.lifeResources.food===25;
+ api.lifeResourceAction("rest");const rested=state.lifeResources.energy===70;
+ api.editLifeRoom();modalCallback?.();const roomSaved=state.lifeRoom.name==="新房间"&&state.lifeRoom.description==="新描述";
+ const route=app.includes("['life','共同生活','⌂']")&&app.includes("case 'life': body=head+lifeHome();break;")&&app.includes("data-life-toggle=")&&app.includes("if(e.target.dataset.lifeToggle!==undefined)")&&app.includes("data-life-decorate=");
+ const migration=app.includes("if(Array.isArray(s.installedApps)&&!s.installedApps.includes('life'))s.installedApps.push('life')")&&app.includes("lifeSettings:{enabled:{calendar:true,room:true,pets:true,travel:true,items:true,resources:true}}");
+ r193IndependentSharedLifeSystemsCalendarRoomPetsTravelItemsResourcesWork=sections&&hidden&&petCreated&&tripCreated&&fed&&rested&&roomSaved&&route&&migration&&saveCount>=5;
+}catch{}
+checks.push(['R193 adds an independent shared-life app with separately enabled calendar, room, pets, travel, inventory and virtual resources; supports persistent room/pet/trip actions and links trip plans into the calendar',r193IndependentSharedLifeSystemsCalendarRoomPetsTravelItemsResourcesWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

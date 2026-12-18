@@ -17,7 +17,10 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Check JavaScript syntax
-        run: node --check src/main.js
+        run: |
+          node --check src/main.js
+          node --check src/api-vault.js
+          node --check src/model-runtime.js
       - name: Test desktop layout logic
         run: npm test
       - name: Build production bundle

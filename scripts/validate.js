@@ -944,8 +944,10 @@ checks.push(['R176 each generated proactive message persists its role, trigger t
 
 let r177EightAxisRelationshipProfilesWork=false;try{
  const start=app.indexOf("function relationshipAxes()"),end=app.indexOf("function characterDetail(s)",start),src=app.slice(start,end);
- const api=new Function("state","esc",src+";return {relationshipAxes,relationshipProfileFor,relationshipStateHome}")( {roles:[]},x=>String(x));
- const role={name:"测试角色"},first=api.relationshipProfileFor(role,"用户"),second=api.relationshipProfileFor(role,"角色乙");
+ const role={name:"测试角色"},testState={roles:[]};
+ const api=new Function("state","esc",src+";return {relationshipAxes,relationshipProfileFor,relationshipStateHome}")(testState,x=>String(x));
+ testState.roles.push(role);
+ const first=api.relationshipProfileFor(role,"用户"),second=api.relationshipProfileFor(role,"角色乙");
  first.axes.trust=88;second.axes.trust=22;first.axes.guardedness=73;
  const keys=api.relationshipAxes().map(x=>x.key).sort().join(",");
  const axes="commitment,conflict,dependency,familiarity,guardedness,intimacy,respect,trust";

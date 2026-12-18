@@ -608,3 +608,5 @@ for (const [name, ok] of checks) {
   if (!ok) failed = true;
 }
 if (failed) process.exit(1);
+
+// R132 checkpoint: per-thread draft autosave and restore regression.

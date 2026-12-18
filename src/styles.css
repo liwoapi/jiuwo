@@ -178,3 +178,15 @@ button { font:inherit; color:inherit; }
 .api-security-note b { color:#766b88; font-size:10px; }
 .api-security-note p { margin:4px 0 0; }
 .api-next-note { text-align:center; color:#988bad; }
+
+
+/* Secure API account and vault controls */
+.api-auth-card { margin-top:14px; }
+.api-auth-heading { display:flex; align-items:center; justify-content:space-between; color:#766b88; font-size:11px; }
+.api-auth-heading span { color:#8d7eaa; font-size:9px; }
+.api-full-button { width:100%; margin-top:10px; min-height:40px; border-radius:12px; }
+.api-text-button { display:block; margin:10px auto 0; padding:6px 10px; border:0; background:transparent; color:#9a86b5; font-size:10px; cursor:pointer; }
+.api-text-button[hidden] { display:none; }
+.api-locked { opacity:.48; pointer-events:none; filter:saturate(.7); }
+.api-locked:after { content:"登录后启用"; display:block; padding:8px 0 0; color:#9a86b5; font-size:10px; text-align:center; }
+.api-actions button:focus-visible,.api-text-button:focus-visible { outline:2px solid rgba(143,119,193,.65); outline-offset:2px; }

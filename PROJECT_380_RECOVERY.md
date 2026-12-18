@@ -99,3 +99,9 @@
 - SSE 解析已拆为独立纯函数并补充 CRLF、多 data 行、[DONE]、非法 JSON 测试；Actions run #76（50297943079）待完成确认。
 - Render 服务配置核实为静态站点，当前 Build Command 是 `echo 'Publishing JIUWO static site'`，Publish Directory 是 `.`，并非 Vite 的 `npm install && npm run build` / `dist`。当前 Render 工具没有更新现有静态站点构建配置的能力，不能在此处安全代改。
 - 下一步需在 Render Dashboard 同时修正构建命令/发布目录并检查 GitHub 仓库连接与 webhook；自动部署恢复后再做线上验收。
+
+
+## SSE 回归测试失败修复点（2026-12-18）
+
+- run #76/#80 暴露 SSE 帧解析新增测试失败：正则误用了双重转义，无法识别 CRLF。已改为真实换行分割正则，并将测试样本改为 String.fromCharCode 构造 CRLF。
+- 修复提交 `262ce93f6a439318d5ed8450ca22919c8cc4fe6e` 的 run #81（50298117925）排队中；恢复时先检查该 run 最终结果。

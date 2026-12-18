@@ -958,6 +958,22 @@ let r177EightAxisRelationshipProfilesWork=false;try{
 }catch{}
 checks.push(['R177 each character maintains independent eight-axis relationship profiles (trust, intimacy, familiarity, dependency, respect, guardedness, conflict, commitment) per target; profiles are editable, saved in role versions and injected into chat context',r177EightAxisRelationshipProfilesWork]);
 
+
+let r178RelationshipChangeAuditAndAutomationConsentWorks=false;try{
+ const start=app.indexOf("function relationshipAxes()"),end=app.indexOf("function relationshipStateHome(",start),api=new Function(app.slice(start,end)+";return {relationshipAxes,recordRelationshipEvent,applyRelationshipMemoryToProfile,relationshipProfileFor}")();
+ const role={name:"测试角色",relationshipProfiles:[]},profile=api.relationshipProfileFor(role,"用户"),memory={id:"mem-rel-1",memoryType:"relationship_change",relationshipAxis:"trust",relationshipLevel:82,relationshipContext:"共同经历后建立信任"};
+ const disabled=!api.applyRelationshipMemoryToProfile(role,memory)&&profile.axes.trust===50&&profile.events.length===0;
+ profile.autoUpdateEnabled=true;
+ const applied=api.applyRelationshipMemoryToProfile(role,memory)&&profile.axes.trust===82&&profile.events.length===1&&profile.events[0].sourceType==="confirmed_memory"&&profile.events[0].before===50&&profile.events[0].after===82&&profile.events[0].eventId==="mem-rel-1";
+ const sameValue=!api.applyRelationshipMemoryToProfile(role,memory)&&profile.events.length===1;
+ for(let i=0;i<115;i++)api.recordRelationshipEvent(profile,{sourceType:"test",reason:"bounded"});
+ const bounded=profile.events.length===100;
+ const uiStart=app.indexOf("function relationshipStateHome("),uiEnd=app.indexOf("function characterDetail(",uiStart),ui=app.slice(uiStart,uiEnd);
+ const saveStart=app.indexOf("if(e.target.id==='saveRelationshipProfile')"),saveEnd=app.indexOf("if(e.target.matches('[data-relationship-profile-target]'))",saveStart),save=app.slice(saveStart,saveEnd);
+ r178RelationshipChangeAuditAndAutomationConsentWorks=disabled&&applied&&sameValue&&bounded&&ui.includes("关系变化记录")&&ui.includes("current.events.slice(-12).reverse()")&&save.includes("sourceType:'manual_adjustment'")&&save.includes("sourceType:'context_update'")&&save.includes("sourceType:'automation_setting'")&&save.includes("profile.history.push")&&save.includes("profile.history.slice(-100)");
+}catch{}
+checks.push(['R178 relationship changes record source, axis, before/after values, reason and timestamp; manual axis/context/automation-setting changes are audited, history and event log are bounded, and confirmed-memory updates require explicit per-profile opt-in',r178RelationshipChangeAuditAndAutomationConsentWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

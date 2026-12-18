@@ -1072,7 +1072,7 @@ let r182RoleAutonomyAuthorizationScheduleAndSafetyWorks=false;try{
  const runStart=app.indexOf("async function runProactiveContact("),runEnd=app.indexOf("const proactiveCancelledRoles",runStart),run=app.slice(runStart,runEnd);
  r182RoleAutonomyAuthorizationScheduleAndSafetyWorks=optedIn&&noExternal&&schedule&&cooldownBlocks&&dailyCapBlocks&&quietBlocks&&roleOptOut&&globalOff&&policyOff&&run.includes("roleAutonomyScheduleAllowed(role,stamp)")&&run.includes("roleAutonomyScheduleAllowed(role,Date.now())")&&app.includes("roleAutonomyScheduleAllowed(role,Date.now())||proactiveInFlight.has(ri)")&&app.includes("roleAutonomyAllowed(role,'notification',state.settings)")&&app.includes("不会代替用户执行外部操作、转账、购买、删除、授权变更或访问真实账号");
 }catch{}
-checks.push(['R182 all autonomous role actions require per-role and global consent, are restricted to safe in-app message/notification actions, and pass centralized frequency, daily-cap, active-window, quiet-hour and cooldown gates before queueing, generation and delivery',r182RoleAutonomyAuthorizationScheduleAndSafetyWorks]);
+checks.push(['R182 all autonomous role actions require per-role and global consent, are restricted to safe in-app message/notification/social-post actions, and pass centralized frequency, daily-cap, active-window, quiet-hour and cooldown gates before queueing, generation and delivery',r182RoleAutonomyAuthorizationScheduleAndSafetyWorks]);
 
 
 let r183SimulatedStateNeverClaimsRealityWorks=false;try{
@@ -1144,6 +1144,39 @@ let r186SocialPostsVisibilityInteractionsAndMediaWork=false;try{
  r186SocialPostsVisibilityInteractionsAndMediaWork=privateHidden&&publicVisible&&editSuppressed&&privateCleared&&interactions&&scopes&&media&&handlersOk&&deletion&&roleCreate.includes("createRoleSocialPost")&&handlers.includes("roleCreatePost");
 }catch{}
 checks.push(['R186 social posts support publication, private/public/role visibility, photos, likes, comments, nested replies, editing and deletion; visible-post edits suppress automatic memory re-ingestion pending review while private posts remain excluded',r186SocialPostsVisibilityInteractionsAndMediaWork]);
+
+
+let r187RoleSocialPostAutonomyRulesWork=false;try{
+ const state={settings:{socialAutonomyEnabled:false},roles:[],contacts:[],posts:[],notifications:[]};
+ const gateStart=app.indexOf("function roleAutonomyAllowed("),gateEnd=app.indexOf("function roleAutonomyScheduleAllowed(",gateStart),gate=new Function("state",app.slice(gateStart,gateEnd)+";return roleAutonomyAllowed")(state);
+ const scheduleStart=app.indexOf("function roleSocialPostScheduleAllowed("),scheduleEnd=app.indexOf("function recordSocialPostAudit(",scheduleStart),schedule=new Function("state","roleAutonomyAllowed","proactiveZonedDate","proactiveTimeInRange",app.slice(scheduleStart,scheduleEnd)+";return roleSocialPostScheduleAllowed")(state,gate,(p,t)=>new Date(t),(d,a,b)=>{let v=d.getHours()*60+d.getMinutes(),m=x=>{let [h,n]=String(x||'00:00').split(':').map(Number);return h*60+n},x=m(a),y=m(b);return x<=y?v>=x&&v<=y:v>=x||v<=y});
+ const stamp=Date.UTC(2026,11,18,12),date="2026-12-18",role={socialPostPolicy:{enabled:true,scope:"角色可见",frequencyHours:4,dailyLimit:1,activeStart:"09:00",activeEnd:"22:00",quietStart:"22:00",quietEnd:"08:00",timezone:"local",dailyDate:date,dailyCount:0,lastSentAt:0}};
+ state.roles.push(role);
+ const globalOff=!gate(role,"social_post",state.settings);
+ state.settings.socialAutonomyEnabled=true;
+ const roleOn=gate(role,"social_post",state.settings)&&schedule(role,stamp);
+ role.socialPostPolicy.enabled=false;
+ const roleOff=!gate(role,"social_post",state.settings)&&!schedule(role,stamp);
+ role.socialPostPolicy.enabled=true;role.socialPostPolicy.lastSentAt=stamp-60*60000;
+ const frequencyBlocks=!schedule(role,stamp);
+ role.socialPostPolicy.lastSentAt=0;role.socialPostPolicy.dailyCount=1;
+ const dailyBlocks=!schedule(role,stamp);
+ role.socialPostPolicy.dailyCount=0;
+ const quietBlocks=!schedule(role,Date.UTC(2026,11,18,23));
+ const triggerStart=app.indexOf("function roleSocialPostTrigger("),triggerEnd=app.indexOf("function roleSocialPostScheduleAllowed(",triggerStart),triggerFn=new Function("state","proactiveZonedDate",app.slice(triggerStart,triggerEnd)+";return roleSocialPostTrigger")(state,(p,t)=>new Date(t));
+ role.socialPostPolicy.triggers=["daily_life"];role.socialPostPolicy.triggersOnly=false;
+ const dailyTrigger=triggerFn(role,role.socialPostPolicy,stamp)?.type==="daily_life";
+ role.socialPostPolicy.triggers=["story_event"];role.socialPostPolicy.triggersOnly=true;role.storylineUpdatedAt=stamp-1000;
+ const storyTrigger=triggerFn(role,role.socialPostPolicy,stamp)?.type==="story_event";
+ const pageStart=app.indexOf("function roleSocialPolicyHome("),pageEnd=app.indexOf("function roleSocialPostTrigger(",pageStart),page=app.slice(pageStart,pageEnd);
+ const runnerStart=app.indexOf("async function runRoleSocialPost("),runnerEnd=app.indexOf("async function processRoleSocialPostQueue(",runnerStart),runner=app.slice(runnerStart,runnerEnd);
+ const queueStart=app.indexOf("function enqueueRoleSocialPost("),queueEnd=app.indexOf("async function runRoleSocialPost(",queueStart),queue=app.slice(queueStart,queueEnd);
+ const scheduler=app.includes("state.roles.forEach((_,i)=>enqueueRoleSocialPost(i));processRoleSocialPostQueue()");
+ const gateUi=app.includes('id="socialAutonomyGlobalEnabled"')&&app.includes('id="roleSocialPostEnabled"')&&app.includes('id="saveRoleSocialPolicy"')&&app.includes("roleSocialPostFrequency")&&app.includes("roleSocialPostDailyLimit")&&app.includes("roleSocialPostQuietStart")&&app.includes("roleSocialPostTimezone")&&app.includes("roleSocialPostTriggersOnly");
+ const audit=app.includes("state.socialPostAudit=Array.isArray(state.socialPostAudit)?state.socialPostAudit:[]")&&app.includes("state.socialPostAudit=state.socialPostAudit.slice(-100)");
+ r187RoleSocialPostAutonomyRulesWork=globalOff&&roleOn&&roleOff&&frequencyBlocks&&dailyBlocks&&quietBlocks&&dailyTrigger&&storyTrigger&&scheduler&&gateUi&&audit&&page.includes("角色只能发布虚构模拟动态")&&runner.includes("callModelWithFallback")&&runner.includes("roleSocialPostScheduleAllowed(role)")&&runner.includes("不得读取、引用或泄露私人聊天")&&runner.includes("scope:p.scope==='公开'?'公开':'角色可见'")&&runner.includes("autonomous:true")&&queue.includes("p.sentTriggerKeys.includes(trigger.key)")&&queue.includes("roleSocialPostScheduleAllowed(role,stamp)");
+}catch{}
+checks.push(['R187 role-generated social posts require both global and per-role opt-in, obey frequency/daily limits/active and quiet hours/timezone, support configured triggers and deduplication, remain in-app fictional posts, and recheck authorization before publication',r187RoleSocialPostAutonomyRulesWork]);
 
 let failed = false;
 for (const [name, ok] of checks) {

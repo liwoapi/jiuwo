@@ -1330,3 +1330,5 @@ render();
 cloudInit();
 })();
 // Regression suite trigger: per-thread scene and branch-memory isolation.
+
+// Group knowledge isolation regression checkpoint.

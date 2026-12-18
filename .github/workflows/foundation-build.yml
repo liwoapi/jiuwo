@@ -2,7 +2,7 @@ name: Jiuwo foundation build
 
 on:
   push:
-    branches: [rebuild/foundation]
+    branches: [main, rebuild/foundation]
   pull_request:
     branches: [rebuild/foundation]
 

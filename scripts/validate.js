@@ -1208,27 +1208,6 @@ let r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope=false;try{
 checks.push(['R187 autonomous social posts require global/per-role consent, safe action policy, schedule and daily caps, deduplication, and role-visible memory only',r187AutonomousSocialPostsRespectConsentScheduleAndMemoryScope]);
 
 
-let r188ChatInboxUnreadSearchAndNotificationsWork=false;try{
- const listStart=app.indexOf("function messageSessionList("),listEnd=app.indexOf("function buildThreadSummaryDiff",listStart);
- const inboxStart=app.indexOf("function messagesHome("),inboxEnd=app.indexOf("function selectGroupResponders",inboxStart+10),inbox=app.slice(inboxStart,inboxEnd);
- const notifStart=app.indexOf("function notificationsHome("),notifEnd=app.indexOf("const proactiveInFlight",notifStart);
- const state={roles:[{name:"角色甲"}],messages:[{name:"旧会话",roleIndex:0,chatType:"private",unread:2,items:[{text:"关于月亮的消息",at:1000}]},{name:"归档会话",roleIndex:0,archived:true,unread:5,items:[]}],groups:[{id:"g1",name:"旅行群",participants:[{type:"role",index:0}],unread:3,messages:[{text:"去苏州旅行",at:2000}]}],notifications:[{title:"新消息",body:"月亮话题",category:"微信",threadName:"旧会话",read:false,at:3000},{title:"系统更新",body:"版本说明",category:"系统",read:true,at:4000}]};
- const esc=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- const list=new Function("state","messageFilter","esc","chatTypeLabel","groupParticipantName",app.slice(listStart,listEnd)+";return messageSessionList")(state,"月亮",esc,x=>x||"私聊",p=>state.roles[p.index]?.name||"");
- const allList=new Function("state","messageFilter","esc","chatTypeLabel","groupParticipantName",app.slice(listStart,listEnd)+";return messageSessionList")(state,"角色甲",esc,x=>x||"私聊",p=>state.roles[p.index]?.name||"");
- const unreadAndSearch=list.includes("2 条未读")&&list.includes("旧会话")&&!list.includes("归档会话")&&allList.includes("角色甲")&&list.includes("关于月亮的消息");
- const inboxSummary=inbox.includes("会话未读 ' +threadUnread")&&inbox.includes("群聊未读 ' +groupUnread")&&inbox.includes("通知未读 ' +notificationUnread")&&inbox.includes("groupParticipantName(p)")&&inbox.includes("messageSearch");
- let notificationsFilter="all",notificationsCategory="all",notificationsSearchText="";
- const notificationCategory=t=>/消息/.test(t)?"微信":"系统";
- const notifications=new Function("state","esc","notificationCategory","notificationsFilter","notificationsCategory","notificationsSearchText",app.slice(notifStart,notifEnd)+";return notificationsHome")(state,esc,notificationCategory,notificationsFilter,notificationsCategory,notificationsSearchText);
- const searchUi=notifications.includes('id="notificationSearch"')&&notifications.includes('data-notification-search=')&&app.includes("if(e.target.id==='notificationSearch')")&&app.includes("notificationsSearchText=e.target.value");
- const sourceOpen=app.includes("data-open-notification=")&&app.includes("n.read=true");
- const readControls=app.includes("data-read-notification=")&&app.includes("markAllNotifications")&&app.includes("notificationsFilter==='unread'");
- r188ChatInboxUnreadSearchAndNotificationsWork=unreadAndSearch&&inboxSummary&&searchUi&&sourceOpen&&readControls&&notifications.includes("通知中心");
-}catch{}
-checks.push(['R188 chat inbox lists recent private/group conversations with unread counts and previews; unified search covers roles, groups and message text; notification center supports category/unread filters, search, read state and source deep links',r188ChatInboxUnreadSearchAndNotificationsWork]);
-
-
 let r188ChatListsUnreadNotificationsAndSearchWork=false;try{
  const appListStart=app.indexOf("function messageSessionList("),appListEnd=app.indexOf("\nfunction ",appListStart+10),listFn=new Function("state","messageFilter","esc","chatTypeLabel",app.slice(appListStart,appListEnd)+";return messageSessionList")({messages:[{name:"Alpha",chatType:"private",unread:2,items:[{text:"project update",at:20}]},{name:"Beta",chatType:"private",unread:0,items:[{text:"dinner",at:10}]}]},"",x=>String(x??""),x=>x||"private");
  const allList=listFn(),searchList=new Function("state","messageFilter","esc","chatTypeLabel",app.slice(appListStart,appListEnd)+";return messageSessionList")({messages:[{name:"Alpha",chatType:"private",unread:2,items:[{text:"project update",at:20}]},{name:"Beta",chatType:"private",unread:0,items:[{text:"dinner",at:10}]}]},"project",x=>String(x??""),x=>x||"private")();

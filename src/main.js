@@ -124,6 +124,7 @@ let pressOrigin = null;
 let draggingKey = null;
 let hoverKey = null;
 let suppressSwipe = false;
+let suppressClick = false;
 
 function clearPress() {
   if (pressTimer) clearTimeout(pressTimer);
@@ -139,7 +140,10 @@ function finishDrag() {
     saveAppOrder();
   }
   pages.querySelectorAll('.app-item').forEach(node => node.classList.remove('is-dragging', 'is-drop-target'));
-  if (draggingKey) suppressSwipe = true;
+  if (draggingKey) {
+    suppressSwipe = true;
+    suppressClick = true;
+  }
   draggingKey = null;
   hoverKey = null;
   window.setTimeout(() => { suppressSwipe = false; }, 120);
@@ -174,10 +178,6 @@ document.addEventListener('pointermove', event => {
 
 document.addEventListener('pointerup', finishDrag);
 document.addEventListener('pointercancel', finishDrag);
-document.addEventListener('touchend', () => {
-  if (suppressSwipe) return;
-}, { passive: true });
-
 function setPage(next) {
   activePage = Math.max(0, Math.min(1, next));
   pages.style.transform = `translateX(-${activePage * 100}%)`;
@@ -196,6 +196,13 @@ pages.addEventListener('pointerup', event => {
   if (Math.abs(delta) > 65) setPage(activePage + (delta < 0 ? 1 : -1));
 });
 document.querySelectorAll('.page-indicator span').forEach((dot, index) => dot.addEventListener('click', () => setPage(index)));
+
+document.addEventListener('click', event => {
+  if (!suppressClick) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  suppressClick = false;
+}, true);
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && currentApp) goHome();

@@ -749,7 +749,7 @@ let r164TaskExecutionBudgetsAreIndependent=false;try{
  const ts=app.indexOf("function trimModelMessages("),te=app.indexOf(String.fromCharCode(10)+"const activeChatControllers",ts),trim=new Function(app.slice(ts,te)+";return trimModelMessages")();
  const trimmed=trim([{role:"system",content:"s".repeat(100)},{role:"user",content:"old".repeat(1500)},{role:"assistant",content:"latest".repeat(400)}],1024);
  const rs=app.indexOf("function resolveModelSampling("),re=app.indexOf(String.fromCharCode(10)+"function buildOpenAICompatibleRequest",rs),resolve=new Function(app.slice(rs,re)+";return resolveModelSampling")();
- const bs=app.indexOf("function buildOpenAICompatibleRequest("),be=app.indexOf(String.fromCharCode(10)+"function buildOpenRouterRequest",bs),build=new Function("resolveModelSampling","normalizeApiBase",app.slice(bs,be)+";return buildOpenAICompatibleRequest")(resolve,x=>String(x||"").replace(/\\/+$/,""));
+ const bs=app.indexOf("function buildOpenAICompatibleRequest("),be=app.indexOf(String.fromCharCode(10)+"function buildOpenRouterRequest",bs),build=new Function("resolveModelSampling","normalizeApiBase",app.slice(bs,be)+";return buildOpenAICompatibleRequest")(resolve,x=>String(x||"").replace(/\/+$/,""));
  const request=build(story,story.model,[{role:"user",content:"test"}]);
  const callStart=app.indexOf("async function callModelWithFallback("),callEnd=app.indexOf(String.fromCharCode(10)+"\nasync function requestGameModel(",callStart),callSource=app.slice(callStart,callEnd);
  const saveFields=["maxTokens:Number($('modelProfileMaxTokens').value)","contextWindow:Number($('modelProfileContext').value)","timeout:Number($('modelProfileTimeout').value)","retries:Number($('modelProfileRetries').value)"];

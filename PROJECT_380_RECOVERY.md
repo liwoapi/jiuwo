@@ -43,3 +43,14 @@
 ## 下一步
 
 下一阶段：建立服务端 API 凭据加密与代理层，再完善模型发现/能力信息和连接状态；随后把 API 运行时接入聊天前置链路。照片导入与桌面排序仍需真机验收，云备份尚未实现。
+
+
+## 2026-12-18 API 安全层最新恢复点
+
+- Supabase `jiuwo` 项目 `ttrmgmlpzirozvoefqjs` 为 ACTIVE_HEALTHY；Render 的 `jiuwo` 服务是指向 GitHub main 的静态站点，autoDeploy 开启。
+- Supabase 已部署的 `model-key-vault`（JWT 校验开启）已实现按已验证用户身份保存/更新/读取/删除密钥；凭据由 Supabase Vault 管理，`user_model_api_secrets` 表 RLS 开启且无客户端策略，禁止添加 anon/authenticated 直读策略。
+- 新增 `src/api-vault.js`，使用 Supabase Auth 邮箱 magic link；access/refresh token 仅在 sessionStorage，支持过期刷新；API Key 通过 HTTPS 只发送至受认证的 Edge Function，不写入浏览器持久存储。
+- API 中心已接入登录、加密保存、服务端模型发现、删除密钥和退出登录 UI。用户必须先完成邮箱登录，才能操作密钥库。
+- 提交：`2e7054c`、`1deab89`、`ee63e41`；Actions run #39（50279366750）排队中，随后文档提交会触发新的 run。
+- 未完成验收：Supabase Auth 邮箱模板/允许回跳 URL、magic link 登录、实际供应商 API Key 保存/模型发现、聊天代理与流式输出。当前不能声称 API 已端到端连通。
+- 下一步：等待并检查 GitHub Actions；核查邮箱回跳配置是否需要用户在 Supabase Dashboard 设置；随后做真实登录与密钥库无敏感值端到端测试，再接入模型运行时。

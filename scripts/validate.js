@@ -1087,6 +1087,16 @@ let r183SimulatedStateNeverClaimsRealityWorks=false;try{
 }catch{}
 checks.push(['R183 simulated emotional and relationship states are explicitly identified as fictional software simulation in role/chat/proactive prompts; the model is prohibited from claiming real consciousness, feelings, ongoing thought or real-world relationships',r183SimulatedStateNeverClaimsRealityWorks]);
 
+let r184ContactsRequestsRemarksTagsAndBlacklistWork=false;try{
+ const start=app.indexOf("function contactIsBlacklisted("),end=app.indexOf("function chatReplyLengthInstruction(",start),state={contacts:[{id:"c1",name:"Alice",remark:"A",note:"memo",tags:["friend"],favorite:true},{id:"c2",name:"Bob",remark:"B",tags:["work"]}],contactBlacklist:[{contactId:"c2",name:"Bob",reason:"blocked"}],friendRequests:[{id:"f1",name:"Carol",direction:"incoming",message:"hello",status:"pending",createdAt:1000},{id:"f2",name:"Dave",direction:"outgoing",status:"pending",createdAt:2000}]};
+ const api=new Function("esc","state","contactFilter","contactGroupFilter",app.slice(start,end)+";return {contactIsBlacklisted,friendRequestList,contactBlacklistList,contactList,contactsHome,contactDetail}")(x=>String(x??""),state,"","all");
+ const all=api.contactList(),requests=(api.contactsHome()).includes("好友申请"),requestMarkup=api.friendRequestList(),blocked=api.contactBlacklistList(),detail=api.contactDetail("contacts-contact-1");
+ const model=app.includes("id=\"mRemark\"")&&app.includes("id=\"mTags\"")&&app.includes("c.remark=$('mRemark')")&&app.includes("c.tags=[...new Set");
+ const actions=app.includes("if(e.target.id==='addFriendRequest')")&&app.includes("dataset.acceptFriendRequest")&&app.includes("dataset.rejectFriendRequest")&&app.includes("dataset.cancelFriendRequest")&&app.includes("dataset.toggleContactBlacklist")&&app.includes("dataset.unblockContactId");
+ r184ContactsRequestsRemarksTagsAndBlacklistWork=!all.includes("Bob")&&all.includes("Alice")&&requestMarkup.includes("Carol")&&requestMarkup.includes("Dave")&&blocked.includes("Bob")&&detail.includes("加入黑名单")&&model&&actions&&app.includes("contactGroupFilter=['all','favorites','requests','blacklist'].includes");
+}catch{}
+checks.push(['R184 contacts preserve private remarks and tags; simulated friend requests support create/accept/reject/withdraw; blacklist entries hide contacts from the normal list and can be reversed',r184ContactsRequestsRemarksTagsAndBlacklistWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

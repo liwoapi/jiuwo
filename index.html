@@ -1,32 +1,80 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#eee8f5"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/app.css">
-<title>酒窝 JIUWO · 私人虚拟手机</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eee6ff" />
+  <meta name="description" content="酒窝 · 一部属于你的虚拟手机" />
+  <title>酒窝 · 你的专属小手机</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
-<div class="device" id="device">
-  <div class="statusbar" id="statusbar" role="button" aria-label="打开控制中心"><span id="statusTime">09:41</span><span id="statusIndicators">● ◖ ▰</span></div>
-  <header class="topbar" id="topbar"><button id="backBtn" aria-label="返回">‹</button><div><b id="pageTitle">酒窝</b><small id="pageSubtitle">JIUWO PHONE</small></div><button id="topMore">···</button></header>
-  <main id="stage" aria-live="polite">
-    <section id="homeScreen" class="view active">
-      <div class="home-head"><div><small id="dateText">私人数字空间</small><div class="big-clock" id="homeClock">09:41</div><p>把喜欢的世界，放进掌心。</p></div><button class="profile-chip" data-open="profile">我</button></div>
-      <div class="home-pager" id="homePager"></div>
-      <div class="home-bottom"><div id="homeDots" class="dots"></div><div id="dock" class="dock"></div></div>
-    </section>
-    <section id="appScreen" class="view"></section>
-    <section id="drawerScreen" class="view"></section>
-    <section id="searchScreen" class="view"></section>
-  </main>
-  <section class="system-overlay" id="systemPanel" aria-hidden="true"></section>
-  <section class="lock-overlay" id="lockScreen" aria-hidden="true"></section>
-  <nav class="systembar"><button id="homeBtn" aria-label="桌面">⌂</button><button id="recentBtn" aria-label="最近应用">▢</button><button id="drawerBtn" aria-label="应用抽屉">⠿</button></nav>
-  <section class="split-screen-layer" id="splitScreenLayer" aria-hidden="true"></section>
-  <div class="toast" id="toast"></div>
-  <div class="modal-layer" id="modalLayer"></div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="/app.js" defer></script>
-</body></html>
+  <div id="app" class="app-root">
+    <main class="phone" aria-label="酒窝手机">
+      <div class="wallpaper"></div>
+      <header class="status-bar">
+        <span id="clock" class="status-time">9:41</span>
+        <div class="status-right" aria-label="状态栏">
+          <svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 5.2C5.7 1.1 12.3 1.1 17 5.2M4 8.1c3-2.6 7-2.6 10 0M7 11c1.2-1 2.8-1 4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="12.2" r="1" fill="currentColor"/></svg>
+          <svg viewBox="0 0 16 14" aria-hidden="true"><rect x="1" y="2" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M14.2 5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="4" width="8" height="6" rx="1" fill="currentColor"/></svg>
+        </div>
+      </header>
+
+      <section id="home-screen" class="screen home-screen" aria-label="手机桌面">
+        <div class="home-top">
+          <div class="brand-lockup"><span class="brand-mark">d</span><span>酒窝</span></div>
+          <button class="round-action" data-open="settings" aria-label="打开设置">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a7.8 7.8 0 0 1-1.4.8l-.2 1.5h-3l-.2-1.5a7.8 7.8 0 0 1-1.4-.8l-1.4.6-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.6l-1.1-.9 1.5-2.6 1.4.6a7.8 7.8 0 0 1 1.4-.8l.2-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.4.8l1.4-.6 1.5 2.6-1.1.9a7 7 0 0 1 0 1.6Z"/></svg>
+          </button>
+        </div>
+
+        <section class="welcome-widget">
+          <div class="widget-copy">
+            <span class="eyebrow">YOUR LITTLE UNIVERSE</span>
+            <h1>把日常，<br><em>装进酒窝里。</em></h1>
+            <p id="today-label">今天也要自在一点</p>
+          </div>
+          <div class="widget-art" aria-hidden="true"><span class="orb orb-one"></span><span class="orb orb-two"></span><span class="orb orb-three"></span><span class="sparkle">✳</span></div>
+        </section>
+
+        <div class="section-heading"><span>常用应用</span><small>YOUR APPS</small></div>
+        <div class="app-pages" id="app-pages">
+          <div class="app-grid" data-page="0">
+            <button class="app-item" data-open="messages"><span class="app-icon icon-messages"><svg viewBox="0 0 24 24"><path d="M4 5.8A2.8 2.8 0 0 1 6.8 3h10.4A2.8 2.8 0 0 1 20 5.8v7.4a2.8 2.8 0 0 1-2.8 2.8H10l-4.8 3v-3.3A2.8 2.8 0 0 1 4 13.2Z"/><path d="M8 8h8M8 11.5h5"/></svg></span><span>聊天</span></button>
+            <button class="app-item" data-open="contacts"><span class="app-icon icon-contacts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a2.5 2.5 0 0 1 0 5M17 14a4.5 4.5 0 0 1 3.5 4.4"/></svg></span><span>联系人</span></button>
+            <button class="app-item" data-open="gallery"><span class="app-icon icon-gallery"><svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.2 3 2.3-2 5.5 5"/></svg></span><span>相册</span></button>
+            <button class="app-item" data-open="music"><span class="app-icon icon-music"><svg viewBox="0 0 24 24"><path d="M14 18V5l6-1v13"/><circle cx="10" cy="18" r="3"/><circle cx="17" cy="17" r="3"/></svg></span><span>音乐</span></button>
+            <button class="app-item" data-open="wallet"><span class="app-icon icon-wallet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 14h2"/></svg></span><span>钱包</span></button>
+            <button class="app-item" data-open="store"><span class="app-icon icon-store"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 5h18l-1.5 5H4.5Z"/><path d="M9 20v-6h6v6"/></svg></span><span>小商店</span></button>
+            <button class="app-item" data-open="games"><span class="app-icon icon-games"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 3.2a2 2 0 0 1-3.2 1l-2.2-1.7H9.6l-2.2 1.7a2 2 0 0 1-3.2-1l-1-3.2A4 4 0 0 1 7 8Z"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></span><span>游戏</span></button>
+            <button class="app-item" data-open="settings"><span class="app-icon icon-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13.5 1.2 1-1.5 2.6-1.5-.5-1.3.8-.2 1.6h-3.1l-.2-1.6-1.3-.8-1.5.5-1.5-2.6 1.2-1v-1.6l-1.2-1 1.5-2.6 1.5.5 1.3-.8.2-1.6h3.1l.2 1.6 1.3.8 1.5-.5 1.5 2.6-1.2 1Z"/></svg></span><span>设置</span></button>
+          </div>
+          <div class="app-grid second-page" data-page="1">
+            <button class="app-item" data-open="phone"><span class="app-icon icon-phone"><svg viewBox="0 0 24 24"><path d="M7 3h3l1.5 5-2 1.5a15 15 0 0 0 5 5L16 13l5 1.5v3a3 3 0 0 1-3.2 3A17 17 0 0 1 3.5 6.2 3 3 0 0 1 7 3Z"/></svg></span><span>电话</span></button>
+            <button class="app-item" data-open="notes"><span class="app-icon icon-notes"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span><span>便签</span></button>
+            <button class="app-item" data-open="calendar"><span class="app-icon icon-calendar"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 9h16M8 13h2M14 13h2M8 17h2"/></svg></span><span>日历</span></button>
+          </div>
+        </div>
+        <div class="page-indicator" aria-label="桌面页码"><span class="active"></span><span></span></div>
+        <div class="dock">
+          <button class="dock-item" data-open="messages" aria-label="聊天"><span class="dock-icon dock-chat"><svg viewBox="0 0 24 24"><path d="M4 5.8A2.8 2.8 0 0 1 6.8 3h10.4A2.8 2.8 0 0 1 20 5.8v7.4a2.8 2.8 0 0 1-2.8 2.8H10l-4.8 3v-3.3A2.8 2.8 0 0 1 4 13.2Z"/></svg></span></button>
+          <button class="dock-item" data-open="contacts" aria-label="联系人"><span class="dock-icon dock-people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a2.5 2.5 0 0 1 0 5"/></svg></span></button>
+          <button class="dock-item" data-open="gallery" aria-label="相册"><span class="dock-icon dock-photo"><svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.2 3 2.3-2 5.5 5"/></svg></span></button>
+          <button class="dock-item" data-open="music" aria-label="音乐"><span class="dock-icon dock-music"><svg viewBox="0 0 24 24"><path d="M14 18V5l6-1v13"/><circle cx="10" cy="18" r="3"/><circle cx="17" cy="17" r="3"/></svg></span></button>
+        </div>
+      </section>
+
+      <section id="app-screen" class="screen app-screen hidden" aria-live="polite">
+        <header class="app-header"><button id="back-home" class="back-button" aria-label="返回桌面"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div><small id="app-kicker">JIUWO APP</small><h2 id="app-title">设置</h2></div><span class="header-spacer"></span><button id="app-more" class="round-action small-action" aria-label="更多选项">···</button></header>
+        <div id="app-content" class="app-content"></div>
+      </section>
+      <div class="home-indicator" aria-hidden="true"><span></span></div>
+    </main>
+    <div class="desktop-note"><span class="note-dot"></span>酒窝 · 正在搭建你的专属手机</div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

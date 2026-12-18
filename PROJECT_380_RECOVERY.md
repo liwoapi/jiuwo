@@ -1213,3 +1213,13 @@
 - 最新缓存 jiuwo-rebuild-v219 / 873f5edcfebe79f87955e1adafa8f26526067e5f；Registry 汇总 38367f87f595339d3dc9906c1de508c9489bdec0；Progress 最新 63449cbc31de8dbd07037ea40feca458c2ac6f9b。
 - 统计：70 项部分实现待完整验收、116 项测试通过、167 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 下一入口 R165，用户授权自主连续推进，不再逐模块确认。
+
+
+## 最新恢复点：P155 / R165 完成（2026-12-18）
+- 下一入口 R166；用户已授权自主连续推进，不再逐模块等待确认。
+- R165 已完成：API 中心新增供应商模型能力矩阵，按 Provider / Model 展示文本生成、视觉/图像理解、工具调用、JSON、流式、Embedding、音频输入/输出、图像生成、长上下文，以及上下文窗口/最大输出 Token。
+- Gemini 元数据映射 generateContent/embedContent；OpenRouter 映射 modalities、tools、response_format、context_length。能力未知时显示「未标注」，不把缺少元数据判定为不支持；未配置上下文/输出显示「未设置」。
+- Actions #2260 / 50236965775：R165 PASS；R146、R155–R165、R159 日志、R163 路由、R164 任务预算和会话类型/绑定专项通过，JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏断言造成。
+- 关键提交：矩阵 ffe6b985441575c14a342d13c8da6a7a672b6a49；矩阵分隔修正 ecf01308a67d7fa67f203ecaebc9e90334bbe6c6；未设置显示修正 aa4142957c354142c7a7c88c741b7c63c503f1f5；R165 测试修订 bc5c2b779ea75e8aabd6f82f605c085bdb636c9c、3c06fd995cc3d1e29778fa68d8b3ddb5053363a3、27927d9eeff2b215829fac5a2599d0c2aa05b4ee、30786dcf8ee7665e5b565b2335ef51d27aee868e。
+- Service Worker cache：jiuwo-rebuild-v221。统计：70 项部分实现待完整验收、117 项测试通过、166 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- 未完成边界：Render 前端部署、真实 Provider 凭据在线验收、移动端真机验收仍未完成。不要虚报部署。

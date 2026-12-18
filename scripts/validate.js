@@ -714,6 +714,13 @@ let r160ModelBudgetFallbackAndCancellationWorks=false;try{
 }catch{}
 checks.push(['R160 enforces daily/monthly user budget caps with concurrent spend reservations and persistent ledger, blocks unpriced calls by default, preserves backup-model fallback and user cancellation',r160ModelBudgetFallbackAndCancellationWorks]);
 
+
+let r161ModelTestBenchAndPromptComparisonWorks=false;try{
+ const benchStart=app.indexOf("function modelTestBenchDashboard()"),benchEnd=app.indexOf("function modelUsageDashboard()",benchStart),runnerStart=app.indexOf("async function runModelTestBench(compare=false)"),runnerEnd=app.indexOf("function modelUsageDashboard()",runnerStart),runner=app.slice(runnerStart,runnerEnd),ui=app.slice(benchStart,benchEnd),clickStart=app.indexOf("document.addEventListener('click'"),clickEnd=app.indexOf("if(e.target.id==='saveModelBudget')",clickStart),clicks=app.slice(clickStart,clickEnd);
+ r161ModelTestBenchAndPromptComparisonWorks=ui.includes("id=\"modelTestProfile\"")&&ui.includes("id=\"modelTestInput\"")&&ui.includes("id=\"modelTestPromptA\"")&&ui.includes("id=\"modelTestPromptB\"")&&ui.includes("id=\"runModelPromptCompare\"")&&ui.includes("id=\"cancelModelTestBench\"")&&runner.includes("callModelWithFallback(cfg,[{role:'system',content:prompt},{role:'user',content:input}]")&&runner.includes("results.resultA=await runOne(promptA)")&&runner.includes("results.resultB=await runOne(promptB)")&&runner.includes("controller.signal.aborted")&&runner.includes("output.textContent=result.ok?result.text")&&runner.includes("lastModelTestBenchResult=results")&&runner.includes("task:'test'")&&runner.includes("profileId:profile.id")&&runner.includes("pricingConfigured")&&clicks.includes("runModelTestBench(false)")&&clicks.includes("runModelTestBench(true)")&&clicks.includes("activeModelTestController.abort()")&&clicks.includes("exportModelTestResult")&&app.includes("usageDashboard+budgetDashboard+testBenchDashboard+");
+}catch{}
+checks.push(['R161 provides a profile-backed model test bench, sequential A/B system-prompt comparison with identical input/settings, cancellable requests, response metrics and explicit JSON export',r161ModelTestBenchAndPromptComparisonWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

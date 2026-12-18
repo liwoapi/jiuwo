@@ -58,3 +58,10 @@
 - 新增模型运行时测试，覆盖 OpenAI-compatible、Anthropic、Gemini 请求体与响应解析，以及流式文本增量提取。GitHub Actions run #55（50280022660）与 #56（50280043611）成功；最新 Magic Link callback 修订的 GitHub Actions run #60（50280238190）已成功，语法检查、Node 测试与生产构建均通过。
 - Render 当前仍显示旧 live deploy commit `8da2572`（2026-12-17），虽然服务配置 autoDeploy=yes / branch=main；暂未看到最新 main 提交部署。不要声称已上线，也不手动触发重复部署。
 - 未完成：真实邮箱登录、真实 API Key 保存与供应商模型请求、聊天 UI 接入、生产环境流式请求验收。
+
+## API 中心真实生成测试入口（2026-12-18）
+
+- API 中心新增“模型连通性测试”卡片：可输入一条测试消息，调用统一 `generateText`，通过受认证的服务端代理执行普通文本生成并显示结果/错误。
+- API 运行时与 Vault 客户端均纳入 CI JavaScript 语法检查；生产构建会继续覆盖动态模块依赖。
+- 最新 CI run #68（50280794925）已触发，当前排队中，待完成后核验。
+- 真实生成仍需用户在网站内完成邮箱登录并保存自己的 Provider API Key；聊天 App 尚未接入，API 中心测试入口不等于聊天系统已完成。

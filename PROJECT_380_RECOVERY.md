@@ -1419,3 +1419,15 @@
 - 应用提交 c9166d479a4189cc07cfeaa5f914cd20a85b8e48；测试最终夹具提交 5066ece8d7b7ea3892c2369ec2447ee1e4d7be24；PWA cache 提交 8b6539c6f1f1588690a19e21085bf6f1157311e4，版本 jiuwo-rebuild-v238。
 - Registry / Progress / Recovery 已更新。最新统计：70 项部分实现待完整验收、133 项自动化测试通过、150 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - Render 线上发布/验收、移动端真机验收、真实 Provider 凭据端到端验收仍未完成；不得虚报。游戏中心保持冻结。用户授权自主连续推进；下一项 R182。
+
+
+## 最新恢复点：P171 / R182 完成（2026-12-18）
+- 仓库 liwoapi/jiuwo，main 分支；下一项 R183。
+- R182：集中式 roleAutonomyAllowed / roleAutonomyScheduleAllowed 仅允许站内 proactive_message 与 notification；需全局开关、逐角色授权、autonomyPolicy enabled/allowedActions/blockedActions、渠道授权。外部操作、金融动作、删除数据、权限变更、真实账号操作一律拒绝。
+- 队列前、生成前、生成后交付前重复检查星期/时区、活跃窗口、跨午夜勿扰、每日上限、频率/冷却、nextEligibleAt 和授权；通知投递另行检查 notification 权限。通知专属渠道仍兼容，保留 R171 consent predicate。
+- 主动联系提示词注入角色作用域边界记忆及用户 Persona（仅用户已授权共享时）；hard_stop / ask_first / stop_and_correct 优先于普通记忆。UI 明示不会代用户执行外部操作、转账、购买、删除、授权变更或访问真实账号。
+- Actions #2393 / 50264453079：R171/R172/R174/R180/R181/R182 专项 PASS，JS 语法检查 PASS；总 Workflow 仅 3 项冻结游戏专项失败，依约不处理。
+- 关键提交：边界注入 ab147f345d8f38f2c7969e937a670ca5fb27b104；自主策略 d76c1cad58cb7fbcfa3ef581b32822852834af20；渠道兼容 22c0fca6b04265d3e146d951954bd6f584cfe66f；R171/R182 测试修订 4ce8ddf056ce4d129cca098e4cbb37ec8cdcd0a0。
+- Service Worker cache：jiuwo-rebuild-v239。
+- 380 统计：70 部分实现待完整验收、134 自动化测试通过、149 待逐项核验、14 游戏冻结、13 全局持续约束，共 380。
+- Render 线上、移动端真机、真实 Provider 凭据端到端验收未完成；游戏中心保持冻结。用户授权自主连续推进。

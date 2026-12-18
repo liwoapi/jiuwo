@@ -128,3 +128,5 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .chat-screen[data-chat-mode="novel"] .chat-novel-line{padding:12px 8px;border-bottom:1px solid rgba(120,120,120,.18);overflow-wrap:anywhere}
 .chat-screen[data-chat-mode="novel"] .chat-novel-line.mine{text-align:right}
 .chat-screen[data-chat-mode="novel"] .chat-novel-line.theirs{text-align:left}
+
+.chat-message-row[data-reply-swipe]{touch-action:pan-y;}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProviderRequest, parseProviderResponse, extractStreamDelta } from '../src/model-runtime.js';
+import { buildProviderRequest, parseProviderResponse, extractStreamDelta, parseSseDataFrame } from '../src/model-runtime.js';
 
 test('builds OpenAI-compatible chat request', () => {
   const body = buildProviderRequest('openai-compatible', 'gpt-test', [
@@ -61,4 +61,11 @@ test('extracts streaming deltas for OpenAI-compatible, Anthropic and Gemini', ()
   assert.equal(extractStreamDelta('gemini', {
     candidates: [{ content: { parts: [{ text: 'C' }] } }]
   }).text, 'C');
+});
+
+
+test('parses SSE data frames with CRLF, multiline data and terminal markers', () => {
+  assert.deepEqual(parseSseDataFrame('event: message\\r\\ndata: {"type":"delta",\\r\\ndata: "text":"hello"}'), { type: 'delta', text: 'hello' });
+  assert.equal(parseSseDataFrame('data: [DONE]'), null);
+  assert.equal(parseSseDataFrame('data: not-json'), null);
 });

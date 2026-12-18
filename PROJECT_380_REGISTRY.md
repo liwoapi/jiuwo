@@ -230,7 +230,7 @@
 | R164 | 不同任务设置独立温度、最大输出、上下文预算、超时和重试。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
-| R167 | 失败回退、熔断、速率限制、用户预算、每日/月度额度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
+| R167 | 失败回退、熔断、速率限制、用户预算、每日/月度额度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R168 | 模型响应解析失败时保留原始响应，避免破坏聊天状态。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R169 | 请求日志可隐藏敏感内容，只展示模型、耗时、token、状态码和错误摘要。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R170 | 对模型输出做结构化提取时采用候选写入 + 用户审核，不直接修改 canon。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
@@ -975,3 +975,16 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - 关键提交：Edge Function 上游错误脱敏 dfc8ac5376c2bd15c947ea27e2b5d90150e9b735；正则修正 307ec0892b4550ee5f8cebbf55900aef7fd84a9c；Endpoint UI 轮换提示 35602a96a5b23349f3d122053449f319fa9adc24；R166 安全回归 6bdfb066d9b9c2997422258856f211f74b0a8299、72bb59aca4a3be52e90dd6c2b4bef98f46b037b1、2e0b66baee29bb1708f97334d2cb1d853f35e4f5、c31cfa10b50471550f55b9f4f713217cffb04aff、最终 2e0b66baee29bb1708f97334d2cb1d853f35e4f5。
 - Service Worker cache 当前为 jiuwo-rebuild-v222。统计：70 项部分实现待完整验收、118 项自动化测试通过、165 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - Supabase 当前文档已宣布 anon/service_role 将于 2027 年初弃用；当前前端已用 sb_publishable，service_role 仅留在 Edge Function 环境变量，后续需在 Supabase secret-key 环境和 SDK 支持确认后迁移到专用 sb_secret。参考官方 API key 迁移指南。
+
+
+## R167 模型失败回退 / 熔断 / 限流 / 预算验收（2026-12-18）
+- 新增按 Provider + Endpoint + Model 隔离的熔断状态。连续 3 次 5xx、超时或网络失败后打开 60 秒；冷却结束进入半开状态，只允许一个探测请求；成功清除状态，非瞬态错误不触发熔断。
+- 429 独立限流冷却：优先使用供应商 Retry-After（秒或 HTTP 日期），范围 1 秒至 5 分钟；未提供时默认 15 秒。主模型被熔断/限流时跳过并尝试备用模型；请求日志记录 blocked、circuit_open、rate_limited 等状态。
+- Vault-backed 请求由 model-key-vault v5 透传上游 Retry-After，并通过 Access-Control-Expose-Headers 暴露给浏览器，确保安全代理路径与直连路径使用同一退避逻辑。Edge Function ACTIVE v5，verify_jwt=true。
+- 已有 429/5xx 指数退避重试、主/备模型回退、每日/每月预算硬上限、并发费用预留、未计价请求拦截和取消释放机制保留；预算预留在所有模型尝试前执行，成功/失败/取消均释放。
+- API 中心新增「失败回退 / 熔断 / 限流保护」状态面板，可查看失败计数、OPEN/429 冷却剩余时间，并手动重置当前页面会话中的保护状态。熔断/限流状态只存当前页面内存，不进入用户备份。
+- R167 自动化专项通过：三次 5xx 熔断阈值、60 秒开路、半开单探测、成功复位、429 Retry-After 与默认冷却、备份模型隔离、状态面板/重置、预算预留集成、取消优先级及 Vault Retry-After 透传。
+- Actions #2282 / run ID 50238530161：R167 PASS；R146–R167 相关非游戏专项、R159 日志、R160 预算、R166 Vault 安全和 JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结。
+- 关键提交：熔断/限流实现 02691548b9eb8141abda6b0bd0cb5916566340cb；取消优先级修正 d28f14a99f499200da5ccba271a1523cc4d29cf7；Vault Retry-After 透传 fc074a62184b6229de7423d253bc14288a74b829；R167 测试 5c8813b9d9363b1b8fc6ca259aa479c572550d28、1a9182eb0e7f9795353144b654e872cbd3d16bd8、最终断言修订 7652b1a9a98cdf3a7cc65069d9da5ba2bffabbe8；Edge Function v5 已部署；Service Worker cache jiuwo-rebuild-v224。
+- 真实 Provider 429/5xx 与熔断联动尚不能在当前项目做真实用户验收：auth.users=0、Vault key rows=0；自动化单元/集成逻辑测试通过，真实 Provider 压测待用户配置凭据后完成。
+- 统计：70 项部分实现待完整验收、119 项自动化测试通过、164 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。

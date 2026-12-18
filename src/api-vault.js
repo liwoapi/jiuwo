@@ -34,7 +34,9 @@ export function clearApiSession() {
 async function parseResponse(response) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const detail = payload.detail ? '：' + String(payload.detail) : '';\n    const status = payload.status ? '（HTTP ' + payload.status + '）' : '';\n    const message = (payload.msg || payload.message || payload.error_description || payload.error || '请求失败，请稍后重试。') + status + detail;
+    const detail = payload.detail ? '：' + String(payload.detail) : '';
+    const status = payload.status ? '（HTTP ' + payload.status + '）' : '';
+    const message = (payload.msg || payload.message || payload.error_description || payload.error || '请求失败，请稍后重试。') + status + detail;
     throw new Error(String(message).slice(0, 240));
   }
   return payload;
@@ -95,7 +97,8 @@ export async function callModelVault(payload, options = {}) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload),
-    cache: 'no-store'
+    cache: 'no-store',
+    signal: options.signal
   });
   return parseResponse(response);
 }

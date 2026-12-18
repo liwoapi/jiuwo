@@ -130,3 +130,5 @@ button.system-notice{display:block;width:100%;text-align:left;background:transpa
 .chat-screen[data-chat-mode="novel"] .chat-novel-line.theirs{text-align:left}
 
 .chat-message-row[data-reply-swipe]{touch-action:pan-y;}
+
+.data-table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}.data-table th,.data-table td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.data-table th{color:var(--muted);font-weight:600;white-space:nowrap}.data-table td small{display:block;color:var(--muted);margin-top:3px;white-space:normal;max-width:180px;overflow-wrap:anywhere}

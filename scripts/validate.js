@@ -882,6 +882,21 @@ let r171GlobalAndRoleProactiveAuthorizationWorks=false;try{
 }catch{}
 checks.push(['R171 requires explicit per-role proactive-contact authorization and adds a persistent global kill switch that blocks all roles without erasing their individual consent settings',r171GlobalAndRoleProactiveAuthorizationWorks]);
 
+
+let r172ProactiveTimezoneRandomWindowWorks=false;try{
+ const start=app.indexOf("function proactiveTimeInRange("),end=app.indexOf("async function runProactiveContact(",start),api=new Function(app.slice(start,end)+";return {proactiveTimeInRange,proactiveZonedDate,proactiveNextEligibleAt}")();
+ const stamp=Date.UTC(2026,11,18,12,0),shanghai=api.proactiveZonedDate({timezone:"Asia/Shanghai"},stamp),newYork=api.proactiveZonedDate({timezone:"America/New_York"},stamp);
+ const timezoneWorks=shanghai.getHours()===20&&newYork.getHours()===7&&shanghai.getDay()===5;
+ const p={frequency:"custom",intervalMinutes:60,cooldownMinutes:30,randomWindowMinutes:60};
+ const low=api.proactiveNextEligibleAt(p,stamp,0),mid=api.proactiveNextEligibleAt(p,stamp,.5),high=api.proactiveNextEligibleAt(p,stamp,.999);
+ const jitterWorks=low===stamp+60*60000&&mid===stamp+90*60000&&high>mid&&high<=stamp+120*60000;
+ const quietCrossesMidnight=api.proactiveTimeInRange(shanghai,"22:00","08:00")===false&&api.proactiveTimeInRange(new Date(2026,11,18,23,0),"22:00","08:00")===true;
+ const uiStart=app.indexOf("function proactiveContactHome("),uiEnd=app.indexOf("\nfunction ",uiStart+10),ui=app.slice(uiStart,uiEnd);
+ const schedulerStart=app.indexOf("async function runProactiveContact("),schedulerEnd=app.indexOf("function pushNotification(",schedulerStart),scheduler=app.slice(schedulerStart,schedulerEnd);
+ r172ProactiveTimezoneRandomWindowWorks=timezoneWorks&&jitterWorks&&quietCrossesMidnight&&ui.includes('id="proactiveTimezone"')&&ui.includes('id="proactiveRandomWindow"')&&app.includes("timezone:(val('proactiveTimezone')||'local')")&&app.includes("randomWindowMinutes:num('proactiveRandomWindow',0,1440,60)")&&scheduler.includes("proactiveZonedDate(p,stamp)")&&scheduler.includes("Number(p.nextEligibleAt)>stamp")&&scheduler.includes("p.nextEligibleAt=proactiveNextEligibleAt(p,stamp)");
+}catch{}
+checks.push(['R172 proactive scheduling supports device/IANA timezones, timezone-correct weekday/date and quiet hours, a bounded random delay window, and persisted next-eligible scheduling alongside frequency/cooldown/daily caps',r172ProactiveTimezoneRandomWindowWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

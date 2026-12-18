@@ -686,9 +686,9 @@ async function callModelWithFallback(cfg,messages,options={}){
  let budgetReservation=null;try{budgetReservation=reserveModelBudget(cfg,messages,options)}catch(error){recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:cfg.provider||'unknown',model:cfg.model||'',status:'blocked',errorCode:error.code||'budget_blocked',errorMessage:safeModelErrorMessage(error)});throw error}let models=[cfg.model,...(cfg.backupModel&&cfg.backupModel!==cfg.model?[cfg.backupModel]:[])],retries=Math.max(0,Math.min(3,Number(cfg.retries)||0)),timeout=Math.max(5000,Math.min(180000,Number(options.timeout)||Number(cfg.timeout)||60000)),lastError=null,externalSignal=options.signal,onChunk=typeof options.onChunk==='function'?options.onChunk:null;
  for(let model of models){
   for(let attempt=0;attempt<=retries;attempt++){
+   if(externalSignal?.aborted){releaseModelCircuitProbe(cfg,model);releaseModelBudgetReservation(budgetReservation);throw Error('已由用户中断生成')}
    let guard=checkModelRuntimeGuards(cfg,model);
    if(guard.blocked){lastError=Error(guard.code==='rate_limited'?'供应商触发限流，冷却中':'模型熔断保护已开启');lastError.status=guard.code==='rate_limited'?429:503;recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:cfg.provider||'unknown',model,status:'blocked',errorCode:guard.code,errorMessage:safeModelErrorMessage(lastError),attempt:attempt+1,retryScheduled:false,retryDelayMs:guard.waitMs,rateLimited:guard.code==='rate_limited'});break}
-   if(externalSignal?.aborted){releaseModelCircuitProbe(cfg,model);releaseModelBudgetReservation(budgetReservation);throw Error('已由用户中断生成')}
    let started=Date.now(),controller=new AbortController(),abortExternal=()=>controller.abort(),timer=setTimeout(()=>controller.abort(),timeout),request=null,response=null;
    if(externalSignal)externalSignal.addEventListener('abort',abortExternal,{once:true});
    try{

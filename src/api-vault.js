@@ -34,7 +34,7 @@ export function clearApiSession() {
 async function parseResponse(response) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = payload.msg || payload.message || payload.error_description || payload.error || '请求失败，请稍后重试。';
+    const detail = payload.detail ? '：' + String(payload.detail) : '';\n    const status = payload.status ? '（HTTP ' + payload.status + '）' : '';\n    const message = (payload.msg || payload.message || payload.error_description || payload.error || '请求失败，请稍后重试。') + status + detail;
     throw new Error(String(message).slice(0, 240));
   }
   return payload;
@@ -85,7 +85,7 @@ async function accessToken() {
   return session.access_token;
 }
 
-export async function callModelVault(payload) {
+export async function callModelVault(payload, options = {}) {
   const token = await accessToken();
   const response = await fetch(VAULT_URL, {
     method: 'POST',
@@ -114,4 +114,14 @@ export async function deleteSecureApiProfile() {
 
 export async function discoverSecureApiModels() {
   return callModelVault({ action: 'models', profile_id: 'default' });
+}
+
+export async function proxyModelRequest({ model, body, stream = false, signal, profileId = 'default' }) {
+  return callModelVault({
+    action: 'proxy',
+    profile_id: profileId,
+    model,
+    stream,
+    body
+  }, { signal });
 }

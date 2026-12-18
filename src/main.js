@@ -104,52 +104,64 @@ function goHome() {
 }
 
 
-let apiKeyInMemory = '';
-let apiModelsCache = [];
-
-function renderApiCenter() {
+async function renderApiCenter() {
   appTitle.textContent = 'API 中心';
-  appKicker.textContent = 'MODEL CONNECTION';
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem('jiuwo-api-config') || '{}'); } catch {}
+  appKicker.textContent = 'SECURE MODEL VAULT';
+  let localConfig = {};
+  try { localConfig = JSON.parse(localStorage.getItem('jiuwo-api-config') || '{}'); } catch {}
   const providers = [
     { id: 'openai-compatible', label: 'OpenAI 兼容接口', endpoint: 'https://api.openai.com/v1' },
     { id: 'openrouter', label: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1' },
-    { id: 'custom', label: '自定义中转站', endpoint: '' }
+    { id: 'anthropic', label: 'Anthropic', endpoint: 'https://api.anthropic.com' },
+    { id: 'gemini', label: 'Google Gemini', endpoint: 'https://generativelanguage.googleapis.com' },
+    { id: 'custom-openai-compatible', label: '自定义兼容中转站', endpoint: '' }
   ];
-  const provider = providers.some(item => item.id === saved.provider) ? saved.provider : 'openai-compatible';
-  const endpoint = saved.endpoint || providers.find(item => item.id === provider)?.endpoint || '';
   appContent.innerHTML = `
     <div class="api-intro">
       <span class="settings-symbol">⌁</span>
-      <div><h3>先连接你的模型服务</h3><p>先配置一个兼容接口，后续再接入角色、聊天与记忆。</p></div>
+      <div><h3>安全连接你的模型服务</h3><p>密钥由 Supabase Vault 加密保存，请先登录酒窝账号。</p></div>
     </div>
-    <section class="api-card">
+    <section class="api-card api-auth-card">
+      <div class="api-auth-heading"><b>酒窝账号</b><span id="api-auth-state">检查登录状态…</span></div>
+      <label class="api-label" for="api-auth-email">邮箱</label>
+      <input class="api-control" id="api-auth-email" type="email" autocomplete="email" placeholder="输入用于酒窝账号的邮箱" />
+      <button class="api-secondary api-full-button" id="api-send-login" type="button">发送安全登录链接</button>
+      <button class="api-text-button" id="api-sign-out" type="button" hidden>退出登录</button>
+      <p class="api-status" id="api-auth-status" role="status">登录链接将发送到你的邮箱，不需要在酒窝输入邮箱密码。</p>
+    </section>
+    <section class="api-card" id="api-profile-card">
       <label class="api-label" for="api-provider">服务类型</label>
       <select class="api-control" id="api-provider">
-        ${providers.map(item => `<option value="${item.id}" ${item.id === provider ? 'selected' : ''}>${item.label}</option>`).join('')}
+        ${providers.map(item => `<option value="${item.id}">${item.label}</option>`).join('')}
       </select>
       <label class="api-label" for="api-endpoint">API 地址 / Base URL</label>
-      <input class="api-control" id="api-endpoint" type="url" autocomplete="url" placeholder="https://你的中转站/v1" value="${escapeAttribute(endpoint)}" />
+      <input class="api-control" id="api-endpoint" type="url" autocomplete="url" placeholder="https://你的中转站/v1" value="${escapeAttribute(localConfig.endpoint || providers[0].endpoint)}" />
       <label class="api-label" for="api-key">API Key</label>
       <div class="api-key-row">
-        <input class="api-control" id="api-key" type="password" autocomplete="off" placeholder="粘贴你的 API Key" />
+        <input class="api-control" id="api-key" type="password" autocomplete="new-password" placeholder="仅首次保存或更换时填写" />
         <button class="api-visibility" id="toggle-api-key" type="button">显示</button>
       </div>
       <label class="api-label" for="api-model">默认模型</label>
-      <input class="api-control" id="api-model" list="api-model-options" placeholder="例如 gpt-4o-mini" value="${escapeAttribute(saved.model || '')}" />
+      <input class="api-control" id="api-model" list="api-model-options" placeholder="例如 gpt-4o-mini" value="${escapeAttribute(localConfig.model || '')}" />
       <datalist id="api-model-options"></datalist>
       <div class="api-actions">
-        <button class="api-secondary" id="discover-api-models" type="button">测试连接 / 获取模型</button>
-        <button class="api-primary" id="save-api-config" type="button">保存配置</button>
+        <button class="api-secondary" id="discover-api-models" type="button">安全读取模型列表</button>
+        <button class="api-primary" id="save-api-config" type="button">加密保存密钥</button>
       </div>
-      <p class="api-status" id="api-status" role="status">尚未测试连接。填写地址和密钥后可测试。</p>
+      <button class="api-text-button" id="delete-api-config" type="button">删除已保存的密钥</button>
+      <p class="api-status" id="api-status" role="status">登录后可保存密钥并通过服务端读取模型。</p>
     </section>
     <div class="api-security-note">
-      <b>密钥安全说明</b>
-      <p>当前基础阶段只把服务类型、地址和模型名保存在本机；API Key 仅保留在当前页面内存中，刷新页面会清空。尚未接入服务端加密代理前，不会把密钥写入浏览器长期存储或公开构建文件。</p>
+      <b>密钥保护方式</b>
+      <p>API Key 只在保存时通过 HTTPS 发送到受登录保护的 Edge Function，并写入 Supabase Vault 加密保险库。浏览器不保存 API Key；数据库表启用 RLS 且没有客户端直读策略。模型列表请求由服务端代发，密钥不会返回浏览器。</p>
     </div>
-    <div class="api-next-note">下一步：服务端密钥加密、模型能力识别、按角色与任务分配模型。</div>`;
+    <div class="api-next-note">当前阶段先完成凭据安全保存与模型发现；聊天生成、流式输出和多模型任务路由仍需后续接入。</div>`;
+  const authState = $('#api-auth-state');
+  const authStatus = $('#api-auth-status');
+  const emailInput = $('#api-auth-email');
+  const sendLogin = $('#api-send-login');
+  const signOut = $('#api-sign-out');
+  const profileCard = $('#api-profile-card');
   const providerInput = $('#api-provider');
   const endpointInput = $('#api-endpoint');
   const keyInput = $('#api-key');
@@ -157,74 +169,156 @@ function renderApiCenter() {
   const status = $('#api-status');
   const discoverButton = $('#discover-api-models');
   const saveButton = $('#save-api-config');
+  const deleteButton = $('#delete-api-config');
+  let signedIn = false;
 
-  providerInput.addEventListener('change', () => {
-    const next = providers.find(item => item.id === providerInput.value);
-    if (next?.endpoint && (!endpointInput.value || providers.some(item => item.endpoint === endpointInput.value))) {
-      endpointInput.value = next.endpoint;
-    }
-  });
-  $('#toggle-api-key').addEventListener('click', () => {
-    const showing = keyInput.type === 'text';
-    keyInput.type = showing ? 'password' : 'text';
-    $('#toggle-api-key').textContent = showing ? '显示' : '隐藏';
-  });
-  discoverButton.addEventListener('click', async () => {
-    const key = keyInput.value.trim() || apiKeyInMemory;
-    if (!endpointInput.value.trim() || !key) {
-      status.textContent = '请先填写 API 地址和 API Key。';
-      status.dataset.state = 'error';
-      return;
-    }
-    discoverButton.disabled = true;
-    discoverButton.textContent = '正在连接…';
-    status.textContent = '正在请求模型列表，请稍候。';
-    status.dataset.state = 'loading';
-    apiKeyInMemory = key;
+  const setStatus = (message, state = '') => {
+    status.textContent = message;
+    status.dataset.state = state;
+  };
+  const setAuthState = (message) => { authState.textContent = message; };
+
+  try {
+    const { completeApiLoginFromUrl, getApiSession, clearApiSession, sendApiLoginLink,
+      listSecureApiProfiles, saveSecureApiProfile, deleteSecureApiProfile, discoverSecureApiModels } =
+      await import('./api-vault.js');
     try {
-      const models = await discoverModels(endpointInput.value, key);
-      apiModelsCache = models;
-      const list = $('#api-model-options');
-      list.replaceChildren(...models.map(model => {
-        const option = document.createElement('option');
-        option.value = model;
-        return option;
-      }));
-      if (!modelInput.value && models.length) modelInput.value = models[0];
-      status.textContent = `连接成功，发现 ${models.length} 个模型。请选择默认模型并保存。`;
-      status.dataset.state = 'success';
+      if (await completeApiLoginFromUrl()) authStatus.textContent = '邮箱验证成功，已安全登录。';
     } catch (error) {
-      status.textContent = error.message || '连接失败，请检查地址、密钥或中转站跨域设置。';
-      status.dataset.state = 'error';
-    } finally {
-      discoverButton.disabled = false;
-      discoverButton.textContent = '测试连接 / 获取模型';
+      authStatus.textContent = error.message || '登录链接验证失败，请重新发送。';
     }
-  });
-  saveButton.addEventListener('click', () => {
-    const config = {
-      provider: providerInput.value,
-      endpoint: endpointInput.value.trim(),
-      model: modelInput.value.trim(),
-      updatedAt: new Date().toISOString()
-    };
-    if (!config.endpoint) {
-      status.textContent = '请填写 API 地址后再保存。';
-      status.dataset.state = 'error';
-      return;
+    const session = getApiSession();
+    signedIn = !!session;
+    setAuthState(signedIn ? '已登录' : '未登录');
+    signOut.hidden = !signedIn;
+    profileCard.classList.toggle('api-locked', !signedIn);
+    sendLogin.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        authStatus.textContent = '请填写有效的邮箱地址。';
+        return;
+      }
+      sendLogin.disabled = true;
+      sendLogin.textContent = '正在发送…';
+      try {
+        await sendApiLoginLink(email);
+        authStatus.textContent = '登录链接已发送，请到邮箱打开链接后返回酒窝。';
+      } catch (error) {
+        authStatus.textContent = error.message || '发送失败，请检查邮箱或账号服务设置。';
+      } finally {
+        sendLogin.disabled = false;
+        sendLogin.textContent = '发送安全登录链接';
+      }
+    });
+    signOut.addEventListener('click', () => {
+      clearApiSession();
+      signedIn = false;
+      setAuthState('未登录');
+      signOut.hidden = true;
+      profileCard.classList.add('api-locked');
+      setStatus('已退出登录。重新登录后才能管理加密密钥。');
+      authStatus.textContent = '本设备的登录会话已清除。';
+    });
+
+    if (signedIn) {
+      try {
+        const result = await listSecureApiProfiles();
+        const profile = result.profiles?.find(item => item.profile_id === 'default');
+        if (profile) {
+          providerInput.value = profile.provider;
+          endpointInput.value = profile.endpoint;
+          modelInput.value = profile.model;
+          localStorage.setItem('jiuwo-api-config', JSON.stringify({
+            provider: profile.provider, endpoint: profile.endpoint, model: profile.model
+          }));
+          setStatus('已载入服务端保存的模型配置。密钥不会被读取到浏览器。', 'success');
+        }
+      } catch (error) {
+        setStatus(error.message || '读取服务端配置失败。', 'error');
+      }
     }
-    try {
-      localStorage.setItem('jiuwo-api-config', JSON.stringify(config));
-      if (keyInput.value.trim()) apiKeyInMemory = keyInput.value.trim();
-      status.textContent = '配置已保存到本机。密钥仍只保留在当前页面内存中。';
-      status.dataset.state = 'success';
-    } catch {
-      status.textContent = '保存失败，浏览器可能限制了本地存储。';
-      status.dataset.state = 'error';
-    }
-  });
-  if (saved.endpoint) {
-    status.textContent = '已载入本机配置。请重新输入 API Key 后测试连接。';
+
+    providerInput.addEventListener('change', () => {
+      const next = providers.find(item => item.id === providerInput.value);
+      if (next?.endpoint && (!endpointInput.value || providers.some(item => item.endpoint === endpointInput.value))) {
+        endpointInput.value = next.endpoint;
+      }
+    });
+    $('#toggle-api-key').addEventListener('click', () => {
+      const showing = keyInput.type === 'text';
+      keyInput.type = showing ? 'password' : 'text';
+      $('#toggle-api-key').textContent = showing ? '显示' : '隐藏';
+    });
+    saveButton.addEventListener('click', async () => {
+      if (!signedIn) return setStatus('请先登录酒窝账号。', 'error');
+      const profile = {
+        provider: providerInput.value,
+        endpoint: endpointInput.value.trim(),
+        model: modelInput.value.trim(),
+        api_key: keyInput.value.trim()
+      };
+      if (!profile.endpoint || !profile.model || profile.api_key.length < 8) {
+        setStatus('请填写 API 地址、默认模型和有效的 API Key。', 'error');
+        return;
+      }
+      saveButton.disabled = true;
+      saveButton.textContent = '正在加密保存…';
+      try {
+        await saveSecureApiProfile(profile);
+        keyInput.value = '';
+        localStorage.setItem('jiuwo-api-config', JSON.stringify({
+          provider: profile.provider, endpoint: profile.endpoint, model: profile.model
+        }));
+        setStatus('密钥已保存到 Supabase Vault。浏览器输入框已清空。', 'success');
+      } catch (error) {
+        setStatus(error.message || '加密保存失败，请检查登录状态。', 'error');
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = '加密保存密钥';
+      }
+    });
+    discoverButton.addEventListener('click', async () => {
+      if (!signedIn) return setStatus('请先登录酒窝账号。', 'error');
+      discoverButton.disabled = true;
+      discoverButton.textContent = '正在安全读取…';
+      setStatus('正在由服务端请求供应商模型列表。', 'loading');
+      try {
+        const result = await discoverSecureApiModels();
+        const models = result.models || [];
+        const list = $('#api-model-options');
+        list.replaceChildren(...models.map(item => {
+          const option = document.createElement('option');
+          option.value = item.id;
+          return option;
+        }));
+        if (!modelInput.value && models.length) modelInput.value = models[0].id;
+        setStatus(`服务端连接成功，发现 ${models.length} 个模型。密钥未返回浏览器。`, 'success');
+      } catch (error) {
+        setStatus(error.message || '模型列表获取失败，请先保存密钥。', 'error');
+      } finally {
+        discoverButton.disabled = false;
+        discoverButton.textContent = '安全读取模型列表';
+      }
+    });
+    deleteButton.addEventListener('click', async () => {
+      if (!signedIn) return setStatus('请先登录酒窝账号。', 'error');
+      if (!window.confirm('确定删除服务端保存的 API Key 吗？')) return;
+      deleteButton.disabled = true;
+      try {
+        await deleteSecureApiProfile();
+        keyInput.value = '';
+        setStatus('服务端密钥已删除。', 'success');
+      } catch (error) {
+        setStatus(error.message || '删除失败。', 'error');
+      } finally {
+        deleteButton.disabled = false;
+      }
+    });
+  } catch (error) {
+    setAuthState('连接不可用');
+    authStatus.textContent = error.message || '安全连接模块加载失败。';
+    profileCard.classList.add('api-locked');
+    setStatus('无法加载安全连接模块。', 'error');
   }
 }
 
@@ -232,44 +326,6 @@ function escapeAttribute(value) {
   return String(value).replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
-}
-
-async function discoverModels(endpoint, apiKey) {
-  let base;
-  try { base = new URL(endpoint.trim()); } catch {
-    throw new Error('API 地址格式不正确，请填写完整的 https:// 地址。');
-  }
-  if (!['https:', 'http:'].includes(base.protocol) || (base.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(base.hostname))) {
-    throw new Error('API 地址必须使用 HTTPS（本机 localhost 调试可使用 HTTP）。');
-  }
-  const normalized = base.toString().replace(/\/+$/, '');
-  const modelsUrl = /\/v1$/i.test(normalized) ? `${normalized}/models` : `${normalized}/v1/models`;
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch(modelsUrl, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
-      signal: controller.signal
-    });
-    if (!response.ok) {
-      const message = response.status === 401 || response.status === 403
-        ? '鉴权失败：请检查 API Key 与服务权限。'
-        : response.status === 404
-          ? '模型列表接口不存在：请检查 Base URL 是否正确。'
-          : `连接失败，服务返回 HTTP ${response.status}。`;
-      throw new Error(message);
-    }
-    const payload = await response.json();
-    const rows = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.models) ? payload.models : [];
-    return rows.map(item => item.id || item.name).filter(Boolean).sort((a, b) => a.localeCompare(b));
-  } catch (error) {
-    if (error.name === 'AbortError') throw new Error('连接超时（15 秒），请检查中转站地址。');
-    if (error instanceof TypeError) throw new Error('浏览器无法访问该接口，可能是地址错误或中转站未开放跨域（CORS）。');
-    throw error;
-  } finally {
-    window.clearTimeout(timeout);
-  }
 }
 
 function renderPlaceholder(key) {

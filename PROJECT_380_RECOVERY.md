@@ -1248,3 +1248,14 @@
 - 真实 Provider 429/5xx 压测待用户提供登录账户和 Key；当前 auth.users=0、Vault key rows=0。
 - 统计：70 项部分实现待完整验收、119 项测试通过、164 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - Render 部署、移动端真机、真实 Provider 在线验收仍未完成。不要虚报部署。
+
+
+## 最新恢复点：P158 / R168 完成（2026-12-18）
+- 下一入口 R169；用户授权自主连续推进，不再逐模块等待确认。
+- R168 已完成：非流式 JSON 解析失败、已解析但提取不到文本、流式解析无内容时保留原始响应；非 JSON Content-Type 纯文本作为原文回退。原始响应脱敏当前 API Key、Bearer、常见 sk/rk/key 前缀。
+- 存储上限：成功响应 32K，解析失败原文 60K；超长有 truncated 标记，UI 显示保留长度。主模型解析失败、备用模型成功时保存最多 3 条 parseFailures；主备均失败时保留 assistant stream item、raw/parse diagnostics、generationStatus，用户消息标记 failed 可重试。翻译 JSON 解析失败保留 rawAnswer 原文并标记 warning。
+- 模型响应原文/解析视图显示 parseWarning、自动回退解析失败原文、截断提示。解析错误单独分类，不作为网络错误重试。
+- Actions #2296 / 50239363001：R168 PASS；R146–R168 非游戏专项、R159 日志、R160 预算、R166 Vault、R167 熔断限流、JS 语法检查通过；整体 Workflow failure 仅 3 项冻结游戏断言。
+- 关键提交：原始响应 51e9aac40be731c1ea1419e673897024e7b376aa；脱敏/换行 cc89b31ecf1b；聊天保留 d2d261f128cf；解析错误分类 599cef1b3a65；回退警告 bee85a54d284；测试 edf03d2d540c；存储上限 13b638f6acd8；截断 UI cde6b6d22cf5；存储上限测试 30e050bb4517；SW cache jiuwo-rebuild-v226。
+- 统计：70 项部分实现待完整验收、120 项测试通过、163 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- Render 部署、移动端真机、真实 Provider 在线验收仍未完成。不要虚报部署。

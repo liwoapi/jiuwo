@@ -1447,3 +1447,5 @@ cloudInit();
 // R140 checkpoint: per-thread attachment queue regression coverage.
 
 // R141 checkpoint: edit-history fixtures now exercise the stateful update helper.
+
+// R141 checkpoint: syntax revalidated after message history and search-index changes.

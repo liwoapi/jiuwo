@@ -1357,3 +1357,12 @@
 - Service Worker 缓存版本升至 jiuwo-rebuild-v207。代码已提交 main；Render 前端部署和移动端真机验收仍未完成，不将 CI 通过等同线上验收。
 - 当前 380 逐行统计：70 项部分实现待完整验收、110 项测试通过、173 项待逐项核验、14 项游戏冻结、13 项全局持续约束，合计 380。
 - 下一入口 R159：模型请求日志、Token 使用统计与费用历史。游戏中心继续冻结。
+
+
+### P148 / R158 补充核验（OpenRouter 元数据与最终回归）
+- 进一步增强 OpenRouter 模型目录解析：从供应商明确返回的 architecture.input_modalities / output_modalities 与 supported_parameters 识别图像理解、图像生成、工具调用、JSON 输出等能力；context_length 达到 128K 时标记长上下文。读取 pricing.prompt / pricing.completion 并换算为 USD / 1M Token，选中模型后自动填入输入/输出单价字段。其他未提供价格/能力元数据的 Provider 仍不猜测。
+- Vault-backed 模型列表也返回供应商提供的价格与能力信息；model-key-vault Edge Function 已升级至 v3，状态 ACTIVE、verify_jwt=true。源码提交 9db21400371a07294b0d03f73a06fef25c04c9ae。
+- OpenRouter 模拟目录测试通过：验证 models endpoint、Bearer auth、OpenRouter 标识头、上下文长度、每百万 Token 输入/输出价格换算，以及图像、工具、JSON、长上下文能力标签。
+- R158 自动化测试夹具补齐全部能力枚举，避免测试本身因枚举表不完整误判。最终 Actions run #2164（50231096237）：R158 通过；R143–R158 全部非游戏产品断言通过；仅 3 项冻结游戏专项失败。
+- 最终 Service Worker cache 为 jiuwo-rebuild-v208；更新提交 f15a4b760184e5ad725e4a698ff3ef8d6e928b9a。最终 R158 测试提交 0f60e3ccc987461d1dafb1add3959b796bb91480。
+- 本轮最终部署边界：model-key-vault v3 已部署；真实用户登录后的 Vault models action 仍因 auth.users 当前为 0 而未人工端到端验收。Render 前端部署与移动端真机验收仍未完成。

@@ -1031,3 +1031,10 @@
 - GitHub Actions run #2066（`50224612014`）：R137 与 R141 专项通过，语法检查通过；Prompt 预览、R143 模块预算、R144 Provider adapters 和 3 项冻结游戏断言仍失败，整轮 CI 非全绿。
 - 当前统计以 registry 逐行计数：71 项部分实现待完整验收、94 项测试通过、188 项待逐项核验、14 项游戏冻结、13 项持续约束。
 - R142 专项已通过；下一重点 R143：模块启停、排序、Token 预算、Prompt itemization 与预览预算。
+
+
+## P142 / R143–R145 最新恢复点（2026-12-18）
+- R143 Prompt 模块开关/排序/Token 预算/截断专项通过；R144 OpenAI-compatible、Anthropic、Gemini、OpenRouter Provider 适配专项通过；R145 Prompt itemization 专项通过。
+- GitHub Actions run #2088（`50225029676`）：R143/R144/R145 均通过；整轮剩余非游戏失败为 Prompt 预览、会话绑定、R146/R147 采样和路由；3 项游戏测试保持冻结。
+- 当前统计：97 项测试通过、70 项部分实现待完整验收、186 项待逐项核验、14 项游戏冻结、13 项持续约束。
+- 下一入口 R146/R147：模型采样参数预设与模型路由隔离；随后处理 Prompt 预览和会话绑定回归。

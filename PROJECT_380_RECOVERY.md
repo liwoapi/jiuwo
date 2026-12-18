@@ -1259,3 +1259,13 @@
 - 关键提交：原始响应 51e9aac40be731c1ea1419e673897024e7b376aa；脱敏/换行 cc89b31ecf1b；聊天保留 d2d261f128cf；解析错误分类 599cef1b3a65；回退警告 bee85a54d284；测试 edf03d2d540c；存储上限 13b638f6acd8；截断 UI cde6b6d22cf5；存储上限测试 30e050bb4517；SW cache jiuwo-rebuild-v226。
 - 统计：70 项部分实现待完整验收、120 项测试通过、163 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - Render 部署、移动端真机、真实 Provider 在线验收仍未完成。不要虚报部署。
+
+
+## 最新恢复点：P159 / R169 完成（2026-12-18）
+- 下一入口 R170；用户授权自主连续推进，不再逐模块等待确认。
+- R169 完成：模型请求日志隐私模式默认开启，只显示模型、耗时、输入/输出 Token、HTTP 状态码、错误摘要；隐藏 Provider、任务、路由、时间、费用、重试细节。关闭后才可查看扩展元数据。
+- CSV 导出服从隐私开关；private 只导出 model / latency / inputTokens / outputTokens / totalTokens / httpStatus / errorMessage；文件名区分 private/detail。设置持久化到 state.settings，未配置默认 true。
+- 日志字段白名单在任何模式下都不保存 prompt、回复正文、API Key、原始请求体、raw response；错误摘要脱敏。Actions #2306 / 50239843203：R169 PASS；R146–R169 非游戏专项、JS语法检查通过；整体 Workflow failure 仅 3 项冻结游戏断言。
+- 关键提交：隐私面板 8f2f138508e6072d3de746e633c10ead0f68b40e；CSV 过滤 d6e3f4432b34d1f8097303a7f3ba764c15a1964f；测试修订 82116cc1858427ab63a4fa9dd91a1c93e9e8959e、d05ef08d252bd44109c03c6552c9650b5ffd5db3、3996b45cc37f691a82eefbb8243e55f5b5896071；SW cache jiuwo-rebuild-v227。
+- 统计：70 项部分实现待完整验收、121 项测试通过、162 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- Render 前端部署、移动端真机、真实 Provider 在线验收仍未完成。不要虚报部署。

@@ -20,7 +20,7 @@ function redactCredentialText(value: unknown, apiKey: string): string {
   let text = String(value ?? "");
   if (apiKey) text = text.split(apiKey).join("[redacted]");
   return text
-    .replace(/Bearer\\s+[^\\s"']+/gi, "Bearer [redacted]")
+    .replace(/Bearer\s+[^\s"']+/gi, "Bearer [redacted]")
     .replace(/(?:sk|rk|key)-[A-Za-z0-9_-]{8,}/g, "[redacted]")
     .slice(0, 300);
 }

@@ -1436,3 +1436,5 @@ cloudInit();
 // R137 checkpoint: hidden messages are excluded from model context.
 
 // R140 checkpoint: per-thread attachment queue regression coverage.
+
+// R141 checkpoint: edit-history fixtures now exercise the stateful update helper.

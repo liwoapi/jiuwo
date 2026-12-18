@@ -37,7 +37,7 @@
 
 - GitHub Actions 已调整为监听 `main` 与 `rebuild/foundation`。run #12 对桌面交互代码 commit `6b187025a5376340ec59646b1e7bce7b108d388f` 成功；run #19 对照片组件代码 commit `500e4e62bedb974bda476f544c7ab37a3c66dee4` 成功：语法检查、6 项 Node 测试、Vite 生产构建均通过。
 - 未完成真机手势、无障碍、跨设备测试。
-- API 当前只实现 OpenAI-compatible 风格的模型列表连接测试；尚未实现服务端密钥加密代理、Anthropic/Gemini 原生适配、模型运行时/真实聊天、任务路由、用量日志和多设备同步。
+- API 当前只实现 OpenAI-compatible 风格的模型列表连接测试；CI run #32 已通过语法检查、Node 测试与 Vite 生产构建，但尚未用用户真实中转站做端到端验收。尚未实现服务端密钥加密代理、Anthropic/Gemini 原生适配、模型运行时/真实聊天、任务路由、用量日志和多设备同步。
 - 历史进度文档里的旧版通过数量不适用于重建版本。
 
 ## 下一步

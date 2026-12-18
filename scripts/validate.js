@@ -913,6 +913,20 @@ let r173ProactiveEventTriggersWorks=false;try{
 }catch{}
 checks.push(['R173 proactive triggers evaluate role/contact anniversaries, confirmed story events, user inactivity, linked calendar schedules, relationship-change memories and custom keywords; per-trigger selection, triggers-only mode and bounded deduplication are persisted',r173ProactiveEventTriggersWorks]);
 
+
+let r174ProactiveQueueCancelAuditWorks=false;try{
+ const helperStart=app.indexOf("function proactiveTimeInRange("),helperEnd=app.indexOf("const proactiveInFlight=",helperStart),helpers=new Function("state",app.slice(helperStart,helperEnd)+";return {proactiveZonedDate,proactiveTimeInRange,proactiveInterval}")({});
+ const queueStart=helperEnd,queueEnd=app.indexOf("function pushNotification(",queueStart),queueSource=app.slice(queueStart,queueEnd);
+ const state={settings:{proactiveGlobalEnabled:true},messages:[],events:[],contacts:[],proactiveQueue:[],proactiveAudit:[],roles:[0,1].map(i=>({name:"角色"+i,proactiveContact:{enabled:true,channels:["wechat"],weekdays:[0,1,2,3,4,5,6],activeStart:"00:00",activeEnd:"23:59",quietStart:"23:59",quietEnd:"00:00",lastSentAt:Date.now()-8*3600000,dailyDate:"",dailyCount:0,dailyLimit:3,frequency:"custom",intervalMinutes:60,cooldownMinutes:30,timezone:"UTC"}}))};
+ const api=new Function("state","save","getModelConfig","proactiveContactAllowed","proactiveZonedDate","proactiveTimeInRange","proactiveInterval","proactiveTriggerCandidates",queueSource+";return {enqueueProactiveContact,cancelProactiveForRole,proactiveControllers}") (state,()=>{},()=>({base:"https://example.test",key:"k",model:"m"}),(role,settings)=>settings?.proactiveGlobalEnabled!==false&&role?.proactiveContact?.enabled===true,helpers.proactiveZonedDate,helpers.proactiveTimeInRange,helpers.proactiveInterval,(role,ri)=>[{type:ri===0?"schedule":"anniversary",key:"trigger-"+ri,reason:"触发"+ri}]);
+ const queued0=api.enqueueProactiveContact(0),queued1=api.enqueueProactiveContact(1),duplicate=!api.enqueueProactiveContact(0),priority=state.proactiveQueue[0]?.roleIndex===1&&state.proactiveQueue[0]?.priority===100;
+ const controller=new AbortController();api.proactiveControllers.set(1,controller);const cancelled=api.cancelProactiveForRole(1),removed=state.proactiveQueue.every(x=>x.roleIndex!==1)&&controller.signal.aborted&&state.proactiveAudit.some(x=>x.roleIndex===1&&x.status==="cancelled");
+ const uiStart=app.indexOf("function proactiveContactHome("),uiEnd=app.indexOf("\nfunction ",uiStart+10),ui=app.slice(uiStart,uiEnd);
+ const scheduler=app.slice(app.indexOf("setInterval(()=>{if(Date.now()-proactiveLastScan"),app.indexOf("let now=new Date()",app.indexOf("setInterval(()=>{if(Date.now()-proactiveLastScan")));
+ r174ProactiveQueueCancelAuditWorks=queued0&&queued1&&duplicate&&priority&&cancelled&&removed&&ui.includes("data-cancel-proactive=")&&ui.includes("state.proactiveAudit")&&app.includes("async function processProactiveQueue()")&&app.includes("state.roles.forEach((_,i)=>enqueueProactiveContact(i));processProactiveQueue()")&&queueSource.includes("proactiveControllers.get(ri)")&&queueSource.includes("controller.abort()")&&queueSource.includes("state.proactiveAudit.slice(-200)");
+}catch{}
+checks.push(['R174 proactive work is deduplicated and prioritized in a persisted queue; users can cancel queued work or abort an active model request; queue, sent, skipped, failed and cancelled outcomes are recorded in a bounded audit trail',r174ProactiveQueueCancelAuditWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

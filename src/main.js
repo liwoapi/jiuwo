@@ -1,3 +1,4 @@
+import { savePhoto, getPhoto, validatePhoto } from './photo-store.js';
 import { DEFAULT_APP_ORDER, normalizeAppOrder, moveApp, splitAppPages } from './desktop-layout.js';
 const apps = {
   messages: ['聊天', 'MESSAGES', '聊天空间正在准备中', '这里将成为你和角色交流的地方。'],
@@ -29,6 +30,62 @@ function updateClock() {
   $('#today-label').textContent = now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }) + ' · 今天也要自在一点';
 }
 updateClock();
+const photoSlots = [...document.querySelectorAll('[data-photo-slot]')];
+const photoInputs = [...document.querySelectorAll('[data-photo-input]')];
+const photoStatus = $('#photo-status');
+const photoObjectUrls = new Map();
+
+function showPhoto(slot, blob) {
+  const previous = photoObjectUrls.get(slot);
+  if (previous) URL.revokeObjectURL(previous);
+  const url = URL.createObjectURL(blob);
+  photoObjectUrls.set(slot, url);
+  const button = photoSlots.find(item => item.dataset.photoSlot === String(slot));
+  if (!button) return;
+  button.style.backgroundImage = `url("${url}")`;
+  button.classList.add('has-photo');
+  button.setAttribute('aria-label', `更换第${Number(slot) + 1}张照片`);
+}
+
+photoSlots.forEach(button => button.addEventListener('click', () => {
+  const input = photoInputs.find(item => item.dataset.photoInput === button.dataset.photoSlot);
+  input?.click();
+}));
+
+photoInputs.forEach(input => input.addEventListener('change', async () => {
+  const file = input.files?.[0];
+  const slot = input.dataset.photoInput;
+  if (!file) return;
+  const validation = validatePhoto(file);
+  if (!validation.ok) {
+    photoStatus.textContent = validation.reason;
+    input.value = '';
+    return;
+  }
+  try {
+    await savePhoto(slot, file);
+    showPhoto(slot, file);
+    photoStatus.textContent = `第${Number(slot) + 1}张照片已保存到本机。`;
+  } catch (error) {
+    photoStatus.textContent = '照片保存失败，请检查浏览器的本地存储权限。';
+    console.error('Photo storage failed:', error);
+  }
+  input.value = '';
+}));
+
+async function restorePhotos() {
+  await Promise.all(photoSlots.map(async button => {
+    try {
+      const photo = await getPhoto(button.dataset.photoSlot);
+      if (photo) showPhoto(button.dataset.photoSlot, photo);
+    } catch (error) {
+      photoStatus.textContent = '本地照片暂时无法读取。';
+      console.error('Photo restore failed:', error);
+    }
+  }));
+}
+restorePhotos();
+
 setInterval(updateClock, 30000);
 
 function openApp(key) {

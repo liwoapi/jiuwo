@@ -1009,3 +1009,9 @@
 - 权限历史查看器改用角色稳定 ID 回溯显示历史收件人姓名；即使角色已从当前群移除，历史记录仍显示其角色名称，而非只显示裸 ID。
 - 历史受众按记录时的角色 ID 映射，不再错误依赖当前群成员列表；公开范围仍显示全群可见。
 - 新增回归覆盖已移出群的角色姓名回显、私密历史受众和公开历史范围。
+
+
+## P125 / R138 最终测试夹具修正（2026-12-18）
+- run #1860 中 R138 审计测试仍失败，最终确认提取范围从 recordGroupVisibilityChange 开始，遗漏其前置 normalizeGroupMessageVisibility。
+- 已改为从 normalizeGroupMessageVisibility 开始提取；在当前源码上直接执行定向测试，user_edit 与 member_removed 两条历史均生成，撤销角色 ID 正确清空。
+- 修复提交待 CI；R138 暂不提前标记通过。

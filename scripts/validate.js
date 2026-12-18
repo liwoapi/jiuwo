@@ -853,6 +853,22 @@ let r169ModelLogPrivacyModeWorks=false;try{
 checks.push(['R169 privacy mode limits log views and CSV to model, latency, tokens, HTTP status code and error summary; expanded metadata is opt-in and logs never include prompts, raw responses, API keys or request bodies',r169ModelLogPrivacyModeWorks]);
 
 
+
+let r170CandidateReviewOnlyWorks=false;try{
+ const start=app.indexOf("function autoApproveMemoryCandidate("),end=app.indexOf("function memoriesAppHome(",start),api=new Function(app.slice(start,end)+";return autoApproveMemoryCandidate")();
+ const aiCandidate={id:"ai-candidate-1",sourceType:"ai_memory_extraction",targetBucket:"memories",memoryType:"event",title:"AI 提取候选",content:"有来源证据的长期记忆候选内容。",status:"pending",epistemic_status:"confirmed",perspective:"character_knows",confidence:0.99};
+ const aiRole={name:"角色",memoryPolicy:{mode:"auto_high_confidence",minConfidence:0.8},memoryCandidates:[aiCandidate]};
+ const aiBlocked=!api(aiRole,aiCandidate)&&aiRole.memoryCandidates.length===1&&aiRole.memoryCandidates[0].status==="pending"&&aiRole.memories===undefined;
+ const manualCandidate={...aiCandidate,id:"manual-source-1",sourceType:"wechat_chat"};
+ const manualRole={name:"角色",memoryPolicy:{mode:"auto_high_confidence",minConfidence:0.8},memoryCandidates:[manualCandidate]};
+ const legacyAutoModeStillWorks=api(manualRole,manualCandidate)&&manualRole.memories?.length===1;
+ const memoryFlowStart=app.indexOf("async function runRoleMemoryExtraction("),memoryFlowEnd=app.indexOf("\nfunction memoryPolicyMarkup(",memoryFlowStart),memoryFlow=app.slice(memoryFlowStart,memoryFlowEnd);
+ const worldFlowStart=app.indexOf("async function runWorldTreeExtraction("),worldFlowEnd=app.indexOf("\nfunction roleWorldTreeHome(",worldFlowStart),worldFlow=app.slice(worldFlowStart,worldFlowEnd);
+ const worldReviewUi=app.includes('data-world-review="confirm"')&&app.includes('data-world-review="reject"');
+ r170CandidateReviewOnlyWorks=aiBlocked&&legacyAutoModeStillWorks&&memoryFlow.includes("sourceType:'ai_memory_extraction'")&&memoryFlow.includes("owner.memoryCandidates.push(candidate);autoApproveMemoryCandidate(owner,candidate)")&&worldFlow.includes("enabled:false,canonStatus:'candidate'")&&worldFlow.includes("sourceType:'ai_extraction'")&&worldReviewUi;
+}catch{}
+checks.push(['R170 AI structured extraction always remains a pending candidate until explicit user review; AI candidates cannot be auto-approved into canon, manual-source auto policy remains compatible, and world-tree extraction stays disabled/candidate with confirm/reject review controls',r170CandidateReviewOnlyWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

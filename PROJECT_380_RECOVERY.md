@@ -787,3 +787,10 @@
 - R140 已实现：历史受众显示按稳定角色 ID 从角色列表解析姓名，不依赖当前群成员集合；角色被移出群后，历史记录仍能读出其名称。撤权记录显示被撤销角色姓名，无法解析时回退显示 ID。
 - R140 app.js 提交：`b2e86bb7880dc4abb720a243301f24920d86202b`；验证脚本提交：`06cbdddbbbee0f2c61b4bf55cd5ce158590dfcd2`；台账提交：`34d40cead03466fc2345e74ebb38055ab6e09b29`。
 - R140 CI 待查。下一入口 R141；游戏保持冻结，Render 部署与真机验收仍未完成。
+
+
+## P125 / R138 最终恢复点（2026-12-18）
+- run #1860 仅非游戏失败为 R138 审计回归；JS 语法通过。最终根因：测试从 recordGroupVisibilityChange 提取，漏掉前置 normalizeGroupMessageVisibility，导致 update helper 无法构造私密范围。
+- 已将测试提取起点改为 normalizeGroupMessageVisibility；在当前 app.js 上直接执行定向测试通过：user_edit 与 member_removed 历史均生成，撤权角色 ID 被正确移除。
+- 修复提交：`e2277ee9e56fe9e4d62630d239b40fc47858bdae`；台账提交：`d20f6f7d04725e7ae6b8c813930a6c631d4fff28`。待最新 CI 复核。
+- R139/R140 仍在同一主线；R140 对历史受众姓名按稳定角色 ID 显示。下一入口 R141。

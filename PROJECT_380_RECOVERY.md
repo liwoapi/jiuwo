@@ -6,8 +6,8 @@
 
 - 仓库：`liwoapi/jiuwo`
 - 当前重建分支：`rebuild/foundation`
-- 当前基础提交：`cb98d247aac8ba6d22c711552a96a8634fd01891`
-- 默认分支切换前，旧版代码仍存在于旧 main 历史；用户已明确要求清空旧版应用，仅保留需求资料。重建提交将作为新的 main 内容。
+- 当前代码：以 GitHub `main` 分支 HEAD 为准（与 `rebuild/foundation` 同步）。
+- `main` 已切换为全新基础框架；旧版应用文件已从当前工作树移除。旧版提交历史仍保留在 Git 历史中，但不作为新版本代码或完成度依据。用户要求保留的需求文档已归档至 `requirements/reference/`。
 
 ## 用户确认的重建规则
 

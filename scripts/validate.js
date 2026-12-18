@@ -766,6 +766,23 @@ let r164IndependentTaskExecutionSettingsWork=false;try{
 }catch{}
 checks.push(['R164 allows each task route to bind a separate Model Profile with independent temperature, max output, context budget, timeout and retries; verifies runtime request construction and context trimming honor those settings',r164IndependentTaskExecutionSettingsWork]);
 
+
+let r165ProviderCapabilityMatrixWorks=false;try{
+ const required=["streaming","tools","json","vision","audioInput","audioOutput","embeddings","longContext"];
+ const matrixStart=app.indexOf("function modelCapabilityMatrix("),matrixEnd=app.indexOf(String.fromCharCode(10)+"function modelConfigHome(",matrixStart),matrixFn=new Function("state","MODEL_CAPABILITY_OPTIONS","esc",app.slice(matrixStart,matrixEnd)+";return modelCapabilityMatrix");
+ const options=[["text","文本生成"],["vision","图像理解"],["tools","工具调用"],["json","JSON结构化输出"],["streaming","流式输出"],["embeddings","向量嵌入"],["audioInput","音频输入"],["audioOutput","音频输出"],["imageGeneration","图像生成"],["longContext","长上下文"]];
+ const profiles=[{id:"p1",name:"主力模型",providerId:"provider-1",model:"model-a",capabilities:required,contextWindow:128000,maxTokens:8192},{id:"p2",name:"未知模型",provider:"custom-openai-compatible",model:"model-b",capabilities:[],contextWindow:0,maxTokens:0}];
+ const state={modelProfiles:profiles,modelProviders:[{id:"provider-1",name:"OpenRouter"}]};
+ const html=matrixFn(state,options,x=>String(x??""))();
+ const unknown=matrixFn({modelProfiles:[profiles[1]],modelProviders:[]},options,x=>String(x??""))();
+ const metadataStart=app.indexOf("function modelCapabilitiesFromMetadata("),metadataEnd=app.indexOf(String.fromCharCode(10)+"function estimateModelTokens(",metadataStart);
+ const metadata=new Function("MODEL_CAPABILITY_OPTIONS",app.slice(metadataStart,metadataEnd)+";return modelCapabilitiesFromMetadata")(options);
+ const gemini=metadata({capabilities:["generateContent","embedContent"]},"gemini"),openrouter=metadata({architecture:{input_modalities:["text","image"],output_modalities:["text","audio"]},supported_parameters:["tools","response_format"],context_length:200000},"openrouter");
+ r165ProviderCapabilityMatrixWorks=required.every(k=>profiles[0].capabilities.includes(k))&&html.includes("供应商模型能力矩阵")&&html.includes("OpenRouter")&&html.includes("model-a")&&html.includes("128,000")&&html.includes("8,192")&&required.every(k=>html.includes("支持"))&&unknown.includes("未标注")&&!unknown.includes("不支持")&&gemini.includes("text")&&gemini.includes("embeddings")&&openrouter.includes("vision")&&openrouter.includes("audioOutput")&&openrouter.includes("tools")&&openrouter.includes("json")&&openrouter.includes("longContext")&&app.includes("+modelCapabilityMatrix()+presetManager")&&app.includes("MODEL_CAPABILITY_OPTIONS.map(([key,label])");
+}catch{}
+checks.push(['R165 renders a provider/model capability matrix for streaming, tools, JSON, vision, audio, embeddings, image generation and context length; provider metadata is mapped and unknown capability is not mislabeled unsupported',r165ProviderCapabilityMatrixWorks]);
+
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

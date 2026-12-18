@@ -1074,6 +1074,19 @@ let r182RoleAutonomyAuthorizationScheduleAndSafetyWorks=false;try{
 }catch{}
 checks.push(['R182 all autonomous role actions require per-role and global consent, are restricted to safe in-app message/notification actions, and pass centralized frequency, daily-cap, active-window, quiet-hour and cooldown gates before queueing, generation and delivery',r182RoleAutonomyAuthorizationScheduleAndSafetyWorks]);
 
+
+let r183SimulatedStateNeverClaimsRealityWorks=false;try{
+ const policy="这是酒窝中的虚构角色状态模拟，不代表模型或角色拥有现实主观意识、真实感受、持续思考或现实关系。不得向用户宣称现实中正在想念、等待、感受、恋爱、承诺或在后台活动；可以用角色口吻表现虚构状态，但不得把模拟数值或模拟关系说成现实事实。";
+ const profileStart=app.indexOf("function buildPromptModules("),profileEnd=app.indexOf("\nasync function sendThreadMessage(",profileStart),builder=new Function("chatSearchIndexTokens","replyTrigramSimilarity","state","esc","openModal","$","save",app.slice(app.indexOf("const PROMPT_MODULE_DEFS="),profileEnd)+";return {buildPromptModules}") (x=>[String(x||"").toLowerCase()],()=>0,{messages:[]},x=>String(x??""),()=>{},()=>null,()=>true);
+ const thread={},role={name:"模拟角色",desc:"人设保持固定",temporaryState:{axes:{mood:20,stress:80},baseline:{mood:50,stress:50},halfLifeHours:8,updatedAt:1000}},built=builder.buildPromptModules(role,thread,"系统规则",JSON.stringify({world:[],lore:[],memories:[]}),[{role:"user",content:"你好"}]),roleModule=built.messages.find(x=>String(x.content||"").includes("上下文模块：角色设定"));
+ const profilePolicy=!!roleModule&&roleModule.content.includes(policy);
+ const chatContext=app.includes("simulationStatePolicy:'"+policy+"'");
+ const proactiveContext=app.includes("temporaryState:roleTemporaryStateSnapshot(role),simulationStatePolicy:'"+policy+"'");
+ const proactiveStart=app.indexOf("async function runProactiveContact("),proactiveEnd=app.indexOf("const proactiveCancelledRoles",proactiveStart),proactive=app.slice(proactiveStart,proactiveEnd);
+ r183SimulatedStateNeverClaimsRealityWorks=profilePolicy&&chatContext&&proactiveContext&&proactive.includes("不得声称自己在现实中持续思考")&&proactive.includes("不得把本次模拟行为描述为后台真实人物活动")&&app.includes("temporaryStatePolicy:'以上是短期模拟情绪与行为状态");
+}catch{}
+checks.push(['R183 simulated emotional and relationship states are explicitly identified as fictional software simulation in role/chat/proactive prompts; the model is prohibited from claiming real consciousness, feelings, ongoing thought or real-world relationships',r183SimulatedStateNeverClaimsRealityWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

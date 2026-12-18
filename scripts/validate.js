@@ -872,7 +872,7 @@ checks.push(['R170 AI structured extraction always remains a pending candidate u
 
 let r171GlobalAndRoleProactiveAuthorizationWorks=false;try{
  const start=app.indexOf("function proactiveContactAllowed("),end=app.indexOf("async function runProactiveContact(",start),gate=new Function(app.slice(start,end)+";return proactiveContactAllowed")();
- const enabledRole={proactiveContact:{enabled:true}},disabledRole={proactiveContact:{enabled:false}};
+ const enabledRole={proactiveContact:{enabled:true,channels:["wechat","notification"]}},disabledRole={proactiveContact:{enabled:false,channels:["wechat","notification"]}};
  const roleOptIn=gate(enabledRole,{})&&!gate(disabledRole,{});
  const globalKillSwitch=!gate(enabledRole,{proactiveGlobalEnabled:false});
  const globalReenable=gate(enabledRole,{proactiveGlobalEnabled:true});

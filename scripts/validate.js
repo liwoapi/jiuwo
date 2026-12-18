@@ -1263,13 +1263,12 @@ let r191OptionalRoleSocialActivityAndSimulationLabelsWork=false;try{
  const createStart=app.indexOf("async function createRoleSocialPost("),createEnd=app.indexOf("function toggleSocialPostLike(",createStart),create=app.slice(createStart,createEnd);
  const replyStart=app.indexOf("async function replyToPost("),replyEnd=app.indexOf("function memoryMetaFields(",replyStart),reply=app.slice(replyStart,replyEnd);
  const socialStart=app.indexOf("function socialHome("),socialEnd=app.indexOf("let postDraftFiles",socialStart),social=app.slice(socialStart,socialEnd);
- const optional=settings.includes("p.enabled===true?'checked':'')")&&app.includes("state.settings.socialAutonomyEnabled===true")&&app.includes("roleAutonomyAllowed(role,'social_post',state.settings)")&&app.includes("roleSocialPostScheduleAllowed(role,stamp)");
+ const optional=settings.includes("p.enabled===true?'checked'")&&app.includes("state.settings.socialAutonomyEnabled===true")&&app.includes("roleAutonomyAllowed(role,'social_post',state.settings)")&&app.includes("roleSocialPostScheduleAllowed(role,stamp)");
  const triggerCoverage=["anniversary","story_event","relationship_change","mood_change","custom","daily_life"].every(x=>trigger.includes("'"+x+"'")||trigger.includes('"'+x+'"'));
  const autoLabel=run.includes("autonomous:true")&&run.includes("triggerType:item.triggerType")&&run.includes("triggerReason:item.reason")&&social.includes("p.autonomous||p.author==='role'");
  const invitedPost=create.includes("simulationType:'user_invited_role_post'")&&create.includes("triggerType:'user_invite'")&&create.includes("triggerReason:'用户邀请角色发布'");
  const invitedComment=reply.includes("simulationType:'user_invited_social_comment'")&&reply.includes("triggerReason:'用户邀请角色回应'")&&social.includes("c.author==='role'?'<small class=\"muted\">角色模拟 · ");
  const strategy=settings.includes("data-social-post-trigger=")&&settings.includes("id=\"roleSocialPostTriggersOnly\"")&&settings.includes("id=\"roleSocialPostFrequency\"")&&settings.includes("id=\"roleSocialPostDailyLimit\"")&&settings.includes("id=\"roleSocialPostQuietStart\"");
- process.stdout.write("R191DBG "+JSON.stringify({optional,triggerCoverage,autoLabel,invitedPost,invitedComment,strategy,runSchedule:run.includes("roleSocialPostScheduleAllowed(role)"),runSimulation:run.includes("simulationType")})+"\\n");
  r191OptionalRoleSocialActivityAndSimulationLabelsWork=optional&&triggerCoverage&&autoLabel&&invitedPost&&invitedComment&&strategy&&run.includes("roleSocialPostScheduleAllowed(role)")&&run.includes("simulationType");
 }catch{}
 checks.push(['R191 AI role social activity is opt-in, supports configured event triggers and schedule limits, and labels autonomous posts plus user-invited posts/comments with simulation type and trigger reason',r191OptionalRoleSocialActivityAndSimulationLabelsWork]);

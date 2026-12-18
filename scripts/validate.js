@@ -1254,6 +1254,25 @@ let r190IndependentSocialAccountBlocksReportsAndPrivacyWork=false;try{
 }catch{}
 checks.push(['R190 provides an independent in-app social profile, persistent block/unblock controls that hide blocked authors, local report records with reasons/details, and clear separation from real WeChat',r190IndependentSocialAccountBlocksReportsAndPrivacyWork]);
 
+
+let r191OptionalRoleSocialActivityAndSimulationLabelsWork=false;try{
+ const settings=app.slice(app.indexOf("function roleSocialPostSettings"),app.indexOf("function roleSocialPostTrigger"));
+ const triggerStart=app.indexOf("function roleSocialPostTrigger("),triggerEnd=app.indexOf("function roleSocialPostScheduleAllowed(",triggerStart),trigger=app.slice(triggerStart,triggerEnd);
+ const scheduleStart=triggerEnd,scheduleEnd=app.indexOf("function recordSocialPostAudit(",scheduleStart),schedule=app.slice(scheduleStart,scheduleEnd);
+ const runStart=app.indexOf("async function runRoleSocialPost("),runEnd=app.indexOf("async function processRoleSocialPostQueue(",runStart),run=app.slice(runStart,runEnd);
+ const createStart=app.indexOf("async function createRoleSocialPost("),createEnd=app.indexOf("function toggleSocialPostLike(",createStart),create=app.slice(createStart,createEnd);
+ const replyStart=app.indexOf("async function replyToPost("),replyEnd=app.indexOf("function memoryMetaFields(",replyStart),reply=app.slice(replyStart,replyEnd);
+ const socialStart=app.indexOf("function socialHome("),socialEnd=app.indexOf("let postDraftFiles",socialStart),social=app.slice(socialStart,socialEnd);
+ const optional=settings.includes("p.enabled===true?'checked':'')")&&app.includes("state.settings.socialAutonomyEnabled===true")&&app.includes("roleAutonomyAllowed(role,'social_post',state.settings)")&&app.includes("roleSocialPostScheduleAllowed(role,stamp)");
+ const triggerCoverage=["anniversary","story_event","relationship_change","mood_change","custom","daily_life"].every(x=>trigger.includes("'"+x+"'")||trigger.includes('"'+x+'"'));
+ const autoLabel=run.includes("autonomous:true")&&run.includes("triggerType:item.triggerType")&&run.includes("triggerReason:item.reason")&&social.includes("p.autonomous||p.author==='role'");
+ const invitedPost=create.includes("simulationType:'user_invited_role_post'")&&create.includes("triggerType:'user_invite'")&&create.includes("triggerReason:'用户邀请角色发布'");
+ const invitedComment=reply.includes("simulationType:'user_invited_social_comment'")&&reply.includes("triggerReason:'用户邀请角色回应'")&&social.includes("c.author==='role'?'<small class=\"muted\">角色模拟 · ");
+ const strategy=settings.includes("data-social-post-trigger=")&&settings.includes("id=\"roleSocialPostTriggersOnly\"")&&settings.includes("id=\"roleSocialPostFrequency\"")&&settings.includes("id=\"roleSocialPostDailyLimit\"")&&settings.includes("id=\"roleSocialPostQuietStart\"");
+ r191OptionalRoleSocialActivityAndSimulationLabelsWork=optional&&triggerCoverage&&autoLabel&&invitedPost&&invitedComment&&strategy&&run.includes("roleSocialPostScheduleAllowed(role)")&&run.includes("simulationType");
+}catch{}
+checks.push(['R191 AI role social activity is opt-in, supports configured event triggers and schedule limits, and labels autonomous posts plus user-invited posts/comments with simulation type and trigger reason',r191OptionalRoleSocialActivityAndSimulationLabelsWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

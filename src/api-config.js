@@ -13,30 +13,12 @@ export function normalizeApiEndpoint(input) {
   if (url.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(url.hostname)) {
     throw new Error('非本机地址必须使用 HTTPS。');
   }
-  return url.toString().replace(new RegExp('/+}
+  return url.toString().replace(new RegExp('/+$'), '');
+}
 
 export function buildModelsUrl(endpoint) {
   const base = normalizeApiEndpoint(endpoint);
   return base.toLowerCase().endsWith('/v1') ? base + '/models' : base + '/v1/models';
-}
-
-export function sanitizeApiConfig(config = {}) {
-  return {
-    provider: Object.hasOwn(PROVIDER_DEFAULTS, config.provider) ? config.provider : 'custom',
-    endpoint: String(config.endpoint || ''),
-    model: String(config.model || '')
-  };
-}
-
-export function getProviderDefaults() {
-  return { ...PROVIDER_DEFAULTS };
-}
-), '');
-}
-
-export function buildModelsUrl(endpoint) {
-  const base = normalizeApiEndpoint(endpoint);
-  return /\\/v1$/i.test(base) ? `${base}/models` : `${base}/v1/models`;
 }
 
 export function sanitizeApiConfig(config = {}) {

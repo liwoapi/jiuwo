@@ -59,3 +59,14 @@
 
 - Render 服务配置指向 GitHub `main` 且 `autoDeploy=yes`，但最近可见 live deploy 仍是 2026-12-17 commit `8da2572`，尚未看到本轮 API Vault 代码的部署记录。
 - 本轮代码已提交 main 且 Actions run #39 成功；线上页面是否已更新仍未确认。由于 Render 自动部署已开启，不手动排队重复部署；后续先观察自动部署状态。
+
+
+## 2026-12-18 模型运行时新增恢复点
+
+- 新增 `src/model-runtime.js`：`buildProviderRequest`、`parseProviderResponse`、`extractStreamDelta`、`generateText`、`streamText`。
+- 普通请求通过 `model-key-vault` 的 `proxy` action 转发；流式请求通过同一受认证代理透传 SSE，不将 Provider API Key 暴露给浏览器。
+- 支持请求结构适配：OpenAI-compatible/OpenRouter 使用 chat completions；Anthropic 使用 system + messages/max_tokens；Gemini 使用 systemInstruction + contents/generationConfig。
+- 支持流式增量解析及 AbortSignal 取消。当前仅为可调用底层模块，尚未接入聊天界面。
+- 测试：run #55（50280022660）和 run #56（50280043611）成功，生产构建通过，#56 覆盖 model-runtime 测试。
+- run #49（50279851463）曾暴露 api-vault.js 生成的字面量换行转义构建错误；已修复，不能把失败 run 隐去，后续 #51/#55/#56 已成功。
+- Render 服务配置 autoDeploy=yes，但最新 live deploy 仍为 2026-12-17 commit `8da2572`，没有看到本轮 main commits 的部署。不要声称已上线。

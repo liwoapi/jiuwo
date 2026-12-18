@@ -1045,6 +1045,33 @@ let r181StateInfluenceAndHistoryPanelWorks=false;try{
 }catch{}
 checks.push(['R181 temporary state responds to time decay plus explicit scene, event and user-interaction influences; the role state page exposes current values, event provenance and per-axis history curves without modifying permanent persona fields',r181StateInfluenceAndHistoryPanelWorks]);
 
+
+let r182RoleAutonomyAuthorizationScheduleAndSafetyWorks=false;try{
+ const start=app.indexOf("function proactiveInterval("),end=app.indexOf("async function runProactiveContact(",start),state={roles:[],messages:[]};
+ const inRange=(date,from,to)=>{let v=date.getHours()*60+date.getMinutes(),parse=x=>{let [h,m]=String(x||'00:00').split(':').map(Number);return h*60+m},a=parse(from),b=parse(to);return a<=b?v>=a&&v<=b:v>=a||v<=b};
+ const api=new Function("state","proactiveZonedDate","proactiveTimeInRange",app.slice(start,end)+";return {roleAutonomyAllowed,roleAutonomyScheduleAllowed,proactiveContactAllowed}")(state,(p,stamp)=>new Date(stamp),inRange);
+ const stamp=Date.UTC(2026,11,18,12,0,0),date="2026-12-18",role={id:"role-1",proactiveContact:{enabled:true,channels:["wechat","notification"],weekdays:[5],activeStart:"09:00",activeEnd:"22:00",quietStart:"22:00",quietEnd:"08:00",lastSentAt:0,dailyLimit:2,dailyDate:date,dailyCount:0,frequency:"custom",intervalMinutes:30,cooldownMinutes:30}};
+ state.roles.push(role);
+ const optedIn=api.roleAutonomyAllowed(role,"proactive_message")&&api.roleAutonomyAllowed(role,"notification");
+ const noExternal=!api.roleAutonomyAllowed(role,"external_action")&&!api.roleAutonomyAllowed(role,"financial_action")&&!api.roleAutonomyAllowed(role,"delete_data");
+ const schedule=api.roleAutonomyScheduleAllowed(role,stamp);
+ role.proactiveContact.lastSentAt=stamp-10*60000;
+ const cooldownBlocks=!api.roleAutonomyScheduleAllowed(role,stamp);
+ role.proactiveContact.lastSentAt=stamp-60*60000;role.proactiveContact.dailyCount=2;
+ const dailyCapBlocks=!api.roleAutonomyScheduleAllowed(role,stamp);
+ role.proactiveContact.dailyCount=0;
+ const quietBlocks=!api.roleAutonomyScheduleAllowed(role,Date.UTC(2026,11,18,23,0,0));
+ role.proactiveContact.lastSentAt=0;role.proactiveContact.enabled=false;
+ const roleOptOut=!api.roleAutonomyAllowed(role,"proactive_message");
+ role.proactiveContact.enabled=true;
+ const globalOff=!api.roleAutonomyAllowed(role,"proactive_message",{proactiveGlobalEnabled:false});
+ role.autonomyPolicy={enabled:false};
+ const policyOff=!api.roleAutonomyAllowed(role,"proactive_message");
+ const runStart=app.indexOf("async function runProactiveContact("),runEnd=app.indexOf("const proactiveCancelledRoles",runStart),run=app.slice(runStart,runEnd);
+ r182RoleAutonomyAuthorizationScheduleAndSafetyWorks=optedIn&&noExternal&&schedule&&cooldownBlocks&&dailyCapBlocks&&quietBlocks&&roleOptOut&&globalOff&&policyOff&&run.includes("roleAutonomyScheduleAllowed(role,stamp)")&&run.includes("roleAutonomyScheduleAllowed(role,Date.now())")&&app.includes("roleAutonomyScheduleAllowed(role,Date.now())||proactiveInFlight.has(ri)")&&app.includes("roleAutonomyAllowed(role,'notification',state.settings)")&&app.includes("不会代替用户执行外部操作、转账、购买、删除、授权变更或访问真实账号");
+}catch{}
+checks.push(['R182 all autonomous role actions require per-role and global consent, are restricted to safe in-app message/notification actions, and pass centralized frequency, daily-cap, active-window, quiet-hour and cooldown gates before queueing, generation and delivery',r182RoleAutonomyAuthorizationScheduleAndSafetyWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

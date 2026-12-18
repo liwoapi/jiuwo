@@ -758,3 +758,9 @@
 - 已修正验证脚本：撤权测试从 recordGroupVisibilityChange 开始提取；审计测试从 normalizeGroupMessageVisibility 开始提取，确保依赖函数处于测试作用域。
 - 修复提交：`a03edf0622b174be5969e6b45b09e25c0d0729fc`；台账提交：`0eee9c4c243fa620e468862f31a336c9bec51cf1`。等待最新 CI。
 - 下一续接点仍为 R139；游戏冻结，线上部署/真机验收未完成。
+
+
+## P125 / R138 二次恢复点（2026-12-18）
+- run #1843 语法检查通过；3 项失败均为冻结游戏专项；R138 仅审计历史回归失败。失败原因仍是测试函数提取边界未包含 recordGroupVisibilityChange 上游定义。
+- 已将审计测试提取范围调整为从 recordGroupVisibilityChange 开始，确保 normalize/update/prune/audit helper 同时在作用域中。
+- 修复提交：`47a7a27c5c67e13afd5d0bcb7c66125842e01dd5`；台账提交：`e8aee57600cff556ab265c85f9d19a2c7b6d8b02`。等待最新 CI。

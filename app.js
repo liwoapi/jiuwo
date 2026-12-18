@@ -1370,3 +1370,5 @@ cloudInit();
 // Per-thread draft persistence regression checkpoint.
 
 // Validation checkpoint: group knowledge scopes and per-thread draft persistence.
+
+// R144 checkpoint: current-main syntax and group announcement validation.

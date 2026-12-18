@@ -1237,3 +1237,14 @@
 - Supabase 文档提示 anon/service_role 计划于 2027 年初弃用；前端已用 sb_publishable，server-only service_role 后续需在新环境变量/SDK确认后迁移 sb_secret。
 - 统计：70 项部分实现待完整验收、118 项测试通过、165 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - Render 前端部署、真实 Provider 在线凭据验收、移动端真机验收仍未完成。不要虚报部署。
+
+
+## 最新恢复点：P157 / R167 完成（2026-12-18）
+- 下一入口 R168；用户授权自主连续推进，不再逐模块等待确认。
+- R167 完成：Provider+Endpoint+Model 维度熔断，连续 3 次 5xx/超时/网络失败 OPEN 60 秒，冷却后半开单探测；成功复位。429 独立限流冷却，读取 Retry-After（秒或 HTTP 日期），范围 1 秒–5 分钟，缺省 15 秒。
+- 主模型熔断/限流时跳过并尝试备用模型；保留 429/5xx 指数退避重试、R160 日/月预算硬上限、并发费用预留和取消释放。Vault proxy Edge Function v5 透传 Retry-After 并暴露响应头，verify_jwt=true。
+- API 中心新增熔断/限流状态面板及手动重置；保护状态只在页面内存。Actions #2282 / 50238530161：R167 PASS，R146–R167 非游戏专项、R159 日志、R160 预算、R166 Vault、JS 语法检查通过；整体 Workflow failure 仅 3 项冻结游戏断言。
+- 关键提交：熔断/限流 02691548b9eb8141abda6b0bd0cb5916566340cb；取消优先级 d28f14a99f499200da5ccba271a1523cc4d29cf7；Vault Retry-After fc074a62184b6229de7423d253bc14288a74b829；测试最终 7652b1a9a98cdf3a7cc65069d9da5ba2bffabbe8；Edge Function v5 ACTIVE；SW cache jiuwo-rebuild-v224。
+- 真实 Provider 429/5xx 压测待用户提供登录账户和 Key；当前 auth.users=0、Vault key rows=0。
+- 统计：70 项部分实现待完整验收、119 项测试通过、164 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- Render 部署、移动端真机、真实 Provider 在线验收仍未完成。不要虚报部署。

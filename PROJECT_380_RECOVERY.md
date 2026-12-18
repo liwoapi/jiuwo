@@ -1368,3 +1368,14 @@
 - 统计：70 部分实现待完整验收、130 自动化测试通过、153 待逐项核验、14 游戏冻结、13 全局持续约束，共 380。
 - Service Worker cache：jiuwo-rebuild-v235（随本恢复提交）。
 - Render 线上、移动端真机、真实 Provider 凭据端到端验收尚未完成；不得虚报。游戏中心保持冻结，用户授权自主连续推进。
+
+
+## 最新恢复点：P168 / R179 完成（2026-12-18）
+- 仓库 liwoapi/jiuwo，main 分支；下一项 R180。
+- R179：关系档案记录 sourceRoleId、targetRoleId、perspective=role_to_target；目标角色优先 worldRoleId，回退 role.id。A→B 与 B→A 分开存储，不镜像、不覆盖、不自动同步。
+- UI 提示用户切换至对方角色建立反向档案。R179 自动化测试验证身份绑定与数值独立。
+- Actions #2353 / 50262966036：R179 专项 PASS，R178/R177 回归 PASS，JS 语法检查 PASS；总 Workflow 仅 3 项冻结游戏测试失败。
+- 实现提交 b376dd2956584642c58836bcf1b1c82843df5051；测试提交 858e561eb603bc0c62584c1a2f6683a543ae9be3。
+- Service Worker cache 更新为 jiuwo-rebuild-v236（随本恢复提交）。
+- 统计：70 部分实现待完整验收、131 自动化测试通过、152 待逐项核验、14 游戏冻结、13 全局持续约束，共 380。
+- Render 线上、移动端真机、真实 Provider 凭据端到端验收尚未完成；游戏中心保持冻结。

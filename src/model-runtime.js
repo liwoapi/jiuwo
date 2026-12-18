@@ -126,10 +126,10 @@ export function extractStreamDelta(provider, payload) {
 }
 
 export function parseSseDataFrame(frame) {
-  const data = String(frame || '').split(/\\r?\\n/)
+  const data = String(frame || '').split(/\r?\n/)
     .filter(line => line.startsWith('data:'))
     .map(line => line.slice(5).replace(/^ /, ''))
-    .join('\\n');
+    .join('\n');
   if (!data || data === '[DONE]') return null;
   try { return JSON.parse(data); } catch { return null; }
 }

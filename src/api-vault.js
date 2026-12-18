@@ -128,3 +128,27 @@ export async function proxyModelRequest({ model, body, stream = false, signal, p
     body
   }, { signal });
 }
+
+export async function openModelStream({ model, body, signal, profileId = 'default' }) {
+  const token = await accessToken();
+  const response = await fetch(VAULT_URL, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      action: 'proxy',
+      profile_id: profileId,
+      model,
+      stream: true,
+      body
+    }),
+    cache: 'no-store',
+    signal
+  });
+  if (!response.ok) return parseResponse(response);
+  if (!response.body) throw new Error('当前浏览器不支持读取流式响应。');
+  return response.body;
+}

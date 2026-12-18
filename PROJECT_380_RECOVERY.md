@@ -86,3 +86,10 @@
 - CI 新增对 `src/api-vault.js` 与 `src/model-runtime.js` 的独立语法检查。
 - 最新 Actions run #68（50280794925）已触发，当前排队；等待结果后再确认本阶段构建。
 - Render 仍未出现本轮 main 代码的 live deploy 记录；autoDeploy 已开启但部署事件链路仍需进一步排查。
+
+
+## Render 自动部署排查补充（2026-12-18）
+
+- 已确认 Render 服务仓库/分支配置为 `liwoapi/jiuwo` / `main`，autoDeploy=yes。
+- 最近 7 天 Render 服务事件中没有本轮 main commit 对应的 build_started/deploy_started 事件；当前 live deploy 仍为旧 commit `8da2572`。
+- 未调用手动部署，因为服务 autoDeploy 开启；下一步查 Render Dashboard 的 GitHub integration/webhook connection。

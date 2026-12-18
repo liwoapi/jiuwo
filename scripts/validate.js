@@ -1018,7 +1018,7 @@ checks.push(['R181 temporary state accepts scene/event/user-interaction sources,
 
 
 let r181StateInfluenceAndHistoryPanelWorks=false;try{
- const start=app.indexOf("function temporaryStateAxes()"),end=app.indexOf("function relationshipAxes()",start),state={roles:[]},api=new Function("state",app.slice(start,end)+";return {temporaryStateAxes,roleTemporaryStateSnapshot,applyRoleTemporaryState,applyRoleTemporaryStateInfluence,temporaryStateHistoryMarkup,temporaryStateHome}")(state);
+ const start=app.indexOf("function temporaryStateAxes()"),end=app.indexOf("function relationshipAxes()",start),state={roles:[]},api=new Function("esc","state",app.slice(start,end)+";return {temporaryStateAxes,roleTemporaryStateSnapshot,applyRoleTemporaryState,applyRoleTemporaryStateInfluence,temporaryStateHistoryMarkup,temporaryStateHome}")(x=>String(x??""),state);
  const role={name:"测试角色",desc:"固定人格",personality:"谨慎",lockedFields:["desc"]};state.roles.push(role);
  const conflict=api.applyRoleTemporaryStateInfluence(role,"conflict_event","剧情争执");
  const afterConflict=api.roleTemporaryStateSnapshot(role);

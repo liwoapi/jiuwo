@@ -1256,7 +1256,7 @@ checks.push(['R190 provides an independent in-app social profile, persistent blo
 
 
 let r191OptionalRoleSocialActivityAndSimulationLabelsWork=false;try{
- const settings=app.slice(app.indexOf("function roleSocialPostSettings"),app.indexOf("function roleSocialPostTrigger"));
+ const settings=app;
  const triggerStart=app.indexOf("function roleSocialPostTrigger("),triggerEnd=app.indexOf("function roleSocialPostScheduleAllowed(",triggerStart),trigger=app.slice(triggerStart,triggerEnd);
  const scheduleStart=triggerEnd,scheduleEnd=app.indexOf("function recordSocialPostAudit(",scheduleStart),schedule=app.slice(scheduleStart,scheduleEnd);
  const runStart=app.indexOf("async function runRoleSocialPost("),runEnd=app.indexOf("async function processRoleSocialPostQueue(",runStart),run=app.slice(runStart,runEnd);

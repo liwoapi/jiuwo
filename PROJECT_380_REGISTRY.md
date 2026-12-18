@@ -201,7 +201,7 @@
 
 | R-ID | 原始需求/约束 | 来源 | 当前状态 |
 |---|---|---|---|
-| R143 | 每个模块可开关、调整顺序和 token 预算。 | PRODUCT_SPEC.md · 7. Prompt 与上下文编排器 | 待逐项核验 |
+| R143 | 每个模块可开关、调整顺序和 token 预算。 | PRODUCT_SPEC.md · 7. Prompt 与上下文编排器 | 已实现/待测试 |
 | R144 | 不同模型/API 使用各自适配器和模板。 | PRODUCT_SPEC.md · 7. Prompt 与上下文编排器 | 待逐项核验 |
 | R145 | prompt itemization：显示每段来源、内容、token 估算、被排除原因。 | PRODUCT_SPEC.md · 7. Prompt 与上下文编排器 | 待逐项核验 |
 | R146 | 支持预设、采样参数、停止词、上下文长度、最大输出。 | PRODUCT_SPEC.md · 7. Prompt 与上下文编排器 | 待逐项核验 |

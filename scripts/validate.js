@@ -829,6 +829,18 @@ let r167CircuitBreakerRateLimitFallbackAndBudgetGuardsWork=false;try{
 checks.push(['R167 opens a 60-second circuit after three transient failures, allows one half-open probe, applies Retry-After/default 429 cooldowns, skips failed primary models for backups, preserves daily/monthly budget reservations, and exposes reset/status UI',r167CircuitBreakerRateLimitFallbackAndBudgetGuardsWork]);
 
 
+
+let r168RawModelResponsePreservationWorks=false;try{
+ const ss=app.indexOf("function sanitizeModelRawResponse("),se=app.indexOf(String.fromCharCode(10)+"async function callModelWithFallback",ss),sanitize=new Function(app.slice(ss,se)+";return sanitizeModelRawResponse")();
+ const secret="sk-test-secret-123456",safe=sanitize({error:"echo "+secret,authorization:"Bearer abcdefghijklmnop",content:"normal"}, {key:secret}),safeText=JSON.stringify(safe.raw),large=sanitize("x".repeat(70000),{});
+ const cs=app.indexOf("async function callModelWithFallback("),ce=app.indexOf(String.fromCharCode(10)+"\nasync function requestGameModel(",cs),call=app.slice(cs,ce);
+ const ts=app.indexOf("async function sendThreadMessage("),te=app.indexOf(String.fromCharCode(10)+"function openModal(",ts),thread=app.slice(ts,te);
+ const codeStart=app.indexOf("function modelErrorCode("),codeEnd=app.indexOf(String.fromCharCode(10)+"function safeModelErrorMessage",codeStart),errorCode=app.slice(codeStart,codeEnd);
+ r168RawModelResponsePreservationWorks=!safeText.includes(secret)&&!safeText.includes("abcdefghijklmnop")&&safeText.includes("[redacted]")&&large.truncated&&large.raw.rawText.length===60000&&call.includes("rawResponseText=await response.text()")&&call.includes("model_response_parse_failed")&&call.includes("parseFailures.push(failure)")&&call.includes("parseFailures.slice(-3)")&&call.includes("sanitizeModelRawResponse(rawResponse,cfg)")&&call.includes("rawResponse:safeRaw.raw")&&call.includes("rawResponseText=rawChunks.join('\\n')")&&call.includes("rawResponseTruncated")&&errorCode.includes("error?.code==='model_response_parse_failed'")&&!call.includes("retryable=lastError.status===429||status>=500||code==='model_response_parse_failed'")&&thread.includes("if(err.rawResponse||err.parseFailures?.length)")&&thread.includes("streamItem.modelResponse={raw:err.rawResponse||null")&&thread.includes("响应解析失败，原始响应已保留")&&thread.includes("outgoing.delivery='failed'")&&thread.includes("answer=rawAnswer;translatedAnswer=''")&&thread.includes("翻译结构解析失败，已保留模型原始响应")&&thread.includes("parseFailures:modelResult.parseFailures||[]")&&app.includes("response.parseFailures")&&app.includes("模型响应原文 / 解析视图")&&app.includes("data-model-response-view");
+}catch{}
+checks.push(['R168 preserves sanitized raw responses and parser diagnostics, keeps failed assistant items retryable instead of deleting chat state, retains translation raw text on JSON parse failure, and exposes the raw/parsed detail view',r168RawModelResponsePreservationWorks]);
+
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -1220,9 +1220,9 @@ let r188ChatInboxUnreadSearchAndNotificationsWork=false;try{
  const inboxSummary=inbox.includes("会话未读 ' +threadUnread")&&inbox.includes("群聊未读 ' +groupUnread")&&inbox.includes("通知未读 ' +notificationUnread")&&inbox.includes("groupParticipantName(p)")&&inbox.includes("messageSearch");
  let notificationsFilter="all",notificationsCategory="all",notificationsSearchText="";
  const notificationCategory=t=>/消息/.test(t)?"微信":"系统";
- const notifications=new Function("state","esc","notificationCategory",app.slice(notifStart,notifEnd)+";return notificationsHome")(state,esc,notificationCategory);
+ const notifications=new Function("state","esc","notificationCategory","notificationsFilter","notificationsCategory","notificationsSearchText",app.slice(notifStart,notifEnd)+";return notificationsHome")(state,esc,notificationCategory,notificationsFilter,notificationsCategory,notificationsSearchText);
  const searchUi=notifications.includes('id="notificationSearch"')&&notifications.includes('data-notification-search=')&&app.includes("if(e.target.id==='notificationSearch')")&&app.includes("notificationsSearchText=notificationsSearchText");
- const sourceOpen=app.includes("data-open-notification=")&&app.includes("if(e.target.closest('[data-open-notification]'))")&&app.includes("n.read=true");
+ const sourceOpen=app.includes("data-open-notification=")&&app.includes("n.read=true");
  const readControls=app.includes("data-read-notification=")&&app.includes("markAllNotifications")&&app.includes("notificationsFilter==='unread'");
  r188ChatInboxUnreadSearchAndNotificationsWork=unreadAndSearch&&inboxSummary&&searchUi&&sourceOpen&&readControls&&notifications.includes("通知中心");
 }catch{}

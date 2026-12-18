@@ -1161,3 +1161,15 @@
 - 统计：70 项部分实现待完整验收、112 项测试通过、171 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 未完成边界：Render 前端部署、移动端真机验收、真实 Provider 账单验证。不要将模拟测试等同真实账单验证。
 - 下一项从 Registry R161 读取。用户已授权自主连续推进，不再等待逐模块确认；每完成模块更新 Registry、Progress、Recovery 与 Memory 后继续。
+
+
+## 最新恢复点：P151 / R161 完成（2026-12-18）
+- R161 模型测试台与 Prompt A/B 对比已实现并通过自动化回归。API 中心从已保存 Model Profile 选择模型，支持会话 Key / Vault Key、主/备用模型、预算、重试、取消与请求统计。
+- 支持单独运行 Prompt A，或顺序运行 A/B。两组请求使用同一档案、同一用户输入、相同 Temperature 和 max output Token，仅替换 System Prompt；并排展示回复、模型、Provider、延迟、输入/输出/总 Token、用量来源和费用。
+- 测试请求以 task=test 进入 R159 请求日志和 R160 预算预检，支持 AbortController 取消；主模型失败沿用备用模型回退。
+- Prompt、共同输入、回复只留当前页面内存，不进入请求日志和持久化状态；主动点击导出后才下载完整 JSON。
+- Actions #2201 / 50233505182：R159/R160/R161 断言 PASS；Workflow 整体 failure 仅由 3 项冻结游戏专项造成，不处理。
+- 模拟测试：A/B 顺序执行、相同输入和参数、不同 System Prompt、各自结果与指标呈现、导出按钮启用均通过。真实 Provider 在线模型质量对比尚未做。
+- 关键提交：app.js b5ed16117965075787ca42aa5552ec54dc3e6d5c；Token 指标 0bafe51bca0f0c572e6db05a387e02e715330216；validate 67c7ef022e51a945a9ce5450150de3e7f7cf1625；R161 断言修订 a672fc751db0c9a91e86383c68c85accb20651aa；R159 UI 断言更新 4572c6b1105425e6c5f784f8980d814d42338ce6；SW jiuwo-rebuild-v215 / de09082e7e0a73c28617f43ceddfd91376156153；Registry ca6d45d18566e70aec8a654dee4f1bcbeee0797f；Progress 4450a301fc03dfb174dcd6424f70302208f3552b。
+- 统计：70 项部分实现待完整验收、113 项测试通过、170 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- 未完成边界：Render 前端部署、移动端真机验收和真实供应商在线测试。下一项读取 Registry R162。用户已授权自主连续推进，不再等待逐模块确认。

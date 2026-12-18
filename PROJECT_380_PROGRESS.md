@@ -79,3 +79,9 @@
 - SSE 帧解析抽为可单测函数，补充 CRLF、多 data 行、[DONE] 与非法 JSON 用例；对应 Actions run #76（50297943079）执行中，待最终状态确认。
 - Render 静态站点配置再次核对：repo/main/autoDeploy=yes，但 buildCommand 当前为 `echo 'Publishing JIUWO static site'`、publishPath 为 `.`。这与 Vite 标准构建产物 `dist` 不一致；现有 Render 工具未提供更新静态站点构建配置的接口，因此未擅自创建新站点或改动生产服务。
 - 需要在 Render Dashboard 将 Build Command 改为 `npm install && npm run build`、Publish Directory 改为 `dist`，并检查 GitHub repository integration/webhook。此配置问题与无自动部署事件共同构成线上版本滞后的阻塞项。
+
+
+## SSE 测试修正记录（2026-12-18）
+
+- 新增 SSE 多行 data/CRLF 测试后，首次 CI 暴露解析函数换行正则转义错误；已修复为真实 CRLF/LF 分割，并修正测试 fixture 使用真实 CRLF 字符。
+- 修复提交 `262ce93f6a439318d5ed8450ca22919c8cc4fe6e` 对应 Actions run #81（50298117925），当前排队中，必须等成功后才标记本轮回归通过。

@@ -775,7 +775,7 @@ let r165ProviderCapabilityMatrixWorks=false;try{
  const state={modelProfiles:profiles,modelProviders:[{id:"provider-1",name:"OpenRouter"}]};
  const html=matrixFn(state,options,x=>String(x??""))();
  const unknown=matrixFn({modelProfiles:[profiles[1]],modelProviders:[]},options,x=>String(x??""))();
- const metadataStart=app.indexOf("function modelCapabilitiesFromMetadata("),metadataEnd=app.indexOf(String.fromCharCode(10)+"function estimateModelTokens(",metadataStart);
+ const metadataStart=app.indexOf("function normalizeModelCapabilities("),metadataEnd=app.indexOf(String.fromCharCode(10)+"function normalizeModelRouteMap(",metadataStart);
  const metadata=new Function("MODEL_CAPABILITY_OPTIONS",app.slice(metadataStart,metadataEnd)+";return modelCapabilitiesFromMetadata")(options);
  const gemini=metadata({capabilities:["generateContent","embedContent"]},"gemini"),openrouter=metadata({architecture:{input_modalities:["text","image"],output_modalities:["text","audio"]},supported_parameters:["tools","response_format"],context_length:200000},"openrouter");
  r165ProviderCapabilityMatrixWorks=required.every(k=>profiles[0].capabilities.includes(k))&&html.includes("供应商模型能力矩阵")&&html.includes("OpenRouter")&&html.includes("model-a")&&html.includes("128,000")&&html.includes("8,192")&&required.every(k=>html.includes("支持"))&&unknown.includes('<span class="muted">未标注</span>')&&!unknown.includes('<span class="pill">不支持</span>')&&gemini.includes("text")&&gemini.includes("embeddings")&&openrouter.includes("vision")&&openrouter.includes("audioOutput")&&openrouter.includes("tools")&&openrouter.includes("json")&&openrouter.includes("longContext")&&app.includes("+modelCapabilityMatrix()+presetManager")&&app.includes("MODEL_CAPABILITY_OPTIONS.map(([key,label])");

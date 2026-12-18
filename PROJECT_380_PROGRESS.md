@@ -49,3 +49,12 @@
 - GitHub Actions run #55（50280022660）和 run #56（50280043611）成功；#56 覆盖新增运行时、流式解析和测试文件。此前 run #49 曾因 api-vault.js 的换行转义错误导致生产构建失败，已修复，后续 run #51/#55/#56 构建成功。
 - 目前运行时为可调用模块，尚未接入聊天 UI；尚未完成真实用户登录、真实 API Key、真实供应商普通/流式请求验收。Gemini/Anthropic 供应商细节仍需实测。
 - Render 仍未出现本轮 main commit 的部署记录；服务配置 autoDeploy=yes，但 live deploy 仍为旧 commit `8da2572`。不手动触发重复部署，继续核查 Render GitHub webhook/自动部署事件。
+
+## API 运行时与安全修订（2026-12-18）
+
+- 新增 `src/model-runtime.js`，统一 OpenAI-compatible/OpenRouter、Anthropic、Gemini 文本请求结构、响应解析、SSE 增量提取、普通请求与流式请求函数。
+- `src/api-vault.js` 增加可取消请求的安全代理调用、SSE 响应读取；Magic Link 回跳同时兼容 Supabase token_hash query 和默认 access_token/refresh_token URL hash 两种形式。
+- Supabase `model-key-vault` Edge Function 已升级至 version 6：Gemini API Key 不再放在请求 URL query 中，改为 `x-goog-api-key` 请求头，降低密钥出现在 URL 日志中的风险；JWT 校验保持开启。
+- 新增模型运行时测试，覆盖 OpenAI-compatible、Anthropic、Gemini 请求体与响应解析，以及流式文本增量提取。GitHub Actions run #55（50280022660）与 #56（50280043611）成功；最新 Magic Link callback 修订的 run #60（50280238190）触发后排队中，待完成后补记。
+- Render 当前仍显示旧 live deploy commit `8da2572`（2026-12-17），虽然服务配置 autoDeploy=yes / branch=main；暂未看到最新 main 提交部署。不要声称已上线，也不手动触发重复部署。
+- 未完成：真实邮箱登录、真实 API Key 保存与供应商模型请求、聊天 UI 接入、生产环境流式请求验收。

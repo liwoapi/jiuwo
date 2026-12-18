@@ -125,6 +125,15 @@ export function extractStreamDelta(provider, payload) {
   return { text, done: choice?.finish_reason != null, usage: payload?.usage || null };
 }
 
+export function parseSseDataFrame(frame) {
+  const data = String(frame || '').split(/\\r?\\n/)
+    .filter(line => line.startsWith('data:'))
+    .map(line => line.slice(5).replace(/^ /, ''))
+    .join('\\n');
+  if (!data || data === '[DONE]') return null;
+  try { return JSON.parse(data); } catch { return null; }
+}
+
 export async function streamText({ provider, model, messages, maxTokens, temperature, signal, onChunk }) {
   const body = buildProviderRequest(provider, model, messages, { maxTokens, temperature, stream: true });
   if (provider === 'anthropic') body.stream = true;
@@ -139,11 +148,8 @@ export async function streamText({ provider, model, messages, maxTokens, tempera
   let usage = null;
   let stopReason = null;
   const consume = (frame) => {
-    const lines = frame.split(/\r?\n/);
-    const data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).join('\n');
-    if (!data || data === '[DONE]') return;
-    let payload;
-    try { payload = JSON.parse(data); } catch { return; }
+    const payload = parseSseDataFrame(frame);
+    if (!payload) return;
     const result = extractStreamDelta(provider, payload);
     if (result.text) {
       fullText += result.text;

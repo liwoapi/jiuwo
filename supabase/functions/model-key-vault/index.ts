@@ -7,13 +7,14 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Expose-Headers": "Retry-After",
   "Vary": "Origin",
 };
 
-function json(data: unknown, status = 200) {
+function json(data: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 function redactCredentialText(value: unknown, apiKey: string): string {
@@ -162,7 +163,8 @@ Deno.serve(async (req: Request) => {
       const upstream = await fetch(url, { method: "GET", headers, signal: controller.signal, redirect: "error" });
       if (!upstream.ok) {
         const detail = redactCredentialText(await upstream.text(), credential.api_key);
-        return json({ error: "provider_models_failed", status: upstream.status, detail }, upstream.status);
+        const retryAfter = upstream.headers.get("retry-after");
+        return json({ error: "provider_models_failed", status: upstream.status, detail }, upstream.status, retryAfter ? { "Retry-After": retryAfter } : {});
       }
       const payload = await upstream.json();
       const items = provider === "gemini" ? (payload.models ?? []) : (payload.data ?? payload.models ?? []);
@@ -237,7 +239,8 @@ Deno.serve(async (req: Request) => {
       });
       if (!upstream.ok) {
         const detail = redactCredentialText(await upstream.text(), credential.api_key);
-        return json({ error: "provider_request_failed", status: upstream.status, detail }, upstream.status);
+        const retryAfter = upstream.headers.get("retry-after");
+        return json({ error: "provider_request_failed", status: upstream.status, detail }, upstream.status, retryAfter ? { "Retry-After": retryAfter } : {});
       }
       const responseHeaders = new Headers(corsHeaders);
       responseHeaders.set("Cache-Control", "no-store");

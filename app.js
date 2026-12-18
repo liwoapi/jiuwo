@@ -642,10 +642,10 @@ function extractProviderText(provider,data){return getModelProviderAdapter(provi
 function extractProviderStreamDelta(provider,data){return getModelProviderAdapter(provider).extractStreamDelta(data)}
 async function callModelWithFallback(cfg,messages,options={}){
  if(!cfg?.base||(!cfg?.key&&!cfg?.secureVault)||!cfg?.model)throw Error('模型配置不完整：请检查 Base URL、API Key 安全保存状态和模型名称');
- let models=[cfg.model,...(cfg.backupModel&&cfg.backupModel!==cfg.model?[cfg.backupModel]:[])],retries=Math.max(0,Math.min(3,Number(cfg.retries)||0)),timeout=Math.max(5000,Math.min(180000,Number(options.timeout)||Number(cfg.timeout)||60000)),lastError=null,externalSignal=options.signal,onChunk=typeof options.onChunk==='function'?options.onChunk:null;
+ let budgetReservation=null;try{budgetReservation=reserveModelBudget(cfg,messages,options)}catch(error){recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:cfg.provider||'unknown',model:cfg.model||'',status:'blocked',errorCode:error.code||'budget_blocked',errorMessage:safeModelErrorMessage(error)});throw error}let models=[cfg.model,...(cfg.backupModel&&cfg.backupModel!==cfg.model?[cfg.backupModel]:[])],retries=Math.max(0,Math.min(3,Number(cfg.retries)||0)),timeout=Math.max(5000,Math.min(180000,Number(options.timeout)||Number(cfg.timeout)||60000)),lastError=null,externalSignal=options.signal,onChunk=typeof options.onChunk==='function'?options.onChunk:null;
  for(let model of models){
   for(let attempt=0;attempt<=retries;attempt++){
-   if(externalSignal?.aborted)throw Error('已由用户中断生成');
+   if(externalSignal?.aborted){releaseModelBudgetReservation(budgetReservation);throw Error('已由用户中断生成')}
    let started=Date.now(),controller=new AbortController(),abortExternal=()=>controller.abort(),timer=setTimeout(()=>controller.abort(),timeout),request=null,response=null;
    if(externalSignal)externalSignal.addEventListener('abort',abortExternal,{once:true});
    try{
@@ -665,9 +665,9 @@ async function callModelWithFallback(cfg,messages,options={}){
     if(Number.isFinite(usage?.reportedCostUsd)){totalCost=usage.reportedCostUsd;costKnown=true}else if(inputPrice>0||outputPrice>0){let estimate=estimateModelCost(inputTokens,outputTokens,inputPrice,outputPrice);inputCost=estimate.inputCost;outputCost=estimate.outputCost;totalCost=estimate.total;costKnown=true}
     let adapter=getModelProviderAdapter(request.provider);
     recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:request.provider,model,status:'success',latencyMs:Date.now()-started,httpStatus:Number(response.status)||200,errorCode:'',errorMessage:'',attempt:attempt+1,retryScheduled:false,retryDelayMs:0,rateLimited:false,inputTokens,outputTokens,totalTokens:usage?.totalTokens??inputTokens+outputTokens,usageSource,inputCostUsd:inputCost,outputCostUsd:outputCost,totalCostUsd:totalCost,costKnown});
-    return{text:content,model,provider:request.provider,adapterId:request.adapterId,requestTemplate:adapter.requestTemplate,responseTemplate:adapter.responseTemplate,rawResponse};
+    releaseModelBudgetReservation(budgetReservation);budgetReservation=null;return{text:content,model,provider:request.provider,adapterId:request.adapterId,requestTemplate:adapter.requestTemplate,responseTemplate:adapter.responseTemplate,rawResponse};
    }catch(err){
-    if(externalSignal?.aborted){lastError=Error('已由用户中断生成');recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:request?.provider||cfg.provider||'unknown',model,status:'failed',latencyMs:Date.now()-started,httpStatus:Number(err?.status)||0,errorCode:'cancelled',errorMessage:'已由用户中断生成',attempt:attempt+1});throw lastError}
+    if(externalSignal?.aborted){lastError=Error('已由用户中断生成');recordModelRequestLog({task:String(options.task||cfg.task||'chat'),routeMode:String(cfg.routeMode||''),profileId:String(cfg.profileId||''),provider:request?.provider||cfg.provider||'unknown',model,status:'failed',latencyMs:Date.now()-started,httpStatus:Number(err?.status)||0,errorCode:'cancelled',errorMessage:'已由用户中断生成',attempt:attempt+1});releaseModelBudgetReservation(budgetReservation);budgetReservation=null;throw lastError}
     lastError=controller.signal.aborted?Error('模型请求超时（'+Math.round(timeout/1000)+'秒）'):err;
     if(Number(err?.status))lastError.status=Number(err.status);
     let status=Number(lastError.status)||0,code=modelErrorCode(lastError,controller.signal),retryable=lastError.status===429||status>=500||code==='timeout'||code==='network_or_provider_error',willRetry=attempt<retries&&retryable,delay=willRetry?(status===429?Math.min(30000,Math.max(500,Number(lastError.retryAfter)||500*Math.pow(2,attempt))):Math.min(10000,500*Math.pow(2,attempt))):0;
@@ -676,7 +676,7 @@ async function callModelWithFallback(cfg,messages,options={}){
    }finally{clearTimeout(timer);if(externalSignal)externalSignal.removeEventListener('abort',abortExternal)}
   }
  }
- throw Error('主模型与备用模型均失败：'+(lastError?.message||'未知错误'))
+ releaseModelBudgetReservation(budgetReservation);throw Error('主模型与备用模型均失败：'+(lastError?.message||'未知错误'))
 }
 
 

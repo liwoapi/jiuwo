@@ -63,3 +63,10 @@
 - API 中心新增一条短文本模型测试功能，使用 `generateText` 通过服务端 Vault 代理执行普通生成；用于用户保存真实 Provider 凭据后的端到端验收。
 - CI 独立检查 `src/main.js`、`src/api-vault.js`、`src/model-runtime.js` 语法，并执行全部 Node 测试与 Vite 生产构建。
 - 当前状态：代码已提交，run #68 等待执行；真实用户邮箱与供应商密钥仍需在部署后的页面中完成验收。
+
+
+## Render 部署验收状态（2026-12-18）
+
+- Render 配置为仓库 `liwoapi/jiuwo`、main 分支、autoDeploy=yes。
+- 最近 7 天服务事件未见本轮 main commits 的构建或部署事件，线上 live commit 仍是 `8da2572`。
+- 目前不能标记为部署完成；应先恢复 GitHub→Render 自动部署事件，再做线上页面与真实 API 验收。

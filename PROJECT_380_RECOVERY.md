@@ -1223,3 +1223,17 @@
 - 关键提交：矩阵 ffe6b985441575c14a342d13c8da6a7a672b6a49；矩阵分隔修正 ecf01308a67d7fa67f203ecaebc9e90334bbe6c6；未设置显示修正 aa4142957c354142c7a7c88c741b7c63c503f1f5；R165 测试修订 bc5c2b779ea75e8aabd6f82f605c085bdb636c9c、3c06fd995cc3d1e29778fa68d8b3ddb5053363a3、27927d9eeff2b215829fac5a2599d0c2aa05b4ee、30786dcf8ee7665e5b565b2335ef51d27aee868e。
 - Service Worker cache：jiuwo-rebuild-v221。统计：70 项部分实现待完整验收、117 项测试通过、166 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 未完成边界：Render 前端部署、真实 Provider 凭据在线验收、移动端真机验收仍未完成。不要虚报部署。
+
+
+## 最新恢复点：P156 / R166 完成（2026-12-18）
+- 下一入口 R167；用户授权自主连续推进，不再逐模块等待确认。
+- R166 已完成：Provider API Key 存 Supabase Vault 加密 secret，metadata 表无明文 api_key 列；同一 Profile 重复安全保存调用 vault.update_secret 更新旧密钥，首次调用 vault.create_secret，删除清理 Vault secret 和 metadata。
+- Edge Function model-key-vault v4 ACTIVE、verify_jwt=true；验证用户 JWT 后服务端调用 service_role RPC。list 仅返回 metadata；models/proxy 服务端读取密钥；上游错误回显脱敏实际 Key/Bearer/sk/rk/key 前缀；不写 console 日志。
+- DB live audit：user_model_api_secrets RLS 开启，anon/authenticated 无表权限；RPC EXECUTE 仅 postgres/service_role；函数 SECURITY DEFINER、固定 search_path、service_role claim guard。Vault extension v0.3.2。RLS no policy 是有意 fail-closed，只有 Edge Function 路径访问。
+- 前端/公开构建审计：app.js/index.html/app.css/sw.js 无 service_role key / sb_secret；仅 sb_publishable；密码输入、session-only key maps、不写 localStorage、不进请求日志；错误消息脱敏。
+- Actions #2271 / 50237866654：R166 PASS、R146–R166 非游戏专项与 JS 语法检查通过；整体 Workflow failure 仅由 3 项冻结游戏断言造成。
+- 真实验收边界：auth.users=0、user_model_api_secrets=0、对应 Vault key rows=0；尚无真实用户凭据进行保存/轮换/删除端到端验收。
+- 关键提交：Edge Function 脱敏 dfc8ac5376c2bd15c947ea27e2b5d90150e9b735；正则 307ec0892b4550ee5f8cebbf55900aef7fd84a9c；UI 35602a96a5b23349f3d122053449f319fa9adc24；R166 测试最终 c31cfa10b50471550f55b9f4f713217cffb04aff；SW cache jiuwo-rebuild-v222。
+- Supabase 文档提示 anon/service_role 计划于 2027 年初弃用；前端已用 sb_publishable，server-only service_role 后续需在新环境变量/SDK确认后迁移 sb_secret。
+- 统计：70 项部分实现待完整验收、118 项测试通过、165 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- Render 前端部署、真实 Provider 在线凭据验收、移动端真机验收仍未完成。不要虚报部署。

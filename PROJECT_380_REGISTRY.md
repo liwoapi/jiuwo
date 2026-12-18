@@ -228,7 +228,7 @@
 | R162 | Provider / endpoint / model / preset / task route 分层。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R163 | 按角色、会话模式、任务类型路由模型：聊天、剧情规划、记忆提取、摘要、世界树抽取、向量检索、翻译、语音、图片。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R164 | 不同任务设置独立温度、最大输出、上下文预算、超时和重试。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
-| R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
+| R165 | 供应商能力矩阵：流式、工具调用、JSON 输出、视觉、音频、embedding、上下文长度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 测试通过 |
 | R166 | API 密钥加密存储，支持轮换、删除、权限最小化；密钥不进入浏览器日志和公开构建。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R167 | 失败回退、熔断、速率限制、用户预算、每日/月度额度。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
 | R168 | 模型响应解析失败时保留原始响应，避免破坏聊天状态。 | DEEP_AUDIT.md · H. 模型与 API 运行时 | 待逐项核验 |
@@ -952,3 +952,13 @@ P 编号是实施批次，R 编号是 380 项总需求。下表给出 P 批次�
 - Actions #2242 / run ID 50236378811：R164 PASS；R146、R155–R164、R157 路由层级、R163 专项与会话类型/绑定专项通过；JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结。
 - 代码提交：档案卡参数摘要 7caeca0ec1f512f825537d982242c89a868e92b6；R164 专项回归及修正 1ac6f23f36151766dadbd59161708e6d0c9cc485、196ccd6e739a285b99b0546bf02a4b67d8af4c0c；Service Worker cache 当前为 jiuwo-rebuild-v218。
 - 统计：70 项部分实现待完整验收、116 项自动化测试通过、167 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+
+
+## R165 供应商模型能力矩阵验收（2026-12-18）
+- API 中心新增按模型档案汇总的供应商能力矩阵，列出文本生成、图像理解/视觉、工具调用、JSON 结构化输出、流式输出、向量嵌入、音频输入/输出、图像生成、长上下文；同时展示上下文窗口与最大输出 Token。
+- Gemini 元数据映射 generateContent / embedContent；OpenRouter 元数据映射 modalities、tools、response_format、context_length。能力状态仅显示「支持」或「未标注」；缺少元数据不会误判为不支持。未配置上下文/输出上限显示「未设置」。
+- R165 专项回归通过：矩阵表头、Provider/Model 行、能力状态、上下文/输出数值、未知状态与供应商元数据映射。
+- Actions #2260 / run ID 50236965775：R165 PASS；R146、R155–R165、R159 日志、R163 路由、R164 任务预算和会话类型/绑定专项通过；JS 语法检查通过。Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时错误提示、投票规则），依用户约定保持冻结。
+- 代码提交：矩阵  ffe6b985441575c14a342d13c8da6a7a672b6a49；矩阵分隔修正 ecf01308a67d7fa67f203ecaebc9e90334bbe6c6；未设置显示修正 aa4142957c354142c7a7c88c741b7c63c503f1f5；R165 测试及断言修订 bc5c2b779ea75e8aabd6f82f605c085bdb636c9c、3c06fd995cc3d1e29778fa68d8b3ddb5053363a3、27927d9eeff2b215829fac5a2599d0c2aa05b4ee、30786dcf8ee7665e5b565b2335ef51d27aee868e。
+- Service Worker cache 当前为 jiuwo-rebuild-v221。代码已提交 main；Render 前端部署、真实 Provider 凭据在线验收与移动端真机验收仍未完成。
+- 统计：70 项部分实现待完整验收、117 项自动化测试通过、166 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。

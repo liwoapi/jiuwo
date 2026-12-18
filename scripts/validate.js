@@ -1097,6 +1097,28 @@ let r184ContactsRequestsRemarksTagsAndBlacklistWork=false;try{
 }catch{}
 checks.push(['R184 contacts preserve private remarks and tags; simulated friend requests support create/accept/reject/withdraw; blacklist entries hide contacts from the normal list and can be reversed',r184ContactsRequestsRemarksTagsAndBlacklistWork]);
 
+
+let r185PrivateGroupChatPermissionsReceiptsRecallAndMediaWork=false;try{
+ const helperStart=app.indexOf("function groupParticipantKey("),helperEnd=app.indexOf("function groupParticipantName(",helperStart),api=new Function("esc",app.slice(helperStart,helperEnd)+";return {groupParticipantKey,groupMemberPermission,groupMemberCan,recordPrivateReadReceipt,recordGroupReadReceipt,withdrawGroupMessage,groupPendingAttachmentsMarkup}")(x=>String(x??""));
+ const group={id:"g1",memberPermissions:{"role:0":{role:"admin"},"role:1":{role:"read_only"}}},admin={type:"role",index:0},readonly={type:"role",index:1},member={type:"role",index:2};
+ const permissions=api.groupMemberCan(group,admin,"canManageMembers")&&api.groupMemberCan(group,admin,"canEditAnnouncement")&&api.groupMemberCan(group,member,"canSpeak")&&!api.groupMemberCan(group,readonly,"canSpeak");
+ const privateMessage={from:"me",id:"p1"},privateReceipt=api.recordPrivateReadReceipt(privateMessage,{id:"r1",name:"角色甲"},1234);
+ const groupMessage={from:"user",id:"gmsg1"},groupReceipt1=api.recordGroupReadReceipt(groupMessage,{id:"r1",name:"角色甲"},1234),groupReceipt2=api.recordGroupReadReceipt(groupMessage,{id:"r1",name:"角色甲"},1235),uniqueReceipt=groupMessage.readByRoleIds.length===1&&groupMessage.readByRoleNames[0]==="角色甲";
+ const recallGroup={messages:[{id:"m1",from:"user",text:"原始群消息"}]},recalled=api.withdrawGroupMessage(recallGroup,0,()=>true),rollbackGroup={messages:[{id:"m2",from:"user",text:"保留内容"}]},rollback=!api.withdrawGroupMessage(rollbackGroup,0,()=>false)&&rollbackGroup.messages[0].text==="保留内容"&&!rollbackGroup.messages[0].withdrawn;
+ const viewStart=app.indexOf("function groupChatView("),viewEnd=app.indexOf("\nfunction ",viewStart+10),view=app.slice(viewStart,viewEnd);
+ const sendStart=app.indexOf("async function sendGroupMessage("),sendEnd=app.indexOf("\nfunction ",sendStart+10),send=app.slice(sendStart,sendEnd);
+ const changeStart=app.indexOf("document.addEventListener('change'"),changeEnd=app.indexOf("document.addEventListener('input'",changeStart),change=app.slice(changeStart,changeEnd);
+ const clickStart=app.indexOf("document.addEventListener('click'"),clickEnd=app.indexOf("document.addEventListener('change'",clickStart),click=app.slice(clickStart,clickEnd);
+ const groupVisibility=app.includes("function groupMessagesForRole(group,roleIndex,roles=[]){return (group?.messages||[]).filter(message=>!message.withdrawn&&groupMessageVisibleToRole(message,roleIndex,roles))");
+ const privateUi=app.includes("data-quote-thread-item")&&app.includes("data-withdraw-thread-item")&&app.includes("data-chat-attachment")&&app.includes("chat-read-receipt")&&app.includes("recordPrivateReadReceipt(outgoing,role)");
+ const groupUi=view.includes("data-quote-group-item")&&view.includes("data-withdraw-group-item")&&view.includes("data-group-attachment")&&view.includes("群公告")&&view.includes("groupPendingAttachmentsMarkup(g)")&&view.includes("chat-read-receipt");
+ const media=change.includes("groupAttachmentInput")&&change.includes("mediaPut(mediaKey,file)")&&change.includes("20*1024*1024")&&change.includes(">12")&&click.includes("data-group-attachment")&&click.includes("mediaGet('group_'+id)")&&send.includes("pendingAttachments.map")&&send.includes("recordGroupReadReceipt(userMessage,role)");
+ const roles=app.includes("data-group-permission")&&app.includes("g.memberPermissions=permissions")&&send.includes("groupMemberCan(g,x,'canSpeak')");
+ const backup=app.includes("'application/pdf'")&&app.includes("'text/plain'")&&app.includes("'application/zip'");
+ r185PrivateGroupChatPermissionsReceiptsRecallAndMediaWork=permissions&&privateReceipt&&privateMessage.readByRoleId==="r1"&&privateMessage.readByRoleAt===1234&&groupReceipt1&&groupReceipt2&&uniqueReceipt&&recalled&&recallGroup.messages[0].withdrawn&&recallGroup.messages[0].text==="你撤回了一条消息"&&rollback&&groupVisibility&&privateUi&&groupUi&&media&&roles&&backup;
+}catch{}
+checks.push(['R185 private/group chat supports member roles and read-only speaking restrictions, private and per-member group read receipts, quote/recall, group announcements, document/media attachment upload/download, and withdrawn-message exclusion from role context',r185PrivateGroupChatPermissionsReceiptsRecallAndMediaWork]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

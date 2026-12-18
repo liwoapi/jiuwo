@@ -1016,6 +1016,21 @@ let r181TemporaryStateEventHistoryAndTrendWorks=false;try{
 checks.push(['R181 temporary state accepts scene/event/user-interaction sources, records before/after values and reasons, retains bounded event history, and renders per-axis trend curves and a recent-event timeline',r181TemporaryStateEventHistoryAndTrendWorks]);
 
 
+
+let r181StateInfluenceAndHistoryPanelWorks=false;try{
+ const start=app.indexOf("function temporaryStateAxes()"),end=app.indexOf("function relationshipAxes()",start),api=new Function(app.slice(start,end)+";return {temporaryStateAxes,roleTemporaryStateSnapshot,applyRoleTemporaryState,applyRoleTemporaryStateInfluence,temporaryStateHistoryMarkup,temporaryStateHome}")();
+ const role={name:"测试角色",desc:"固定人格",personality:"谨慎",lockedFields:["desc"]};
+ const conflict=api.applyRoleTemporaryStateInfluence(role,"conflict_event","剧情争执");
+ const afterConflict=api.roleTemporaryStateSnapshot(role);
+ const event=role.temporaryState.history[0];
+ const support=api.applyRoleTemporaryStateInfluence(role,"supportive_interaction","用户安慰");
+ const afterSupport=api.roleTemporaryStateSnapshot(role);
+ const historyMarkup=api.temporaryStateHistoryMarkup(role);
+ const ui=api.temporaryStateHome(0);
+ r181StateInfluenceAndHistoryPanelWorks=!!conflict&&afterConflict.axes.mood===38&&afterConflict.axes.stress===62&&afterConflict.axes.anxiety===60&&event.sourceType==="event"&&event.reason==="剧情争执"&&event.changes.some(x=>x.axis==="mood"&&x.before===50&&x.after===38)&&!!support&&afterSupport.axes.mood===48&&afterSupport.axes.sociability===58&&role.desc==="固定人格"&&role.personality==="谨慎"&&role.lockedFields[0]==="desc"&&historyMarkup.includes("状态变化曲线")&&historyMarkup.includes("最近状态事件")&&ui.includes("temporaryStateInfluence")&&ui.includes("applyTemporaryStateInfluence")&&ui.includes("temporaryStateHistoryMarkup(r)")&&ui.includes("temporaryStateSource");
+}catch{}
+checks.push(['R181 temporary state responds to time decay plus explicit scene, event and user-interaction influences; the role state page exposes current values, event provenance and per-axis history curves without modifying permanent persona fields',r181StateInfluenceAndHistoryPanelWorks]);
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

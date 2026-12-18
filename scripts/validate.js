@@ -1015,6 +1015,20 @@ let r181TemporaryStateEventHistoryAndTrendWorks=false;try{
 }catch{}
 checks.push(['R181 temporary state accepts scene/event/user-interaction sources, records before/after values and reasons, retains bounded event history, and renders per-axis trend curves and a recent-event timeline',r181TemporaryStateEventHistoryAndTrendWorks]);
 
+let r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork=false;try{
+ const start=app.indexOf("function proactiveInterval("),end=app.indexOf("async function runProactiveContact(",start),api=new Function("state",app.slice(start,end)+";return {proactiveInterval,proactiveContactAllowed}")({settings:{proactiveGlobalEnabled:true}});
+ const role={proactiveContact:{enabled:true,frequency:"occasional",intervalMinutes:10}};
+ const enabled=api.proactiveContactAllowed(role,{proactiveGlobalEnabled:true}),globalOff=!api.proactiveContactAllowed(role,{proactiveGlobalEnabled:false}),roleOff=!api.proactiveContactAllowed({proactiveContact:{enabled:false}},{proactiveGlobalEnabled:true});
+ const frequency=api.proactiveInterval(role.proactiveContact)===1440&&api.proactiveInterval({frequency:"moderate"})===480&&api.proactiveInterval({frequency:"frequent"})===180&&api.proactiveInterval({frequency:"custom",intervalMinutes:10})===30;
+ const queueStart=app.indexOf("function enqueueProactiveContact("),queueEnd=app.indexOf("async function processProactiveQueue(",queueStart),queue=app.slice(queueStart,queueEnd);
+ const sendStart=app.indexOf("async function runProactiveContact("),sendEnd=app.indexOf("function cancelProactiveForRole(",sendStart),send=app.slice(sendStart,sendEnd);
+ const guarded=queue.includes("proactiveContactAllowed(role,state.settings)")&&queue.includes("proactiveTimeInRange(now,p.quietStart,p.quietEnd)")&&queue.includes("dailyLimit")&&queue.includes("cooldownMinutes")&&queue.includes("nextEligibleAt")&&send.includes("proactiveContactAllowed(role,state.settings)")&&send.includes("proactiveTimeInRange(now,p.quietStart,p.quietEnd)")&&send.includes("proactiveContactAllowed(role,state.settings)||requestController.signal.aborted");
+ const boundaries=send.includes("roleBoundaryMemories(role,'private')")&&send.includes("userPersona:role.sharePersona?threadPersonaData(thread):null")&&send.includes("hard_stop")&&send.includes("ask_first")&&send.includes("stop_and_correct")&&send.includes("边界优先级高于普通记忆");
+ r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork=enabled&&globalOff&&roleOff&&frequency&&guarded&&boundaries;
+}catch{}
+checks.push(['R182 autonomous role actions require both global and per-role consent, enforce frequency/cooldown/daily caps and quiet hours before enqueue and send, recheck consent after generation, and inject role-scoped safety boundaries with hard-stop/ask-first/stop-and-correct precedence',r182AutonomousActionAuthorizationFrequencyQuietHoursAndBoundariesWork]);
+
+
 
 
 let r181StateInfluenceAndHistoryPanelWorks=false;try{

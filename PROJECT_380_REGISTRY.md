@@ -219,7 +219,7 @@
 | R-ID | 原始需求/约束 | 来源 | 当前状态 |
 |---|---|---|---|
 | R155 | Provider、Endpoint、Model 三层配置；支持 OpenAI-compatible、Anthropic、Gemini、OpenRouter 及自定义端点。 | PRODUCT_SPEC.md · 8. API 中心 | 测试通过 |
-| R156 | API Key 安全保存；优先服务端加密/代理，绝不将私密 key 写入公开仓库或前端构建产物。 | PRODUCT_SPEC.md · 8. API 中心 | 已实现/待测试 |
+| R156 | API Key 安全保存；优先服务端加密/代理，绝不将私密 key 写入公开仓库或前端构建产物。 | PRODUCT_SPEC.md · 8. API 中心 | 测试通过 |
 | R157 | 每个角色、会话模式、任务类型可选模型：主线生成、日常聊天、记忆整理、摘要、向量嵌入、翻译、语音、图片。 | PRODUCT_SPEC.md · 8. API 中心 | 待逐项核验 |
 | R158 | 模型发现、连接测试、模型能力标签、上下文长度、成本估算。 | PRODUCT_SPEC.md · 8. API 中心 | 待逐项核验 |
 | R159 | 请求日志、延迟、token 用量、费用估算、错误码、重试策略、速率限制。 | PRODUCT_SPEC.md · 8. API 中心 | 待逐项核验 |

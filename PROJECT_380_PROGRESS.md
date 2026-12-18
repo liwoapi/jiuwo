@@ -1491,3 +1491,14 @@
 - 真实 Provider 429/5xx 压测尚未完成：项目 auth.users=0、Vault key rows=0；自动化保护逻辑通过，真实供应商验收待真实用户 Key。
 - 当前统计：70 项部分实现待完整验收、119 项自动化测试通过、164 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一项官方需求：R168「模型响应解析失败时保留原始响应，避免破坏聊天状态」。用户授权自主连续推进，不再逐模块等待确认。
+
+
+## P158 / R168 模型原始响应保留与聊天状态保护（2026-12-18）
+- R168 已完成并通过自动化专项。非流式响应先读原始文本，再按 Content-Type 解析；JSON parse 或文本提取失败时产生 model_response_parse_failed 并附带原文；非 JSON Content-Type 纯文本作为原文回退；流式解析保留原始 chunks。
+- 原始响应在进入聊天状态前脱敏当前 Provider Key、Bearer token、常见 sk/rk/key 前缀。正常响应最多保存 32K 字符；解析失败原文最多保存 60K 字符并记录 truncated/limit，避免聊天本地存储被大响应撑爆。
+- 主模型解析失败、备用模型成功：parseFailures 最多保留 3 条，成功回复正常入库并显示回退警告。主备均失败：assistant stream item 保留 raw response / parser diagnostics / generationStatus，不删除空消息；用户消息标记 failed 可重试。翻译 JSON 解析失败时保留 rawAnswer 原文并标记 warning。
+- 「模型响应原文 / 解析视图」增加 parse warning、备用模型解析失败原文、截断提示。解析错误单独编码，不误判为网络错误重试。
+- R168 专项 PASS。Actions #2296 / 50239363001：R168 PASS；R146–R168 非游戏专项、R159 日志、R160 预算、R166 Vault、R167 熔断限流与 JS 语法检查通过；整体 Workflow failure 仅由 3 项冻结游戏断言造成。
+- 主要提交：原始响应保存 51e9aac40be731c1ea1419e673897024e7b376aa；脱敏/换行修正 cc89b31ecf1b；聊天保留 d2d261f128cf；解析错误分类 599cef1b3a65；回退警告 bee85a54d284；R168 测试 edf03d2d540c；存储上限 13b638f6acd8；截断 UI cde6b6d22cf5；存储上限测试 30e050bb4517；SW cache jiuwo-rebuild-v226。
+- 当前统计：70 项部分实现待完整验收、120 项自动化测试通过、163 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一项官方需求：R169「请求日志可隐藏敏感内容，只展示模型、耗时、Token、状态码和错误摘要」。用户授权自主连续推进，不再等待逐模块确认。

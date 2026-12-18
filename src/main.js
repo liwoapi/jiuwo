@@ -93,6 +93,7 @@ function openApp(key) {
   homeScreen.classList.add('hidden');
   appScreen.classList.remove('hidden');
   if (key === 'settings') renderSettings();
+  else if (key === 'api') renderApiCenter();
   else renderPlaceholder(key);
 }
 
@@ -100,6 +101,175 @@ function goHome() {
   currentApp = null;
   appScreen.classList.add('hidden');
   homeScreen.classList.remove('hidden');
+}
+
+
+let apiKeyInMemory = '';
+let apiModelsCache = [];
+
+function renderApiCenter() {
+  appTitle.textContent = 'API 中心';
+  appKicker.textContent = 'MODEL CONNECTION';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('jiuwo-api-config') || '{}'); } catch {}
+  const providers = [
+    { id: 'openai-compatible', label: 'OpenAI 兼容接口', endpoint: 'https://api.openai.com/v1' },
+    { id: 'openrouter', label: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1' },
+    { id: 'custom', label: '自定义中转站', endpoint: '' }
+  ];
+  const provider = providers.some(item => item.id === saved.provider) ? saved.provider : 'openai-compatible';
+  const endpoint = saved.endpoint || providers.find(item => item.id === provider)?.endpoint || '';
+  appContent.innerHTML = `
+    <div class="api-intro">
+      <span class="settings-symbol">⌁</span>
+      <div><h3>先连接你的模型服务</h3><p>先配置一个兼容接口，后续再接入角色、聊天与记忆。</p></div>
+    </div>
+    <section class="api-card">
+      <label class="api-label" for="api-provider">服务类型</label>
+      <select class="api-control" id="api-provider">
+        ${providers.map(item => `<option value="${item.id}" ${item.id === provider ? 'selected' : ''}>${item.label}</option>`).join('')}
+      </select>
+      <label class="api-label" for="api-endpoint">API 地址 / Base URL</label>
+      <input class="api-control" id="api-endpoint" type="url" autocomplete="url" placeholder="https://你的中转站/v1" value="${escapeAttribute(endpoint)}" />
+      <label class="api-label" for="api-key">API Key</label>
+      <div class="api-key-row">
+        <input class="api-control" id="api-key" type="password" autocomplete="off" placeholder="粘贴你的 API Key" />
+        <button class="api-visibility" id="toggle-api-key" type="button">显示</button>
+      </div>
+      <label class="api-label" for="api-model">默认模型</label>
+      <input class="api-control" id="api-model" list="api-model-options" placeholder="例如 gpt-4o-mini" value="${escapeAttribute(saved.model || '')}" />
+      <datalist id="api-model-options"></datalist>
+      <div class="api-actions">
+        <button class="api-secondary" id="discover-api-models" type="button">测试连接 / 获取模型</button>
+        <button class="api-primary" id="save-api-config" type="button">保存配置</button>
+      </div>
+      <p class="api-status" id="api-status" role="status">尚未测试连接。填写地址和密钥后可测试。</p>
+    </section>
+    <div class="api-security-note">
+      <b>密钥安全说明</b>
+      <p>当前基础阶段只把服务类型、地址和模型名保存在本机；API Key 仅保留在当前页面内存中，刷新页面会清空。尚未接入服务端加密代理前，不会把密钥写入浏览器长期存储或公开构建文件。</p>
+    </div>
+    <div class="api-next-note">下一步：服务端密钥加密、模型能力识别、按角色与任务分配模型。</div>`;
+  const providerInput = $('#api-provider');
+  const endpointInput = $('#api-endpoint');
+  const keyInput = $('#api-key');
+  const modelInput = $('#api-model');
+  const status = $('#api-status');
+  const discoverButton = $('#discover-api-models');
+  const saveButton = $('#save-api-config');
+
+  providerInput.addEventListener('change', () => {
+    const next = providers.find(item => item.id === providerInput.value);
+    if (next?.endpoint && (!endpointInput.value || providers.some(item => item.endpoint === endpointInput.value))) {
+      endpointInput.value = next.endpoint;
+    }
+  });
+  $('#toggle-api-key').addEventListener('click', () => {
+    const showing = keyInput.type === 'text';
+    keyInput.type = showing ? 'password' : 'text';
+    $('#toggle-api-key').textContent = showing ? '显示' : '隐藏';
+  });
+  discoverButton.addEventListener('click', async () => {
+    const key = keyInput.value.trim() || apiKeyInMemory;
+    if (!endpointInput.value.trim() || !key) {
+      status.textContent = '请先填写 API 地址和 API Key。';
+      status.dataset.state = 'error';
+      return;
+    }
+    discoverButton.disabled = true;
+    discoverButton.textContent = '正在连接…';
+    status.textContent = '正在请求模型列表，请稍候。';
+    status.dataset.state = 'loading';
+    apiKeyInMemory = key;
+    try {
+      const models = await discoverModels(endpointInput.value, key);
+      apiModelsCache = models;
+      const list = $('#api-model-options');
+      list.replaceChildren(...models.map(model => {
+        const option = document.createElement('option');
+        option.value = model;
+        return option;
+      }));
+      if (!modelInput.value && models.length) modelInput.value = models[0];
+      status.textContent = `连接成功，发现 ${models.length} 个模型。请选择默认模型并保存。`;
+      status.dataset.state = 'success';
+    } catch (error) {
+      status.textContent = error.message || '连接失败，请检查地址、密钥或中转站跨域设置。';
+      status.dataset.state = 'error';
+    } finally {
+      discoverButton.disabled = false;
+      discoverButton.textContent = '测试连接 / 获取模型';
+    }
+  });
+  saveButton.addEventListener('click', () => {
+    const config = {
+      provider: providerInput.value,
+      endpoint: endpointInput.value.trim(),
+      model: modelInput.value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if (!config.endpoint) {
+      status.textContent = '请填写 API 地址后再保存。';
+      status.dataset.state = 'error';
+      return;
+    }
+    try {
+      localStorage.setItem('jiuwo-api-config', JSON.stringify(config));
+      if (keyInput.value.trim()) apiKeyInMemory = keyInput.value.trim();
+      status.textContent = '配置已保存到本机。密钥仍只保留在当前页面内存中。';
+      status.dataset.state = 'success';
+    } catch {
+      status.textContent = '保存失败，浏览器可能限制了本地存储。';
+      status.dataset.state = 'error';
+    }
+  });
+  if (saved.endpoint) {
+    status.textContent = '已载入本机配置。请重新输入 API Key 后测试连接。';
+  }
+}
+
+function escapeAttribute(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+async function discoverModels(endpoint, apiKey) {
+  let base;
+  try { base = new URL(endpoint.trim()); } catch {
+    throw new Error('API 地址格式不正确，请填写完整的 https:// 地址。');
+  }
+  if (!['https:', 'http:'].includes(base.protocol) || (base.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(base.hostname))) {
+    throw new Error('API 地址必须使用 HTTPS（本机 localhost 调试可使用 HTTP）。');
+  }
+  const normalized = base.toString().replace(/\/+$/, '');
+  const modelsUrl = /\/v1$/i.test(normalized) ? `${normalized}/models` : `${normalized}/v1/models`;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(modelsUrl, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      const message = response.status === 401 || response.status === 403
+        ? '鉴权失败：请检查 API Key 与服务权限。'
+        : response.status === 404
+          ? '模型列表接口不存在：请检查 Base URL 是否正确。'
+          : `连接失败，服务返回 HTTP ${response.status}。`;
+      throw new Error(message);
+    }
+    const payload = await response.json();
+    const rows = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.models) ? payload.models : [];
+    return rows.map(item => item.id || item.name).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('连接超时（15 秒），请检查中转站地址。');
+    if (error instanceof TypeError) throw new Error('浏览器无法访问该接口，可能是地址错误或中转站未开放跨域（CORS）。');
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 function renderPlaceholder(key) {
@@ -130,12 +300,17 @@ function renderSettings() {
       </div>
     </section>
     <section class="settings-group">
+      <div class="settings-group-title">连接与模型 <small>CONNECTION</small></div>
+      <button class="setting-row setting-row-button" id="open-api-center" type="button"><span class="setting-leading">⌁</span><span><b>API 中心</b><small>连接中转站、配置模型与测试连接</small></span><span class="setting-arrow">›</span></button>
+    </section>
+    <section class="settings-group">
       <div class="settings-group-title">系统信息 <small>SYSTEM</small></div>
       <div class="setting-row"><span class="setting-leading">✧</span><span><b>酒窝手机</b><small>基础框架版本</small></span><strong>0.1.0</strong></div>
       <div class="setting-row"><span class="setting-leading">⌘</span><span><b>应用管理</b><small>应用入口与桌面布局</small></span><span class="setting-arrow">›</span></div>
       <div class="setting-row"><span class="setting-leading">▧</span><span><b>数据与存储</b><small>本地数据基础层</small></span><span class="setting-arrow">›</span></div>
     </section>
     <p class="settings-footnote">酒窝 · 慢慢搭建，认真做好每一处。</p>`;
+  $('#open-api-center')?.addEventListener('click', () => openApp('api'));
   appContent.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => {
     document.documentElement.dataset.theme = button.dataset.theme;
     appContent.querySelectorAll('[data-theme]').forEach(item => item.classList.toggle('selected', item === button));

@@ -841,6 +841,18 @@ let r168RawModelResponsePreservationWorks=false;try{
 checks.push(['R168 preserves sanitized raw responses and parser diagnostics, keeps failed assistant items retryable instead of deleting chat state, retains translation raw text on JSON parse failure, and exposes the raw/parsed detail view',r168RawModelResponsePreservationWorks]);
 
 
+
+let r169ModelLogPrivacyModeWorks=false;try{
+ const ds=app.indexOf("function modelUsageDashboard(){"),de=app.indexOf(String.fromCharCode(10)+"function modelCapabilitiesFromMetadata(",ds),dashSource=app.slice(ds,de),renderDash=new Function("state","esc",dashSource+";return modelUsageDashboard");
+ const sample={at:Date.now(),task:"secret-task",routeMode:"private-route",profileId:"private-profile",provider:"provider-secret",model:"gpt-test-model",status:"success",latencyMs:321,httpStatus:200,errorCode:"",errorMessage:"—",attempt:2,retryScheduled:true,retryDelayMs:1000,rateLimited:false,inputTokens:11,outputTokens:22,totalTokens:33,usageSource:"provider",inputCostUsd:0.2,outputCostUsd:0.3,totalCostUsd:0.5,costKnown:true};
+ const privacy=renderDash({modelRequestLogs:[sample],settings:{}},x=>String(x??""))(),detail=renderDash({modelRequestLogs:[sample],settings:{hideSensitiveModelLogDetails:false}},x=>String(x??""))();
+ const logStart=app.indexOf("function recordModelRequestLog("),logEnd=app.indexOf(String.fromCharCode(10)+"function modelBudgetKeys(",logStart),logSource=app.slice(logStart,logEnd);
+ const exportStart=app.indexOf("if(e.target.id==='toggleModelLogPrivacy')"),exportEnd=app.indexOf("if(e.target.id==='clearModelRequestLogs')",exportStart),exportSource=app.slice(exportStart,exportEnd);
+ r169ModelLogPrivacyModeWorks=privacy.includes("隐私模式")&&privacy.includes("gpt-test-model")&&privacy.includes("321 ms")&&privacy.includes("11 / 22")&&privacy.includes("200")&&privacy.includes("错误摘要")&&!privacy.includes("provider-secret")&&!privacy.includes("secret-task")&&!privacy.includes("private-profile")&&!privacy.includes("private-route")&&!privacy.includes("0.500000")&&!privacy.includes("重试")&&detail.includes("provider-secret")&&detail.includes("secret-task")&&detail.includes("private-profile")&&detail.includes("费用")&&app.includes("hideSensitive=state.settings?.hideSensitiveModelLogDetails!==false")&&app.includes("id=\"toggleModelLogPrivacy\"")&&exportSource.includes("state.settings.hideSensitiveModelLogDetails=!!e.target.checked")&&exportSource.includes("fields=hideSensitive?['model','latencyMs','inputTokens','outputTokens','totalTokens','httpStatus','errorMessage']")&&exportSource.includes("hideSensitive?'-private':'-detail'")&&logSource.includes("allowed=['task','routeMode','profileId','provider','model','status'")&&!logSource.includes("'prompt'")&&!logSource.includes("'rawResponse'")&&!logSource.includes("'apiKey'")&&!logSource.includes("'requestBody'");
+}catch{}
+checks.push(['R169 privacy mode limits log views and CSV to model, latency, tokens, HTTP status code and error summary; expanded metadata is opt-in and logs never include prompts, raw responses, API keys or request bodies',r169ModelLogPrivacyModeWorks]);
+
+
 let failed = false;
 for (const [name, ok] of checks) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + '\n');

@@ -1173,3 +1173,14 @@
 - 关键提交：app.js b5ed16117965075787ca42aa5552ec54dc3e6d5c；Token 指标 0bafe51bca0f0c572e6db05a387e02e715330216；validate 67c7ef022e51a945a9ce5450150de3e7f7cf1625；R161 断言修订 a672fc751db0c9a91e86383c68c85accb20651aa；R159 UI 断言更新 4572c6b1105425e6c5f784f8980d814d42338ce6；SW jiuwo-rebuild-v215 / de09082e7e0a73c28617f43ceddfd91376156153；Registry ca6d45d18566e70aec8a654dee4f1bcbeee0797f；Progress 4450a301fc03dfb174dcd6424f70302208f3552b。
 - 统计：70 项部分实现待完整验收、113 项测试通过、170 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
 - 未完成边界：Render 前端部署、移动端真机验收和真实供应商在线测试。下一项读取 Registry R162。用户已授权自主连续推进，不再等待逐模块确认。
+
+
+## 最新恢复点：P152 / R162 完成（2026-12-18）
+- R162 Provider / Endpoint / Model / Preset / Task Route 分层已实现并通过自动化回归。Provider 是协议/供应商层，Endpoint 独立关联 Provider 并管理 Base URL / 密钥安全状态，Model Profile 绑定 Endpoint 与 Model ID，独立 Preset Registry 负责可复用采样设置，任务/模式/角色/会话路由只引用 Model Profile ID。
+- 新增最多 100 个自定义采样预设，支持名称、Temperature、Top P、Frequency Penalty、Presence Penalty、Stop Sequences 的新增/编辑/删除；Profile 可引用 presetId，运行时将 state.modelPresets 映射注入 samplingPresets，resolveModelSampling 解析自定义预设。
+- 修复 Profile normalizer 丢失采样字段的问题，现持久化 activeSamplingPreset、presetId、Top P、Frequency/Presence Penalty、Stop Sequences；modelPresets 和 modelProfiles 分别归一化。删除预设时，引用 Profile 回退自定义参数并保留自身采样字段；载入时清理无效 presetId。
+- 任务类型 14 类、会话模式 8 类；路由优先级 Thread Task > Role Task > Thread Mode > Thread Profile > Role Mode > Role Profile > Global Task > Global Mode > Global Default。每项任务可绑定独立 Model Profile。
+- 测试：自定义预设参数解析、预设/Profile 状态归一化、Thread Task 优先级、Endpoint Base URL 和 Preset Registry 注入通过。Actions #2214 / 50234222501：R162 PASS，R146 与 R159–R162 PASS；Workflow 整体 failure 仅由 3 项冻结游戏专项造成，不处理。
+- 关键提交：Preset Registry 4c10bb5a5207cc6fdbce33d6a913c59eb2fe9915；预设管理 UI 24214284f520ad302a28e199219d59f4f563f2d6；档案/测试台接入 08b2869844a1ec84cdb2bec6309322e9988ec346；CRUD b9430adca3a37b7f7621ffb7cf7680d46b2affd2；引用校验 3b032dc8136d7e85aecff329d6c31f0527c8df1b；R162 tests d73a31aa3fcbf1b543539cca80e209e7a349a94e；assertion fixes 881c8ae82d4b376e6ccec3c44608e1e28b5a86d7；SW v216 5f462081dc81e9a3c9d4f56ee329e5f5e3c6ef4b；Registry 6bbaab8e0270b59e2ca1eadf853c3af1fc083cf0；Progress 79a2264c7cc8d07753a609de456accce5f4fa736。
+- 统计：70 项部分实现待完整验收、114 项测试通过、169 项待逐项核验、14 项游戏冻结、13 项持续约束，共 380 项。
+- 未完成边界：Render 前端发布、移动端真机验收和真实 Provider 凭据在线验证。下一项读取 Registry R163。用户已授权自主连续推进，不再等待逐模块确认。

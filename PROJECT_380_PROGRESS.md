@@ -1502,3 +1502,13 @@
 - 主要提交：原始响应保存 51e9aac40be731c1ea1419e673897024e7b376aa；脱敏/换行修正 cc89b31ecf1b；聊天保留 d2d261f128cf；解析错误分类 599cef1b3a65；回退警告 bee85a54d284；R168 测试 edf03d2d540c；存储上限 13b638f6acd8；截断 UI cde6b6d22cf5；存储上限测试 30e050bb4517；SW cache jiuwo-rebuild-v226。
 - 当前统计：70 项部分实现待完整验收、120 项自动化测试通过、163 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一项官方需求：R169「请求日志可隐藏敏感内容，只展示模型、耗时、Token、状态码和错误摘要」。用户授权自主连续推进，不再等待逐模块确认。
+
+
+## P159 / R169 请求日志隐私模式（2026-12-18）
+- R169 已完成并通过自动化专项。模型请求日志新增隐私模式，默认开启；仅显示模型、耗时、输入/输出 Token、HTTP 状态码、错误摘要。隐私模式下隐藏 Provider、任务、路由、时间、费用、重试细节；汇总区仅保留 Token 汇总和 429 计数。
+- CSV 导出服从同一开关：private 模式仅导出 model / latency / inputTokens / outputTokens / totalTokens / httpStatus / errorMessage；关闭隐私模式才导出扩展元数据。文件名区分 -private 与 -detail。
+- 设置持久化到 state.settings；未配置时默认 true。任何模式下日志均采用字段白名单，不保存 prompt、回复正文、API Key、原始请求体、raw response；errorMessage 使用 safeModelErrorMessage 脱敏。
+- R169 专项覆盖默认隐私、字段过滤、详细模式、CSV过滤、设置持久化和无正文/密钥。Actions #2306 / 50239843203：R169 PASS；R146–R169 非游戏专项、R159 日志、R160 预算、R166 Vault、R167 熔断限流、R168 原文保留与 JS 语法检查通过；整体 Workflow failure 仅 3 项冻结游戏断言。
+- 主要提交：隐私面板 8f2f138508e6072d3de746e633c10ead0f68b40e；CSV 过滤 d6e3f4432b34d1f8097303a7f3ba764c15a1964f；测试 82116cc1858427ab63a4fa9dd91a1c93e9e8959e、d05ef08d252bd44109c03c6552c9650b5ffd5db3、R159 兼容修订 3996b45cc37f691a82eefbb8243e55f5b5896071；SW cache jiuwo-rebuild-v227。
+- 当前统计：70 项部分实现待完整验收、121 项自动化测试通过、162 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一项官方需求：R170「对模型输出做结构化提取时采用候选写入 + 用户审核，不直接修改 canon」。用户授权自主连续推进，不再等待逐模块确认。

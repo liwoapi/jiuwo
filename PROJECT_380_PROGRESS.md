@@ -1409,3 +1409,17 @@
 - 部署边界：代码已提交 main；本轮未进行 Render 前端发布、移动端真机验收或真实供应商凭据下的在线对比测试。模拟调用验证不等于真实模型质量对比。
 - 当前 380 逐行统计：70 项部分实现待完整验收、113 项自动化测试通过、170 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - 下一入口必须读取 Registry R162 行，用户已授权自主连续推进，不再等待逐模块确认。
+
+
+## P152 / R162 Provider / Endpoint / Model / Preset / Task Route 分层（2026-12-18）
+- R162 已实现并通过自动化回归。Provider 负责协议/供应商类型；Endpoint 独立保存服务地址、Provider 关联与密钥安全状态；Model Profile 关联 Provider/Endpoint 并保存具体模型 ID、主/备用模型、上下文、最大输出、超时、重试、流式、价格与能力；独立采样预设库负责可复用生成参数；Task / Session / Role / Thread 路由层只引用 Model Profile ID。
+- 新增独立 Model Preset Registry，支持最多 100 个自定义预设，字段包括名称、Temperature、Top P、Frequency Penalty、Presence Penalty、Stop Sequences；支持新增、编辑、删除。模型档案下拉可选择内置 custom/balanced/creative/precise 或自定义预设；档案保存 presetId，运行时将自定义预设映射注入 samplingPresets，resolveModelSampling 按 presetId 解析。
+- 修复模型档案归一化缺漏：之前 normalizer 未持久化 activeSamplingPreset、Top P、Frequency/Presence Penalty、Stop Sequences，现已完整保留；modelPresets 和 modelProfiles 都有独立规范化。删除预设时，引用它的档案退回自定义采样参数，并保留档案自己的采样字段。无效 presetId 在载入时清理。
+- 任务类型路由包含 14 类：日常聊天、群聊、电话、主动消息、朋友圈、游戏陪玩、主线剧情、记忆整理、摘要、嵌入、翻译、语音、图片、世界树抽取。会话模式路由包含 private/mainline/side/group/call/test/temporary/experiment。每个任务可指向独立 Model Profile，以实现各任务的模型与温度、上下文、输出长度、超时、重试等独立配置。
+- 路由解析优先级验证：Thread Task > Role Task > Thread Mode > Thread Profile > Role Mode > Role Profile > Global Task > Global Mode > Global Default。运行时从 Model Profile 解析 Endpoint Base URL、Provider、当前会话 Key / Vault 状态和 Preset Registry；不修改角色原始资料。
+- 测试：自定义预设运行时 Temperature 1.15、Top P .97、Frequency .35、Presence .2、停止词 END/STOP 正确解析；Profile/自定义预设状态归一化后保留；Thread Task 路由优先于其他层；Endpoint Base URL 和 preset map 正确注入。
+- GitHub Actions #2214 / run ID 50234222501：R162 PASS，R146 与 R159–R162 回归断言均 PASS；Workflow 整体 failure 仅由 3 项冻结游戏专项造成（游戏请求中断、超时提示、投票规则），不处理。
+- 关键提交：Preset Registry 与 Profile 字段 4c10bb5a5207cc6fdbce33d6a913c59eb2fe9915；换行归一化修正 9276bb0ec936707e003ecfdb84e493128f282863；预设管理 UI 24214284f520ad302a28e199219d59f4f563f2d6；档案与测试台接入 08b2869844a1ec84cdb2bec6309322e9988ec346；CRUD 事件 b9430adca3a37b7f7621ffb7cf7680d46b2affd2；引用校验 3b032dc8136d7e85aecff329d6c31f0527c8df1b；档案预设标签 59ff70a54c653e85fc5656885c38c8edaf1aa3b8；R162 回归 d73a31aa3fcbf1b543539cca80e209e7a349a94e；R146/R159 断言修订 881c8ae82d4b376e6ccec3c44608e1e28b5a86d7；Service Worker jiuwo-rebuild-v216 / 5f462081dc81e9a3c9d4f56ee329e5f5e3c6ef4b；Registry 6bbaab8e0270b59e2ca1eadf853c3af1fc083cf0。
+- 部署边界：代码已提交 main；本轮未进行 Render 前端发布或移动端真机验收。Provider 真实账号、各类 Provider 在线兼容仍需实际凭据验证。
+- 当前 380 逐行统计：70 项部分实现待完整验收、114 项自动化测试通过、169 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- 下一入口必须读取 Registry R163 行，用户已授权自主连续推进，不再等待逐模块确认。

@@ -1594,7 +1594,7 @@ if(e.target.id==='roleSearch'){roleSearchText=e.target.value;filterCharacterCard
 if(e.target.id==='socialSearch'){socialSearchText=e.target.value;filterSocialPosts()}
 if(e.target.id==='phoneLogSearch'){phoneLogSearch=e.target.value;let rows=$('phoneLogRows');if(rows)rows.innerHTML=phoneLogRows()}
 if(e.target.id==='memorySearch'){memoryFilter=e.target.value.toLowerCase();filterMemoryRecords()}
-if(e.target.id==='messageSearch'){messageFilter=e.target.value;let list=$('messageSessionList');if(list)list.innerHTML=messageSessionList()}
+if(e.target.id==='messageSearch'){messageFilter=e.target.value;let list=$('messageSessionList');if(list)list.innerHTML=messageSessionList();let q=messageFilter.trim().toLowerCase();document.querySelectorAll('[data-open^="messages-group-"]').forEach(el=>{let id=String(el.dataset.open||'').slice(15),g=(state.groups||[]).find(x=>x.id===id),hay=[g?.name,...(g?.participants||[]).map(p=>groupParticipantName(p)),...(g?.messages||[]).map(x=>x.text||'')].filter(Boolean).join(' ').toLowerCase();el.style.display=!q||hay.includes(q)?'':'none'})}
 if(e.target.id==='notificationSearch'){notificationsSearchText=e.target.value;let q=notificationsSearchText.trim().toLowerCase();document.querySelectorAll('[data-notification-search]').forEach(el=>el.style.display=!q||String(el.dataset.notificationSearch||'').toLowerCase().includes(q)?'':'none')}
 if(e.target.id==='reminderSearch'){reminderFilter=e.target.value;let list=$('reminderList');if(list)list.innerHTML=reminderList()}
 if(e.target.id==='fileSearch'){fileFilter=e.target.value;let list=$('fileList');if(list)list.innerHTML=fileList()}

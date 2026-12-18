@@ -1544,3 +1544,12 @@
 - 代码提交：R189 UI 边界声明 309af310d8fe2ce8e28243430a7a74ae49b8b95e；专项测试 bc14f36172e4fa9c99b88aaa8c1f44dfd58cd8d0；测试依赖修正 af8ebed8a53c2b37aa15aacc116da99ea8db49e7。
 - 最新统计：70 项部分实现待完整验收、141 项自动化测试通过、142 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
 - Registry、Progress、Recovery 已更新到 R189；线上 Render 部署、移动端真机、真实 Provider 凭据端到端验收未完成，不得将 Actions 专项 PASS 说成线上/真机验收。游戏中心保持冻结，用户已授权自主连续推进。
+
+
+## 最新恢复点：P179 / R190 实现核对，等待 Actions 验收（2026-12-18）
+- 仓库 liwoapi/jiuwo，main 分支；当前需求 R190，下一项为 R191（须待 R190 Actions 专项通过后更新状态）。
+- R190 覆盖：独立于真实微信的酒窝内部社交资料；内部好友/好友申请与群聊成员关系；朋友圈动态及仅自己/公开/角色可见范围；屏蔽/解除屏蔽；举报原因与说明、本机待处理记录；社交通知沿用 R188 通知中心的分类、未读/已读和来源跳转。
+- 代码已存在于 app.js：socialProfile、socialBlocks、socialReports、socialPostActorKey、socialPostIsBlocked、socialBlockPostAuthor、socialUnblockActor、socialReportPost、editSocialProfile、socialHome。scripts/validate.js 已有 R190 专项断言。
+- 本轮已将 Registry 状态标记为「已实现/待测试」，并同步 Progress / Recovery；提交后等待 GitHub Actions。不得把本机模拟举报说成真实平台处理，也不得声称接入真实微信。
+- 验收前统计：70 项部分实现待完整验收、141 项自动化测试通过、142 项待逐项核验、14 项游戏冻结、13 项全局持续约束，共 380 项。
+- Render 线上、移动端真机、真实 Provider 凭据端到端验收仍未完成；游戏中心继续冻结。用户已授权自主连续推进。

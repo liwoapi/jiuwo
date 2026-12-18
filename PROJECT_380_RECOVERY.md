@@ -1062,3 +1062,13 @@
 - 当前统计以 registry 最新逐行结果为准：99 项测试通过、78 项已实现/待完整验收、176 项待逐项核验、14 项游戏冻结、13 项全局约束。
 - 下一项 R156：API Key 安全保存；优先检查当前密钥路径与服务端代理能力，严禁密钥进入 GitHub、localStorage、备份或云端用户数据。
 - 游戏冻结；Render 部署和移动端真机验收未完成。
+
+
+## 2026-12-18 API 中心恢复点 / R155–R156 已实现待测试
+- 仓库：liwoapi/jiuwo，main。R155 三层配置已存在并保留：Provider、Endpoint、Model Profile；支持 OpenAI-compatible、自定义 OpenAI-compatible、Anthropic、Gemini、OpenRouter；任务模型路由及角色/会话绑定保留。
+- R156 后端已部署到 Supabase 项目 jiuwo（ref ttrmgmlpzirozvoefqjs）：migration secure_model_api_key_vault 已应用；Edge Function model-key-vault v1 ACTIVE，verify_jwt=true。
+- 凭据存储：public.user_model_api_secrets 仅存 user_id/profile_id/provider/endpoint/model/secret_id 元数据，RLS 开启；API Key 由 vault.create_secret / vault.update_secret 加密；读写删除 RPC 仅 grant service_role，anon/authenticated 无执行权限。
+- 前端安全保存仅需登录；保存成功后清除 modelEndpointKeys 内存缓存，状态中只保留 secureVaultEnabled；后续模型请求走 Edge Function，函数以当前用户 JWT 鉴权并由服务端读取 Vault 密钥后代理。无云端登录仍可用仅当前页面内存 Key，不进入本地备份。
+- 本轮新增 R155/R156 自动回归，等待 GitHub Actions；当前 R156 状态为「已实现/待测试」，不计入测试通过数。
+- 当前统计：72 项部分实现待完整验收、106 项测试通过、175 项待逐项核验、14 项游戏冻结、13 项全局持续约束，合计 380。下一入口 R157。
+- 游戏中心继续冻结；Render 部署和移动端真机验收未完成。

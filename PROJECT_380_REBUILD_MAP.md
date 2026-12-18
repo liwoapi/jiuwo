@@ -56,3 +56,10 @@
 - Supabase Edge Function `model-key-vault` version 6：Gemini API Key 使用 `x-goog-api-key` header，不再出现在上游 URL query。
 - Magic Link 登录回跳支持 Supabase token_hash query 与 access/refresh token hash 两种模式。
 - 统一模型运行时测试由 Actions run #56 通过；最新登录回跳兼容改动 run #60 等待 CI。
+
+
+## API 中心模型连通性测试入口（2026-12-18）
+
+- API 中心新增一条短文本模型测试功能，使用 `generateText` 通过服务端 Vault 代理执行普通生成；用于用户保存真实 Provider 凭据后的端到端验收。
+- CI 独立检查 `src/main.js`、`src/api-vault.js`、`src/model-runtime.js` 语法，并执行全部 Node 测试与 Vite 生产构建。
+- 当前状态：代码已提交，run #68 等待执行；真实用户邮箱与供应商密钥仍需在部署后的页面中完成验收。

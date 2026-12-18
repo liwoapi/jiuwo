@@ -1419,3 +1419,5 @@ cloudInit();
 // R144 checkpoint: current-main syntax and group announcement validation.
 
 // R137 checkpoint: hidden messages are excluded from model context.
+
+// R140 checkpoint: per-thread attachment queue regression coverage.

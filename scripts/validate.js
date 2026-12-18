@@ -1127,8 +1127,9 @@ let r186SocialPostsVisibilityInteractionsAndMediaWork=false;try{
  const privateHidden=state.roles[0].memories.length===0;
  post.scope="公开";api.syncSocialPostMemory(post);
  const publicVisible=state.roles[0].memories.length===1&&state.roles[0].memories[0].content==="仅自己可见的动态";
- post.text="编辑后的公开动态";api.syncSocialPostMemory(post,true);
- const editSynced=state.roles[0].memories.length===1&&state.roles[0].memories[0].content==="编辑后的公开动态";
+ api.clearSocialPostMemory(post);post.text="编辑后的公开动态";post.memorySuppressed=true;api.syncSocialPostMemory(post);
+ const editSuppressed=state.roles[0].memories.length===0;
+ post.memorySuppressed=false;post.scope="公开";api.syncSocialPostMemory(post);
  post.scope="自己";api.syncSocialPostMemory(post);
  const privateCleared=state.roles[0].memories.length===0;
  const uiStart=app.indexOf("function socialHome("),uiEnd=app.indexOf("\nlet postDraftFiles",uiStart),ui=app.slice(uiStart,uiEnd);
@@ -1138,9 +1139,9 @@ let r186SocialPostsVisibilityInteractionsAndMediaWork=false;try{
  const interactions=ui.includes("data-post-like=")&&ui.includes("data-post-comment=")&&ui.includes("data-post-reply-comment=")&&ui.includes("data-post-edit=")&&ui.includes("data-post-delete=")&&ui.includes("data-post-scope=")&&ui.includes("data-post-edit-comment=")&&ui.includes("data-post-edit-reply=");
  const scopes=ui.includes("value=\"自己\"")&&ui.includes("value=\"公开\"")&&ui.includes("value=\"角色可见\"")&&ui.includes("id=\"socialScopeFilter\"")&&app.includes("function filterSocialPosts()");
  const media=ui.includes("id=\"postImages\"")&&publish.includes("files.length>6")&&publish.includes("15*1024*1024")&&publish.includes("compressPhotoBlob(file)")&&publish.includes("mediaPut(mediaId,blob)")&&publish.includes("for(let id of created)");
- const handlersOk=handlers.includes("dataset.postLike")&&handlers.includes("dataset.postComment")&&handlers.includes("dataset.postReplyComment")&&handlers.includes("dataset.postEditComment")&&handlers.includes("dataset.postDeleteComment")&&handlers.includes("dataset.postEditReply")&&handlers.includes("dataset.postDeleteReply")&&handlers.includes("dataset.postEdit!==undefined")&&handlers.includes("dataset.postScope!==undefined")&&handlers.includes("dataset.postDelete!==undefined");
+ const handlersOk=handlers.includes("dataset.postLike")&&handlers.includes("dataset.postComment")&&handlers.includes("dataset.postReplyComment")&&handlers.includes("dataset.postEditComment")&&handlers.includes("dataset.postDeleteComment")&&handlers.includes("dataset.postEditReply")&&handlers.includes("dataset.postDeleteReply")&&handlers.includes("dataset.postEdit!==undefined")&&handlers.includes("dataset.postScope!==undefined")&&handlers.includes("dataset.postDelete!==undefined")&&handlers.includes("clearSocialPostMemory(p)")&&handlers.includes("p.memorySuppressed=true");
  const deletion=app.includes("async function deleteSocialPost")&&app.includes("clearSocialPostMemory(post)")&&app.includes("mediaDelete(id)")&&app.includes("state.notifications=(state.notifications||[]).filter(n=>n.postId!==post.id)");
- r186SocialPostsVisibilityInteractionsAndMediaWork=privateHidden&&publicVisible&&editSynced&&privateCleared&&interactions&&scopes&&media&&handlersOk&&deletion&&roleCreate.includes("createRoleSocialPost")&&handlers.includes("roleCreatePost");
+ r186SocialPostsVisibilityInteractionsAndMediaWork=privateHidden&&publicVisible&&editSuppressed&&privateCleared&&interactions&&scopes&&media&&handlersOk&&deletion&&roleCreate.includes("createRoleSocialPost")&&handlers.includes("roleCreatePost");
 }catch{}
 checks.push(['R186 social posts support publication, private/public/role visibility, photos, likes, comments, nested replies, editing and deletion; visible-post edits resync role memory while private posts remain excluded',r186SocialPostsVisibilityInteractionsAndMediaWork]);
 

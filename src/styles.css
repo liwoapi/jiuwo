@@ -133,3 +133,10 @@ button { font:inherit; color:inherit; }
   .welcome-widget { min-height:150px; }
   .app-grid { gap:13px 8px; }
 }
+
+
+/* Desktop icon organization: long-press an app, then release over another app. */
+.app-item { touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.app-item.is-dragging { opacity:.48; transform:scale(.94); }
+.app-item.is-drop-target .app-icon { outline:2px solid rgba(143,119,193,.7); outline-offset:4px; transform:scale(1.06); }
+.app-item:focus-visible .app-icon { outline:2px solid rgba(143,119,193,.72); outline-offset:4px; }

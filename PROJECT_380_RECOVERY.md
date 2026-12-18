@@ -27,6 +27,7 @@
 - `vite.config.js`
 - `.github/workflows/foundation-build.yml`
 - `requirements/reference/`：原始需求与历史资料，只作规范参考。
+- `PROJECT_380_REBUILD_MAP.md`：重建版需求映射，记录逐项状态与验收边界。
 
 ## 当前完成内容
 
